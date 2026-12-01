@@ -31,6 +31,7 @@ router.post('/:id/cronograma', requireAuth, cronograma.upsertCronograma);
 router.put('/:id/cronograma', requireAuth, cronograma.upsertCronograma);
 router.post('/:id/cuadro-comparativo', requireAuth, cuadroComparativo.upsertCuadroComparativo);
 router.put('/:id/cuadro-comparativo', requireAuth, cuadroComparativo.upsertCuadroComparativo);
+router.put('/:id/cuadro-comparativo/items/:itemId/anotacion', requireAuth, cuadroComparativo.anotarItem);
 router.post('/:id/memoria', requireAuth, memoria.upsertMemoria);
 router.put('/:id/memoria', requireAuth, memoria.upsertMemoria);
 router.post('/:id/documento', requireAuth, documento.generarDocumento);

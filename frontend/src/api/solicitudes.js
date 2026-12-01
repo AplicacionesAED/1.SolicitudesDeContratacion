@@ -46,6 +46,11 @@ export function guardarCuadroComparativo(solicitudId, cuadroComparativo) {
   return client.post(`/solicitudes/${solicitudId}/cuadro-comparativo`, cuadroComparativo);
 }
 
+// Anotación de quien tiene el paso en un ítem del cuadro comparativo (texto vacío = la borra).
+export function anotarItemCuadro(solicitudId, itemId, anotacion) {
+  return client.put(`/solicitudes/${solicitudId}/cuadro-comparativo/items/${itemId}/anotacion`, { anotacion });
+}
+
 export function guardarMemoria(solicitudId, memoria) {
   return client.post(`/solicitudes/${solicitudId}/memoria`, memoria);
 }

@@ -365,6 +365,9 @@ function _enrichCuadroComparativo(c) {
       cantidadReal: it.cantidad_real,
       valorUnitarioPendiente: it.valor_unitario_pendiente,
       observaciones: it.observaciones,
+      anotacion: it.anotacion,
+      anotacionPor: it.anotacion_por,
+      anotacionFecha: it.anotacion_fecha,
       precios: it.precios ?? {},
     })),
   };
@@ -491,6 +494,8 @@ async function getById(id, usuario) {
   // restringidos a su dueño). Misma fuente de verdad que usa update(), ver
   // solicitud.autorizacion.js#puedeEditarSolicitud.
   enriched.puedeEditar = await puedeEditarSolicitud(solicitud, usuario);
+  // Anotaciones del cuadro comparativo (2026-12-01): misma regla que cuadroComparativo.js#anotarItem.
+  enriched.puedeAnotarCuadro = Boolean(usuario.esAdmin || (await accionQueMeToca(solicitud, usuario)));
 
   // Seguimiento (rediseno 2026-10-09): en poder de quien esta ahora y hace cuantos dias se movio -- misma logica
   // que la bandeja (list()), para que el detalle diga "que sigue y quien lo hace" sin que el usuario lo deduzca.

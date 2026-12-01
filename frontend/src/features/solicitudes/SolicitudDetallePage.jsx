@@ -9,7 +9,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { Paperclip, Link2, ExternalLink, GitMerge, Clock, CheckCircle2, UserRound, Ban } from 'lucide-react';
-import { getSolicitud, descargarDocumento, descargarOrdenServicio, descargarCronogramaExport } from '../../api/solicitudes.js';
+import { getSolicitud, descargarDocumento, descargarOrdenServicio, descargarCronogramaExport, anotarItemCuadro } from '../../api/solicitudes.js';
 import { API_BASE_URL } from '../../api/client.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { TIPO_SOLICITUD_LABELS, ESTADO_LABELS, CATEGORIA_LABELS, CATEGORIA_BADGE_VARIANT, formatCurrency, numeroALetras, categoriaSlug, tipoContratoLabel } from '../../utils/solicitudes.js';
@@ -406,6 +406,11 @@ export function SolicitudDetallePage() {
             cotizacion={solicitud.archivoCotizacion}
             urlCotizacion={solicitud.archivoCotizacion ? urlArchivo(solicitud.archivoCotizacion) : undefined}
             sinAiu={solicitud.tipoContrato === 'TRANSPORTE'}
+            puedeAnotar={solicitud.puedeAnotarCuadro}
+            onAnotar={async (itemId, texto) => {
+              await anotarItemCuadro(solicitud.id, itemId, texto);
+              cargar();
+            }}
           />
         </div>
       )}

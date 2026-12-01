@@ -91,9 +91,62 @@ function NumInput({ value, onCommit, className, ...resto }) {
   );
 }
 
+// Anotación de quien tiene el paso (2026-12-01), aparte de las observaciones del solicitante. Solo en el detalle
+// (`soloLectura`): editable si `puedeAnotar`, si no se muestra como texto. Se guarda con su propio botón (no hay formulario).
+function AnotacionPaso({ it, puedeAnotar, onAnotar }) {
+  const [borrador, setBorrador] = useState(it.anotacion ?? '');
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => setBorrador(it.anotacion ?? ''), [it.anotacion]);
+  if (!puedeAnotar && !it.anotacion) return null;
+  const cambio = borrador.trim() !== (it.anotacion ?? '');
+  const quien = it.anotacionPor || it.anotacionFecha
+    ? `${it.anotacionPor ?? ''}${it.anotacionPor && it.anotacionFecha ? ' · ' : ''}${it.anotacionFecha ? new Date(it.anotacionFecha).toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' }) : ''}`
+    : '';
+  async function guardar() {
+    setGuardando(true);
+    setError('');
+    try {
+      await onAnotar(it.id, borrador.trim());
+    } catch (err) {
+      setError(err.message ?? 'No se pudo guardar la anotación');
+    } finally {
+      setGuardando(false);
+    }
+  }
+  return (
+    <div className={s.obsWrap} style={{ marginTop: 6 }}>
+      <label htmlFor={`anot-${it._k}`}>Anotación del paso</label>
+      <input
+        id={`anot-${it._k}`}
+        className={s.obsInput}
+        value={borrador}
+        onChange={(e) => setBorrador(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && cambio && !guardando) guardar();
+        }}
+        readOnly={!puedeAnotar}
+        maxLength={2000}
+        placeholder={puedeAnotar ? 'Escribe tu anotación sobre este ítem' : undefined}
+        autoComplete="off"
+      />
+      {puedeAnotar && (
+        <button type="button" className={s.linkbtn} onClick={guardar} disabled={!cambio || guardando} style={!cambio || guardando ? { opacity: 0.4, cursor: 'default' } : undefined}>
+          {guardando ? 'Guardando…' : 'Guardar'}
+        </button>
+      )}
+      {error ? (
+        <span role="alert" style={{ fontSize: 'var(--text-label-size)', color: 'var(--color-danger-ink)', whiteSpace: 'nowrap' }}>{error}</span>
+      ) : (
+        quien && <span style={{ fontSize: 'var(--text-label-size)', color: 'var(--color-ink-muted)', whiteSpace: 'nowrap' }}>{quien}</span>
+      )}
+    </div>
+  );
+}
+
 // `ro` (solo lectura, detalle de la solicitud): mismas celdas y estilos, pero los campos no se editan, no hay borrar fila
 // ni avisos de dato faltante.
-const Fila = memo(function Fila({ it, idx, pid, abierta, acc, ro }) {
+const Fila = memo(function Fila({ it, idx, pid, abierta, acc, ro, puedeAnotar, onAnotar }) {
   const c = calcularFila(it, pid);
   const empezada = filaEmpezada(it, pid);
   const sobre = esNum(it.cantidadReal) && esNum(it.cantidad) && Number(it.cantidadReal) > Number(it.cantidad);
@@ -199,6 +252,7 @@ const Fila = memo(function Fila({ it, idx, pid, abierta, acc, ro }) {
               <input id={`obs-${it._k}`} className={s.obsInput} value={it.observaciones ?? ''} onChange={(e) => acc.setObs(idx, it._k, e.target.value)} readOnly={ro} placeholder={ro ? undefined : 'Notas sobre este ítem'} autoComplete="off" />
               {!ro && <button type="button" className={s.linkbtn} onClick={() => acc.obsATodos(idx)} title="Copia este texto en las observaciones de todos los ítems">Aplicar a todos</button>}
             </div>
+            {ro && <AnotacionPaso it={it} puedeAnotar={puedeAnotar} onAnotar={onAnotar} />}
           </td>
         </tr>
       )}
@@ -209,7 +263,7 @@ const Fila = memo(function Fila({ it, idx, pid, abierta, acc, ro }) {
 // `soloLectura` (2026-11-26, detalle de la solicitud: "debe verse de la misma forma que el formulario"): el mismo cuadro
 // del formulario, sin editar nada -- no normaliza ni llama a `onChange`, oculta agregar/pegar/borrar y el panel "Estado
 // del paso", y la cotización se muestra con un enlace (`urlCotizacion`) en vez del botón de subir.
-export function CuadroComparativoGrid({ value, onChange, nombreProveedor = '', nitProveedor = '', contexto = {}, cotizacion, onCotizacionChange, errorCotizacion, sinAiu = false, soloLectura = false, urlCotizacion, children }) {
+export function CuadroComparativoGrid({ value, onChange, nombreProveedor = '', nitProveedor = '', contexto = {}, cotizacion, onCotizacionChange, errorCotizacion, sinAiu = false, soloLectura = false, urlCotizacion, puedeAnotar = false, onAnotar, children }) {
   const aiuBase = sinAiu ? AIU_EN_CERO : AIU_POR_DEFECTO;
   const proveedor = value.proveedores?.[0] ?? null;
   const pid = proveedor?.clientId ?? '';
@@ -504,7 +558,7 @@ export function CuadroComparativoGrid({ value, onChange, nombreProveedor = '', n
             </thead>
             <tbody onKeyDown={soloLectura ? undefined : onKeyDown} onPaste={soloLectura ? undefined : onPaste}>
               {items.map((it, idx) => (
-                <Fila key={it._k ?? `i${idx}`} it={it} idx={idx} pid={pid} abierta={obsMapa[it._k] ?? Boolean(it.observaciones)} acc={acc} ro={soloLectura} />
+                <Fila key={it._k ?? `i${idx}`} it={it} idx={idx} pid={pid} abierta={obsMapa[it._k] ?? Boolean(it.observaciones || (soloLectura && (it.anotacion || puedeAnotar)))} acc={acc} ro={soloLectura} puedeAnotar={puedeAnotar} onAnotar={onAnotar} />
               ))}
             </tbody>
             <tfoot>

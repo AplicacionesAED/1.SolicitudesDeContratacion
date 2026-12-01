@@ -40,6 +40,11 @@ const CuadroComparativoItem = sequelize.define(
     cantidad_real: { type: DataTypes.DECIMAL(12, 2), allowNull: false, defaultValue: 0 },
     valor_unitario_pendiente: { type: DataTypes.DECIMAL(18, 2), allowNull: false, defaultValue: 0 },
     observaciones: { type: DataTypes.TEXT, allowNull: true },
+    // Anotación de quien tiene el paso (2026-12-01), aparte de `observaciones` (las del solicitante). Solo se escribe
+    // por cuadroComparativo.js#anotarItem; el upsert la copia del ítem anterior para no perderla al recrear el cuadro.
+    anotacion: { type: DataTypes.TEXT, allowNull: true },
+    anotacion_por: { type: DataTypes.STRING(150), allowNull: true },
+    anotacion_fecha: { type: DataTypes.DATE, allowNull: true },
     precios: { type: DataTypes.JSONB, allowNull: false, defaultValue: {} },
     orden: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
   },

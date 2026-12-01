@@ -14,7 +14,7 @@
 // se calculan en el frontend en cada render, mismo criterio que
 // valorEnLetras en solicitud.service.js.
 const asyncHandler = require('../../utils/asyncHandler');
-const { created } = require('../../utils/ApiResponse');
+const { ok, created } = require('../../utils/ApiResponse');
 const ApiError = require('../../utils/ApiError');
 const sequelize = require('../../config/db');
 const Solicitud = require('./solicitud.model');
@@ -22,6 +22,9 @@ const CuadroComparativo = require('./cuadroComparativo.model');
 const CuadroComparativoProveedor = require('./cuadroComparativoProveedor.model');
 const CuadroComparativoItem = require('./cuadroComparativoItem.model');
 const { getRolesPorCodigo } = require('../../utils/permisos');
+const { accionQueMeToca } = require('./solicitud.autorizacion');
+
+const MAX_ANOTACION = 2000;
 
 const upsertCuadroComparativo = asyncHandler(async (req, res) => {
   const numId = Number(req.params.id);
@@ -46,7 +49,24 @@ const upsertCuadroComparativo = asyncHandler(async (req, res) => {
 
   const cuadroId = await sequelize.transaction(async (transaction) => {
     const existente = await CuadroComparativo.findOne({ where: { solicitud_id: numId }, transaction });
-    if (existente) await existente.destroy({ transaction }); // cascade borra proveedores/items
+    // Anotaciones de los pasos (2026-12-01): el borra-y-recrea las perdería. Se leen de la BASE (nunca del body, así
+    // quien guarda el cuadro no puede alterarlas) y se copian al ítem nuevo que llega con el mismo `id` que tenía. Si el
+    // `id` ya no existe (el formulario reintentó un guardado sin recargar y manda ids viejos), se empareja por
+    // código ítem + código insumo + actividad.
+    const anotacionPorItemId = new Map();
+    const anotacionPorContenido = new Map();
+    const claveContenido = (codigoItem, codigoInsumo, actividad) => `${codigoItem ?? ''}|${codigoInsumo ?? ''}|${String(actividad ?? '').trim()}`;
+    if (existente) {
+      const anteriores = await CuadroComparativoItem.findAll({ where: { cuadro_id: existente.id }, attributes: ['id', 'codigo_item', 'codigo_insumo', 'actividad', 'anotacion', 'anotacion_por', 'anotacion_fecha'], transaction });
+      for (const a of anteriores) {
+        if (!a.anotacion) continue;
+        anotacionPorItemId.set(a.id, a);
+        const clave = claveContenido(a.codigo_item, a.codigo_insumo, a.actividad);
+        if (!anotacionPorContenido.has(clave)) anotacionPorContenido.set(clave, a);
+      }
+      await existente.destroy({ transaction }); // cascade borra proveedores/items
+    }
+    const anotacionDe = (it) => anotacionPorItemId.get(Number(it.id)) ?? anotacionPorContenido.get(claveContenido(it.codigoItem || null, it.codigoInsumo || null, it.actividad));
 
     const creado = await CuadroComparativo.create({ solicitud_id: numId }, { transaction });
 
@@ -93,6 +113,9 @@ const upsertCuadroComparativo = asyncHandler(async (req, res) => {
           // el frontend a partir de este valor (ver cuadroComparativoItem.model.js).
           valor_unitario_pendiente: Number(it.valorUnitarioPendiente) || 0,
           observaciones: it.observaciones || null,
+          anotacion: anotacionDe(it)?.anotacion ?? null,
+          anotacion_por: anotacionDe(it)?.anotacion_por ?? null,
+          anotacion_fecha: anotacionDe(it)?.anotacion_fecha ?? null,
           precios: Object.fromEntries(
             Object.entries(it.precios ?? {})
               .map(([clientId, valor]) => [idPorClientId[clientId], valor])
@@ -117,4 +140,29 @@ const upsertCuadroComparativo = asyncHandler(async (req, res) => {
   created(res, cuadro);
 });
 
-module.exports = { upsertCuadroComparativo };
+// PUT /solicitudes/:id/cuadro-comparativo/items/:itemId/anotacion { anotacion } -- 2026-12-01: quien tiene el paso
+// actual (accionQueMeToca, la misma regla de "Requiere tu atención") o un admin deja su anotación en un ítem, aparte de
+// las observaciones del solicitante. Texto vacío = borra la anotación. Se guarda quién y cuándo (la última prevalece).
+const anotarItem = asyncHandler(async (req, res) => {
+  const numId = Number(req.params.id);
+  const itemId = Number(req.params.itemId);
+  if (!Number.isInteger(numId) || !Number.isInteger(itemId)) throw new ApiError(400, 'ID inválido');
+
+  const solicitud = await Solicitud.findByPk(numId);
+  if (!solicitud) throw new ApiError(404, 'Solicitud no encontrada');
+  if (!req.usuario.esAdmin && !(await accionQueMeToca(solicitud, req.usuario))) {
+    throw new ApiError(403, 'Solo quien tiene el paso actual de la solicitud puede anotar el cuadro comparativo');
+  }
+
+  const cuadro = await CuadroComparativo.findOne({ where: { solicitud_id: numId }, attributes: ['id'] });
+  const item = cuadro ? await CuadroComparativoItem.findOne({ where: { id: itemId, cuadro_id: cuadro.id } }) : null;
+  if (!item) throw new ApiError(404, 'Ítem del cuadro comparativo no encontrado');
+
+  const texto = typeof req.body?.anotacion === 'string' ? req.body.anotacion.trim() : '';
+  if (texto.length > MAX_ANOTACION) throw new ApiError(400, `La anotación no puede superar ${MAX_ANOTACION} caracteres`);
+  await item.update(texto ? { anotacion: texto, anotacion_por: req.usuario.nombre ?? null, anotacion_fecha: new Date() } : { anotacion: null, anotacion_por: null, anotacion_fecha: null });
+
+  ok(res, { id: item.id, anotacion: item.anotacion, anotacionPor: item.anotacion_por, anotacionFecha: item.anotacion_fecha });
+});
+
+module.exports = { upsertCuadroComparativo, anotarItem };
