@@ -806,13 +806,16 @@ async function update(id, body, usuario) {
   // Refactor 2026-09-21 (doble paso del Residente Administrativo en Directa):
   // la lógica booleana de edición se movió a solicitud.autorizacion.js
   // #puedeEditarSolicitud y queda como única fuente de verdad (getById también
-  // la expone como enriched.puedeEditar). Mismo comportamiento, parece: el 409
-  // y el 403 originales se conservan literal.
+  // la expone como enriched.puedeEditar). Desde 2026-12-01 los mensajes dicen
+  // quién puede editar en cada caso (solicitante / Residente Administrativo).
   if (!(await puedeEditarSolicitud(solicitud, usuario))) {
-    if (['BORRADOR', 'DEVUELTA'].includes(solicitud.estado) && solicitud.solicitante_id !== Number(usuario.id) && !usuario.esAdmin) {
+    if (['BORRADOR', 'DEVUELTA', 'EN_REVISION'].includes(solicitud.estado)) {
       throw new ApiError(403, 'Solo el solicitante puede editar esta solicitud');
     }
-    throw new ApiError(409, 'Solo se pueden editar solicitudes en estado BORRADOR, DEVUELTA o EN_REVISION');
+    if (solicitud.estado === 'PENDIENTE_RESIDENTE_ADMINISTRATIVO') {
+      throw new ApiError(403, 'Solo el Residente Administrativo puede editar la solicitud en este paso');
+    }
+    throw new ApiError(409, 'Solo se pueden editar solicitudes en estado BORRADOR, DEVUELTA o EN_REVISION, o en el paso de revisión del Residente Administrativo');
   }
 
   await solicitud.update(aCamposDb(body));

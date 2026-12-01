@@ -413,28 +413,25 @@ async function puedeGestionarSolicitud(solicitud, usuario) {
 }
 
 // ¿Puede este usuario EDITAR la solicitud? (no aprobar: ver
-// puedeEjecutarAccion). Factorización de la lógica que vivía inline en
-// solicitud.service.js#update() (doble paso del Residente Administrativo en
-// Directa, 2026-09-21): una solicitud se puede editar si está en un estado
-// editable (BORRADOR/DEVUELTA/EN_REVISION) O el usuario es admin O la puede
-// gestionar (puedeGestionarSolicitud, que ya recorre TODOS_LOS_SLOTS --
-// incluye `residente_administrativo`, así el Residente Administrativo puede
-// corregir la solicitud en PENDIENTE_RESIDENTE_ADMINISTRATIVO sin agregar ese
-// estado a ninguna lista). Restricción: en los estados restringidos a su
-// dueño (BORRADOR/DEVUELTA) solo el solicitante o un admin edita, aunque la
-// pueda gestionar. Devuelve booleano: update() lo usa para rechazar con sus
-// dos errores históricos y getById() lo expone como `puedeEditar` para que el
-// frontend decida si mostrar el formulario en el detalle -- una sola fuente
-// de verdad para el mismo concepto.
+// puedeEjecutarAccion). Devuelve booleano: update() lo usa para rechazar y
+// getById() lo expone como `puedeEditar` para que el frontend decida si
+// mostrar "Editar solicitud" -- una sola fuente de verdad para el mismo concepto.
+//
+// 2026-12-01 ("no deberían poder editar todos"): antes editaba cualquiera
+// asignado a algún paso del frente (y Controles en todos los frentes), en
+// cualquier estado. Ahora solo:
+//  - un admin, siempre;
+//  - el solicitante, en BORRADOR / DEVUELTA / EN_REVISION (EN_REVISION antes
+//    quedaba abierto a cualquiera que pudiera abrir la solicitud);
+//  - el Residente Administrativo, solo en su paso de revisión
+//    (PENDIENTE_RESIDENTE_ADMINISTRATIVO), para corregir antes de pasarla a
+//    Controles -- doble paso de Directa, 2026-09-21. Es quien puede aprobar
+//    ese paso (puedeEjecutarAccion: asignado o slot del frente).
 async function puedeEditarSolicitud(solicitud, usuario) {
-  const esAdmin = usuario.esAdmin;
-  const puedeRevisar = await puedeGestionarSolicitud(solicitud, usuario);
-  const esOwner = solicitud.solicitante_id === Number(usuario.id);
-  const esEstadoEditable = ['BORRADOR', 'DEVUELTA', 'EN_REVISION'].includes(solicitud.estado);
-
-  if (!esEstadoEditable && !esAdmin && !puedeRevisar) return false;
-  if (['BORRADOR', 'DEVUELTA'].includes(solicitud.estado) && !esOwner && !esAdmin) return false;
-  return true;
+  if (usuario.esAdmin) return true;
+  if (['BORRADOR', 'DEVUELTA', 'EN_REVISION'].includes(solicitud.estado)) return solicitud.solicitante_id === Number(usuario.id);
+  if (solicitud.estado === 'PENDIENTE_RESIDENTE_ADMINISTRATIVO') return puedeEjecutarAccion(solicitud, usuario, 'APROBAR_RESIDENTE_ADMINISTRATIVO');
+  return false;
 }
 
 // Estado -> la acción de APROBACIÓN que corresponde a ese paso (nunca
