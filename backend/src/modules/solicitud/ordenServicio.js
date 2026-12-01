@@ -59,11 +59,6 @@ const EMPRESA_DIRECCION = 'ZONA NORTE ANILLO VIAL KM12-855';
 const EMPRESA_CIUDAD = 'CARTAGENA';
 const EMPRESA_TELEFONO = '3107180522';
 const EMPRESA_SITIO_WEB = '';
-// Dirección de radicación de facturas -- distinta de la dirección de
-// arriba en la plantilla real (una es la sede, la otra el punto de
-// radicación), se guardan como 2 constantes separadas a propósito, no se
-// asume que sean la misma.
-const EMPRESA_DIRECCION_FACTURACION = 'Anillo Vial Km 12-655, Sector Puerta de las Américas Baía Kristal, Cartagena';
 const DOCUMENTO_VERSION = '04';
 const DOCUMENTO_FECHA_VERSION = '11/06/2022';
 
@@ -77,6 +72,20 @@ const COLOR_BLUE_LIGHT = '#4472C4';
 const COLOR_TOTAL_BG = '#BEE7E8';
 const COLOR_BORDER = '#999999';
 const COLOR_LABEL = '#555555';
+
+// Términos y condiciones de la orden -- texto entregado por el usuario el 2026-12-01 (con su visto bueno se corrigieron
+// 4 erratas: "Dirección:" repetido, "ARAGRAFO", "TREINTA POR CIENTO por ciento" y "extensivas a para").
+const TERMINOS_Y_CONDICIONES = [
+  'La Factura o Cuenta de Cobro debe hacerse a nombre de la empresa PROMOTORA BARLOVENTO DEL MAR S.A.S nit. 901.307.871-6',
+  'Remitir la Factura a la Dirección: Anillo Vial Km 12-655, Sector Puerta de las Américas Baia Kristal Cartagena',
+  'No acepte este pedido si tiene enmendaduras.',
+  'Los precios unitarios de esta orden deben coincidir con los facturados.',
+  'Plazos de Pago inician a partir de la fecha de radicación de la factura.',
+  'CLAUSULA PRIMERA: INCUMPLIMIENTO DEL CONTRATISTA: En caso de incumplimiento del CONTRATISTA con las obligaciones a su cargo, el CONTRATANTE podrá a su elección y sin limitar el cobro de perjuicios: 1). Apremiar al CONTRATISTA para que corrija cualquier deficiencia en los servicios sin costo adicional para el CONTRATANTE. 2). Suspender total o parcialmente los servicios hasta cuando se corrijan las deficiencias. 3). Asumir directamente o contratar con un tercero la ejecución de toda o parte de los servicios, a expensas del CONTRATISTA. 4). Dar por terminada la ejecución de los servicios, de pleno derecho y sin necesidad de declaración judicial, mediante aviso escrito en tal sentido dirigido al CONTRATISTA, especificando fecha de terminación. 5). Hacer exigible(s) la(s) póliza(s) que resulten pertinentes, de acuerdo a lo señalado en la cláusula décima séptima del presente contrato. 6). Las mismas garantías que tiene el contrato principal a cargo del CONTRATISTA, se harán extensivas para el contratista que deba contratar el CONTRATANTE para terminar obra.',
+  'CLAUSULA SEGUNDA: PENAL. El incumplimiento de EL CONTRATISTA de cualquiera de sus obligaciones legales o contractuales dará lugar al reconocimiento y pago, a favor del CONTRATANTE, de las siguientes sumas: 1) PENA POR INCUMPLIMIENTO: una suma equivalente al TREINTA POR CIENTO (30 %) del valor total del Contrato, incluido. PARAGRAFO PRIMERO: Sin perjuicio de lo establecido en la presente clausula, el CONTRATISTA deberá indemnizar al CONTRATANTE de la totalidad de los perjuicios que le genere el incumplimiento por parte del CONTRATISTA. Las sumas anteriormente referenciadas tanto en la cláusula como en este parágrafo serán acumulables entre sí. PARAGRAFO SEGUNDO: Las penas e indemnizaciones establecidas en esta cláusula no superarán el máximo valor legal establecido para el efecto. PARAGRAFO TERCERO: Las penas e indemnizaciones establecidas en esta cláusula serán exigibles con el solo requerimiento por parte del CONTRATANTE. El CONTRATANTE de manera unilateral e inapelablemente será quien cuantifique el valor de los perjuicios que llegare a causar el CONTRATISTA. PARAGRAFO CUARTO: El CONTRATISTA autoriza con la firma del presente contrato al CONTRATANTE para descontar y tomar el valor total de esta Cláusula y el parágrafo primero de la misma de cualquier suma que el CONTRATANTE le adeude al CONTRATISTA (incluso las sumas que hayan o no sido facturadas) por el incumplimiento parcial y/o total de este Contrato, sin perjuicio de que las pueda hacer efectivas conforme a la ley. PARAGRAFO QUINTO: El pago de las sanciones por incumplimiento o por los perjuicios que se causen como consecuencia de ese incumplimiento, no exonerará al CONTRATISTA de la obligación de cumplir con el objeto del Contrato, ni de las demás obligaciones y responsabilidades que emanen del mismo. PARAGRAFO SEXTO: RESPONSABILIDAD: EL CONTRATISTA. - será responsable de cualquier daño o perjuicio que en desarrollo de los trabajos ocasione a EL CONTRATANTE o a terceros, salvo en los casos en que dichos daños o perjuicios se causen por culpa del propio contratante, de terceros vinculados o no formalmente al desarrollo de los trabajos o por fuerza mayor o caso fortuito.',
+  'CLAUSULA TERCERA: MULTAS: El retardo injustificado en el cumplimento de las obligaciones establecidas en el presente contrato a cargo del CONTRATISTA, facultará al CONTRATANTE para imponerle directamente multas sucesivas del dos por ciento (2%) del valor total del contrato, por cada un (1) dia de retraso con respecto al término estipulado para la respectiva actividad en el cronograma anexo al presente contrato, sin que ellas excedan el Treinta por ciento (30%) del valor total del mismo. Para este efecto, el CONTRATISTA faculta al CONTRATANTE para descontar las sumas por concepto de multas, de los valores que éste último le adeude.',
+  'CONDICION ESPECIAL DE PAGO: Se descontará un porcentaje equivalente al (10%) por ciento del valor del contrato que será retenido como garantía, independientemente de las retenciones de la ley, para pagar las obras mal ejecutadas y/o defectuosas, averías y/o daños cuya responsabilidad sea imputable al contratista, la devolución de la retención acumulada se efectuará sesenta (60) días luego de la entrega de acta de finalización',
+];
 
 const MESES = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'];
 
@@ -185,8 +194,10 @@ const generarOrdenServicio = asyncHandler(async (req, res) => {
   }
 
   const frentesIds = solicitud.frentes_ids ?? [];
-  const frenteRecords = await Frente.findAll({ where: { id: frentesIds }, attributes: ['id', 'nombre'] });
+  const frenteRecords = await Frente.findAll({ where: { id: frentesIds }, attributes: ['id', 'nombre', 'etapa'] });
   const frenteNames = frenteRecords.map((f) => f.nombre).join(', ');
+  // Etapa(s) de los frentes, sin repetir (2026-12-01: "debajo del teléfono debe estar la etapa y debajo los frentes").
+  const etapas = [...new Set(frenteRecords.map((f) => f.etapa).filter((e) => e != null))].sort((a, b) => a - b).join(', ');
 
   const t = solicitud.tercero;
   const sol = solicitud.solicitante;
@@ -281,13 +292,18 @@ const generarOrdenServicio = asyncHandler(async (req, res) => {
     ['Dirección', t?.direccion_representante],
     ['Ciudad, Estado, postal', null],
     ['Teléfono', t?.telefono_contacto ?? t?.telefono_representante],
+    ['Etapa', etapas],
+    ['Frentes', frenteNames],
   ];
   for (const [label, value] of vendedorRows) {
-    strokeRect(doc, left, y, labelW, ROW_H);
+    // Un valor largo (p. ej. varios frentes) hace crecer la fila en vez de salirse.
+    doc.font('Helvetica-Bold').fontSize(8);
+    const altoFila = Math.max(ROW_H, doc.heightOfString(String(value || '—'), { width: CONTENT_W - labelW - 8 }) + 6);
+    strokeRect(doc, left, y, labelW, altoFila);
     cellText(doc, label, left, y, labelW, { size: 6.5, color: COLOR_LABEL });
-    strokeRect(doc, left + labelW, y, CONTENT_W - labelW, ROW_H);
+    strokeRect(doc, left + labelW, y, CONTENT_W - labelW, altoFila);
     cellText(doc, value, left + labelW, y, CONTENT_W - labelW, { size: 8, bold: true });
-    y += ROW_H;
+    y += altoFila;
   }
   y += 8;
 
@@ -319,15 +335,8 @@ const generarOrdenServicio = asyncHandler(async (req, res) => {
   drawItemsHeader();
 
   const rowH = 20;
+  const ITEM_SIZE = 7.5;
   items.forEach((it, idx) => {
-    // Salto de página si la fila no cabe -- vuelve a dibujar el
-    // encabezado de la tabla en la página nueva, para que siga siendo
-    // legible sin tener que volver a la página anterior.
-    if (y + rowH > PAGE_BOTTOM - 120) {
-      doc.addPage();
-      y = PAGE_MARGIN;
-      drawItemsHeader();
-    }
     const precio = Number(it.precios?.[String(proveedor?.id)]) || 0;
     const vtotal = calcularValorTotalItem(it, proveedor?.id);
     const values = {
@@ -339,13 +348,26 @@ const generarOrdenServicio = asyncHandler(async (req, res) => {
       punit: formatCurrency(precio),
       vtotal: formatCurrency(vtotal),
     };
+    // Altura de la fila = la de la celda más alta (2026-12-01: una descripción de dos o más líneas se salía de la fila);
+    // cada celda queda centrada verticalmente.
+    doc.font('Helvetica').fontSize(ITEM_SIZE);
+    const altos = Object.fromEntries(cols.map((c) => [c.key, doc.heightOfString(String(values[c.key] ?? '—'), { width: c.w - 8 })]));
+    const altoFila = Math.max(rowH, ...Object.values(altos).map((h) => h + 12));
+    // Salto de página si la fila no cabe -- vuelve a dibujar el
+    // encabezado de la tabla en la página nueva, para que siga siendo
+    // legible sin tener que volver a la página anterior.
+    if (y + altoFila > PAGE_BOTTOM - 120) {
+      doc.addPage();
+      y = PAGE_MARGIN;
+      drawItemsHeader();
+    }
     let cx = left;
     for (const c of cols) {
-      strokeRect(doc, cx, y, c.w, rowH);
-      cellText(doc, values[c.key], cx, y + 6, c.w, { size: 7.5, align: c.align });
+      strokeRect(doc, cx, y, c.w, altoFila);
+      cellText(doc, values[c.key], cx, y, c.w, { size: ITEM_SIZE, align: c.align, padTop: (altoFila - altos[c.key]) / 2 });
       cx += c.w;
     }
-    y += rowH;
+    y += altoFila;
   });
   if (items.length === 0) {
     strokeRect(doc, left, y, CONTENT_W, rowH);
@@ -425,30 +447,34 @@ const generarOrdenServicio = asyncHandler(async (req, res) => {
   cellText(doc, 'TERMINOS Y CONDICIONES', left, y, CONTENT_W, { bold: true, size: 9, align: 'center', color: '#FFFFFF' });
   y += ROW_H;
 
+  // Cláusulas fijas + datos de quien solicita. Los párrafos largos hacen ajuste de línea (heightOfString) y, si no caben
+  // en la página, el recuadro se cierra y sigue en la siguiente.
   const terminos = [
-    `La Factura o Cuenta de Cobro debe hacerse a nombre de la empresa ${EMPRESA_NOMBRE} nit: ${EMPRESA_NIT}`,
-    `Remitir la Factura a la Dirección: ${EMPRESA_DIRECCION_FACTURACION}`,
-    'No acepte este pedido si tiene enmendaduras.',
-    'Los precios unitarios de esta orden deben coincidir con los facturados.',
-    'Plazos de Pago inician a partir de la fecha de radicación de la factura.',
-    `Frente de trabajo: ${frenteNames || '—'}`,
+    ...TERMINOS_Y_CONDICIONES,
     `Quien solicita: ${sol?.nombre ?? '—'}`,
     `Cargo: ${sol?.cargo ?? '—'}`,
     `Correo electronico: ${sol?.email ?? '—'}`,
   ];
-  const lineH = 12;
-  const termsH = terminos.length * lineH + 10;
-  if (y + termsH + 60 > PAGE_BOTTOM) {
-    doc.addPage();
-    y = PAGE_MARGIN;
-  }
-  strokeRect(doc, left, y, CONTENT_W, termsH);
-  let tyy = y + 6;
-  for (const line of terminos) {
-    cellText(doc, line, left, tyy, CONTENT_W, { size: 7.5, padTop: 0 });
-    tyy += lineH;
-  }
-  y += termsH + 8;
+  const TERM_SIZE = 7;
+  const TERM_PAD = 6;
+  const TERM_GAP = 3;
+  const textW = CONTENT_W - 8;
+  doc.font('Helvetica').fontSize(TERM_SIZE);
+  const alturas = terminos.map((linea) => doc.heightOfString(linea, { width: textW }));
+  let bloqueInicio = y;
+  let ty = y + TERM_PAD;
+  terminos.forEach((linea, i) => {
+    if (ty + alturas[i] + TERM_PAD > PAGE_BOTTOM) {
+      strokeRect(doc, left, bloqueInicio, CONTENT_W, ty - bloqueInicio + TERM_PAD - TERM_GAP);
+      doc.addPage();
+      bloqueInicio = PAGE_MARGIN;
+      ty = PAGE_MARGIN + TERM_PAD;
+    }
+    cellText(doc, linea, left, ty, CONTENT_W, { size: TERM_SIZE, padTop: 0 });
+    ty += alturas[i] + TERM_GAP;
+  });
+  strokeRect(doc, left, bloqueInicio, CONTENT_W, ty - bloqueInicio + TERM_PAD - TERM_GAP);
+  y = ty + TERM_PAD - TERM_GAP + 8;
 
   // 9. Pie de firmas -- Registro/Revisó/Aprobó, en blanco para firma física.
   const footerColW = CONTENT_W / 3;
