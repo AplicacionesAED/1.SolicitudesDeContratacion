@@ -33,6 +33,7 @@ const Usuario = require('../usuario/usuario.model');
 const Tercero = require('../tercero/tercero.model');
 const Frente = require('../frente/frente.model');
 const FrenteUsuario = require('../frente/frenteUsuario.model');
+const Rol = require('../rol/rol.model');
 const CronogramaContrato = require('./cronogramaContrato.model');
 const CuadroComparativo = require('./cuadroComparativo.model');
 const CuadroComparativoProveedor = require('./cuadroComparativoProveedor.model');
@@ -158,7 +159,7 @@ const generarOrdenServicio = asyncHandler(async (req, res) => {
 
   const solicitud = await Solicitud.findByPk(numId, {
     include: [
-      { model: Usuario, as: 'solicitante', attributes: ['id', 'nombre', 'cargo', 'email'] },
+      { model: Usuario, as: 'solicitante', attributes: ['id', 'nombre', 'roles', 'email'] },
       { model: Tercero, as: 'tercero' },
       { model: CronogramaContrato, as: 'cronograma' },
       {
@@ -201,6 +202,10 @@ const generarOrdenServicio = asyncHandler(async (req, res) => {
 
   const t = solicitud.tercero;
   const sol = solicitud.solicitante;
+  // "Cargo" = los roles asignados al usuario en la app (2026-12-01: el campo `cargo` casi nunca está lleno), sin el rol
+  // de administrador. Vacío -> null (la celda muestra '—').
+  const nombresRolAdmin = (await Rol.findAll({ where: { es_admin: true }, attributes: ['nombre'] })).map((r) => r.nombre);
+  const cargoDe = (usuario) => (usuario?.roles ?? []).filter((r) => !nombresRolAdmin.includes(r)).join(', ') || null;
   const cuadro = solicitud.cuadroComparativo;
   // Directa fuerza EXACTAMENTE un proveedor (ver
   // CuadroComparativoBuilder.jsx#proveedorUnico) -- es el mismo Tercero
@@ -454,7 +459,7 @@ const generarOrdenServicio = asyncHandler(async (req, res) => {
   const terminos = [
     ...TERMINOS_Y_CONDICIONES,
     `Quien solicita: ${sol?.nombre ?? '—'}`,
-    `Cargo: ${sol?.cargo ?? '—'}`,
+    `Cargo: ${cargoDe(sol) ?? '—'}`,
     `Correo electronico: ${sol?.email ?? '—'}`,
   ];
   const TERM_SIZE = 7;
@@ -491,12 +496,12 @@ const generarOrdenServicio = asyncHandler(async (req, res) => {
   // APROBAR_PROYECCION); APROBO = Gerente de Compras, solo si ya firmó. Sin firmante, la casilla queda en blanco.
   const aprobacionProyeccion = await HistorialSolicitud.findOne({
     where: { solicitud_id: solicitud.id, accion: 'APROBAR_PROYECCION' },
-    include: [{ model: Usuario, as: 'usuario', attributes: ['nombre', 'cargo'] }],
+    include: [{ model: Usuario, as: 'usuario', attributes: ['nombre', 'roles'] }],
     order: [['id', 'DESC']],
   });
   const firmas = {
-    REGISTRO: sol?.nombre ? { nombre: sol.nombre, cargo: sol.cargo } : null,
-    REVISO: aprobacionProyeccion?.usuario?.nombre ? { nombre: aprobacionProyeccion.usuario.nombre, cargo: aprobacionProyeccion.usuario.cargo } : null,
+    REGISTRO: sol?.nombre ? { nombre: sol.nombre, cargo: cargoDe(sol) } : null,
+    REVISO: aprobacionProyeccion?.usuario?.nombre ? { nombre: aprobacionProyeccion.usuario.nombre, cargo: cargoDe(aprobacionProyeccion.usuario) } : null,
     APROBO: solicitud.fecha_aprobacion_gerente_compras ? { nombre: FIRMANTE_GERENTE_COMPRAS, cargo: 'Gerente de Compras' } : null,
   };
   ['REGISTRO', 'REVISO', 'APROBO'].forEach((label, i) => {
