@@ -93,7 +93,7 @@ function ItemAtencion({ item, porCorregir = false }) {
           {porCorregir ? (
             item.nota && <span className={`${styles.itemDetalle} ${styles.itemNota}`}>“{item.nota}”</span>
           ) : (
-            <span className={styles.itemAccion}>Esperando tu acción: {ACCION_NOMBRES_CORTOS[item.accion] ?? item.accion}</span>
+            <span className={styles.itemAccion}>Esperando tu acción: {item.accion === 'CONCEPTO_COMPRAS_OK' ? 'Tu concepto de Compras (opcional)' : ACCION_NOMBRES_CORTOS[item.accion] ?? item.accion}</span>
           )}
         </span>
         <span className={styles.itemLado}>

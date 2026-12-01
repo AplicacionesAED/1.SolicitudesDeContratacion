@@ -27,7 +27,7 @@ const MemoriaFila = require('./memoriaFila.model');
 const { getRolesAlcanceSolicitudes, resolverAlcanceSolicitudes, getRolesFuncionalidades, getRolesPorCodigo } = require('../../utils/permisos');
 const { generarConsecutivo } = require('./solicitud.consecutivo');
 const { nextNumeroOtrosi, pickMostRecentOtrosi } = require('./solicitud.otrosi');
-const { puedeGestionarSolicitud, getAccionesDisponibles, puedeEditarSolicitud, puedeEjecutarAccion, resolverSlot, esDirectorObraDeSolicitud, idsUsuariosDelPaso, ACCION_PRINCIPAL_POR_ESTADO, SNAPSHOT_POR_SLOT, ESTADO_DESTINO } = require('./solicitud.autorizacion');
+const { puedeGestionarSolicitud, getAccionesDisponibles, puedeEditarSolicitud, puedeEjecutarAccion, accionQueMeToca, resolverSlot, esDirectorObraDeSolicitud, idsUsuariosDelPaso, ACCION_PRINCIPAL_POR_ESTADO, SNAPSHOT_POR_SLOT, ESTADO_DESTINO } = require('./solicitud.autorizacion');
 const workflowService = require('../workflow/workflow.service');
 const notificacionService = require('../notificacion/notificacion.service');
 
@@ -278,7 +278,7 @@ async function list(filtros, usuario) {
       enriched.diasEnPaso = Math.max(0, Math.floor((ahora - new Date(desde).getTime()) / 86400000));
       const usuarioId = enPoder.get(s.id);
       enriched.enPoderDe = usuarioId ? { id: usuarioId, nombre: nombres.get(usuarioId) ?? null } : null;
-      enriched.requiereMiAccion = await puedeEjecutarAccion(s, usuario, accion, funcionalidadesPorRol);
+      enriched.requiereMiAccion = Boolean(await accionQueMeToca(s, usuario, funcionalidadesPorRol));
     } else {
       enriched.diasEnPaso = null;
       enriched.enPoderDe = null;
@@ -503,7 +503,7 @@ async function getById(id, usuario) {
     const ultimo = enriched.historial[0]?.fecha ?? solicitud.actualizado_en ?? solicitud.creado_en;
     enriched.enPoderDe = responsable ? { id: responsable.id, nombre: responsable.nombre } : null;
     enriched.diasEnPaso = Math.max(0, Math.floor((Date.now() - new Date(ultimo).getTime()) / 86400000));
-    enriched.requiereMiAccion = enriched.accionesDisponibles.includes(accionPrincipal);
+    enriched.requiereMiAccion = !usuario.esAdmin && (enriched.accionesDisponibles.includes(accionPrincipal) || (solicitud.estado === 'PENDIENTE_GERENTE_COMPRAS' && !solicitud.concepto_compras && enriched.accionesDisponibles.includes('CONCEPTO_COMPRAS_OK')));
   } else {
     enriched.enPoderDe = null;
     enriched.diasEnPaso = null;

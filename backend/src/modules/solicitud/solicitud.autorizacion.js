@@ -465,8 +465,26 @@ const ACCION_PRINCIPAL_POR_ESTADO = {
   PENDIENTE_GERENTE_COMPRAS: 'APROBAR_GERENTE_COMPRAS',
 };
 
+// ¿Qué acción "le toca" a este usuario sobre esta solicitud ahora? -- la principal del paso (ACCION_PRINCIPAL_POR_ESTADO)
+// o, si no, la acción OPCIONAL del mismo paso que todavía no hizo. Hoy la única opcional es el visto bueno del revisor de
+// Compras (CONCEPTO_COMPRAS_OK) en "Compras y Contrataciones" (2026-12-01: "aunque no sea obligatoria, si está en su paso,
+// que le aparezca que requiere su atención"); deja de tocarle cuando ya dio su concepto. Devuelve la acción o null. Lo
+// usan "Requiere tu atención" del inicio y `requiereMiAccion` de la bandeja y el detalle, para que digan lo mismo.
+// A un admin nunca le toca nada (2026-12-01): puede actuar en todo, pero no es el responsable de ningún paso.
+async function accionQueMeToca(solicitud, usuario, funcionalidadesPorRol) {
+  if (usuario.esAdmin) return null;
+  const principal = ACCION_PRINCIPAL_POR_ESTADO[solicitud.estado];
+  if (!principal) return null;
+  if (await puedeEjecutarAccion(solicitud, usuario, principal, funcionalidadesPorRol)) return principal;
+  if (solicitud.estado === 'PENDIENTE_GERENTE_COMPRAS' && !solicitud.concepto_compras && (await puedeEjecutarAccion(solicitud, usuario, 'CONCEPTO_COMPRAS_OK', funcionalidadesPorRol))) {
+    return 'CONCEPTO_COMPRAS_OK';
+  }
+  return null;
+}
+
 module.exports = {
   ACCION_PRINCIPAL_POR_ESTADO,
+  accionQueMeToca,
   SNAPSHOT_POR_SLOT,
   ESTADOS_ORIGEN,
   ESTADO_DESTINO,

@@ -9,7 +9,7 @@ const { getRolesAlcanceSolicitudes, resolverAlcanceSolicitudes } = require('../.
 const Solicitud = require('../solicitud/solicitud.model');
 const Frente = require('../frente/frente.model');
 const { usuarioTieneAlgunFrente } = require('../solicitud/solicitud.service');
-const { puedeEjecutarAccion, ACCION_PRINCIPAL_POR_ESTADO } = require('../solicitud/solicitud.autorizacion');
+const { accionQueMeToca, ACCION_PRINCIPAL_POR_ESTADO } = require('../solicitud/solicitud.autorizacion');
 
 const ESTADOS_ACTIVOS = ['ENVIADA', 'APROBADA_DIRECTOR', 'EN_PROYECCION_CONTROLES', 'EN_REVISION', 'EN_TRAMITE_CONTRATOS', 'CREACION_MINUTA', 'ENVIO_CONTRATO_POLIZAS', 'EN_CONTROLES', 'APROBACION_FINAL', 'PENDIENTE_GERENTE_COMPRAS'];
 
@@ -34,6 +34,9 @@ const CAMPOS_PENDIENTES = [
   'responsable_controles_aprobacion_final_id',
   'responsable_director_obra_id',
   'responsable_gerente_compras_id',
+  // Visto bueno opcional del revisor de Compras (accionQueMeToca): quién es y si ya lo dio.
+  'responsable_revisor_compras_id',
+  'concepto_compras',
 ];
 
 // Mismo criterio de visibilidad que solicitud.service.js#list ("alcance de
@@ -83,17 +86,15 @@ async function filtrarVisibles(solicitudes, usuario) {
 // en Directa lo autoriza Residente Administrativo, en Indirecta Controles)
 // sin que este archivo tenga que saberlo.
 async function contarPendientesMiAprobacion(usuario) {
-  if (usuario.esAdmin) {
-    return Solicitud.count({ where: { estado: { [Op.in]: ESTADOS_ACTIVOS } } });
-  }
+  // A un admin no le toca nada (2026-12-01): antes contaba todas las activas.
+  if (usuario.esAdmin) return 0;
 
   const estados = Object.keys(ACCION_PRINCIPAL_POR_ESTADO);
   const candidatas = await Solicitud.findAll({ where: { estado: { [Op.in]: estados } }, attributes: CAMPOS_PENDIENTES });
 
   let total = 0;
   for (const s of candidatas) {
-    const accion = ACCION_PRINCIPAL_POR_ESTADO[s.estado];
-    if (await puedeEjecutarAccion(s, usuario, accion)) total++;
+    if (await accionQueMeToca(s, usuario)) total++;
   }
   return total;
 }
@@ -247,13 +248,14 @@ async function resumen(usuario, { categoria } = {}) {
   });
   const mias = [];
   for (const s of pendientes) {
-    const accion = ACCION_PRINCIPAL_POR_ESTADO[s.estado];
-    if (await puedeEjecutarAccion(s, usuario, accion)) mias.push({ s, accion });
+    const accion = await accionQueMeToca(s, usuario);
+    if (accion) mias.push({ s, accion });
   }
   mias.sort((a, b) => new Date(a.s.actualizado_en) - new Date(b.s.actualizado_en));
 
   // 3) Las del propio usuario que volvieron a su escritorio para corregir.
-  const porCorregirWhere = { solicitante_id: Number(usuario.id), estado: { [Op.in]: ESTADOS_POR_CORREGIR }, ...filtroCategoria };
+  // A un admin no le sale nada en "Requiere tu atención" (2026-12-01), tampoco lo suyo por corregir.
+  const porCorregirWhere = { solicitante_id: usuario.esAdmin ? -1 : Number(usuario.id), estado: { [Op.in]: ESTADOS_POR_CORREGIR }, ...filtroCategoria };
   const porCorregirTotal = await Solicitud.count({ where: porCorregirWhere });
   const porCorregir = await Solicitud.findAll({
     where: porCorregirWhere,
