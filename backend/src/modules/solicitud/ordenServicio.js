@@ -292,6 +292,8 @@ const generarOrdenServicio = asyncHandler(async (req, res) => {
     ['Dirección', t?.direccion_representante],
     ['Ciudad, Estado, postal', null],
     ['Teléfono', t?.telefono_contacto ?? t?.telefono_representante],
+    // La orden de servicio solo existe en Directa, y en Directa el área solicitante siempre es Obra (2026-12-01).
+    ['Área solicitante', 'OBRA'],
     ['Etapa', etapas],
     ['Frentes', frenteNames],
   ];
