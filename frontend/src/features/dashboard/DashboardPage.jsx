@@ -12,6 +12,7 @@ import { ACCION_NOMBRES_CORTOS, TIPO_SOLICITUD_LABELS } from '../../utils/solici
 import { SolicitudBadge } from '../solicitudes/SolicitudBadge.jsx';
 import p from '../../components/ui/Pagina.module.css';
 import s from './Inicio.module.css';
+import { ResumenEvaluacionesInicio } from '../evaluaciones/ResumenEvaluacionesInicio.jsx';
 
 const FILTROS = [
   { clave: null, label: 'Todas' },
@@ -269,6 +270,9 @@ export function DashboardPage() {
               ))}
             </section>
           </div>
+
+          {/* Evaluaciones de contratistas (unificación 2026-12-02): solo para quien las ve o registra. */}
+          <ResumenEvaluacionesInicio />
         </>
       )}
     </div>

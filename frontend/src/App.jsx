@@ -31,13 +31,51 @@ import { NuevoOtrosiTiempoCantidadPage } from './features/solicitudes/NuevoOtros
 import { EditarSolicitudPage } from './features/solicitudes/EditarSolicitudPage.jsx';
 import { ImportarHistoricoPage } from './features/solicitudes/ImportarHistoricoPage.jsx';
 import { ImportarOtrosiHistoricoPage } from './features/solicitudes/ImportarOtrosiHistoricoPage.jsx';
+import EvaluacionesPage from './features/evaluaciones/EvaluacionesPage.jsx';
+import EvaluacionDetallePage from './features/evaluaciones/EvaluacionDetallePage.jsx';
+import EvaluacionFormPage from './features/evaluaciones/EvaluacionFormPage.jsx';
+import EvaluacionImprimirPage from './features/evaluaciones/EvaluacionImprimirPage.jsx';
+import FormatosPage from './features/evaluaciones/configuracion/FormatosPage.jsx';
+import ParametrosPage from './features/evaluaciones/configuracion/ParametrosPage.jsx';
+import AreasPage from './features/evaluaciones/configuracion/AreasPage.jsx';
+import CuadroPage from './features/evaluaciones/CuadroPage.jsx';
+import TableroPage from './features/evaluaciones/TableroPage.jsx';
+import ImportarPage from './features/evaluaciones/ImportarPage.jsx';
+
+// Evaluaciones de contratistas (unificación con la app Evaluaciones, 2026-12-02).
+const VER_EVALUACIONES = ['ver_evaluaciones', 'registrar_evaluaciones'];
 
 export default function App() {
   return (
     <Routes>
       <Route path="login" element={<LoginPage />} />
       <Route element={<ProtectedRoute />}>
+        {/* Documento imprimible de una evaluación: sin el marco de la app, para guardarlo como PDF desde el navegador. */}
+        <Route element={<ProtectedRoute permiso={VER_EVALUACIONES} />}>
+          <Route path="evaluaciones/:id/imprimir" element={<EvaluacionImprimirPage />} />
+        </Route>
         <Route element={<AppShell />}>
+          <Route element={<ProtectedRoute permiso={VER_EVALUACIONES} />}>
+            <Route path="evaluaciones" element={<EvaluacionesPage />} />
+            <Route path="evaluaciones/cuadro" element={<CuadroPage />} />
+            <Route path="evaluaciones/tablero" element={<TableroPage />} />
+            <Route path="evaluaciones/:id" element={<EvaluacionDetallePage />} />
+          </Route>
+          <Route element={<ProtectedRoute permiso="registrar_evaluaciones" />}>
+            <Route path="evaluaciones/nueva" element={<EvaluacionFormPage />} />
+          </Route>
+          <Route element={<ProtectedRoute permiso="importar_evaluaciones" />}>
+            <Route path="evaluaciones/importar" element={<ImportarPage />} />
+          </Route>
+          <Route element={<ProtectedRoute permiso={['registrar_evaluaciones', 'editar_evaluaciones']} />}>
+            <Route path="evaluaciones/:id/editar" element={<EvaluacionFormPage />} />
+          </Route>
+          <Route element={<ProtectedRoute permiso="configurar_evaluaciones" />}>
+            <Route path="configuracion/evaluaciones/formatos" element={<AccesosLayout><FormatosPage /></AccesosLayout>} />
+            <Route path="configuracion/evaluaciones/parametros" element={<AccesosLayout><ParametrosPage /></AccesosLayout>} />
+            <Route path="configuracion/evaluaciones/areas" element={<AccesosLayout><AreasPage /></AccesosLayout>} />
+          </Route>
+
           <Route index element={<DashboardPage />} />
           <Route path="perfil" element={<PerfilPage />} />
 

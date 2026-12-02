@@ -15,6 +15,7 @@ import { iniciales } from '../configuracion/usuarioUtils.js';
 import p from '../../components/ui/Pagina.module.css';
 import r from '../../components/ui/Registro.module.css';
 import extra from './Terceros.module.css';
+import { DesempenoEvaluaciones } from '../evaluaciones/DesempenoEvaluaciones.jsx';
 
 const TIPO_CONTRATO_LABEL = { OBRA: 'Otros Servicios', DISENO: 'Diseño', SERVICIOS: 'Servicios' };
 
@@ -315,6 +316,9 @@ export function TerceroDetallePage() {
               </div>
             )}
           </section>
+
+          {/* Evaluaciones de contratistas (unificación 2026-12-02): solo para quien ve o registra evaluaciones. */}
+          <DesempenoEvaluaciones terceroId={tercero.id} />
         </div>
 
         <aside className={p.lateral}>

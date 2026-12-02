@@ -17,6 +17,7 @@ import { Badge } from '../../components/ui/Badge.jsx';
 import { SolicitudBadge } from './SolicitudBadge.jsx';
 import { HistoricoBadge } from './HistoricoBadge.jsx';
 import { EstadoTimeline, siguientePasoFlujo } from './EstadoTimeline.jsx';
+import { DesempenoEvaluaciones } from '../evaluaciones/DesempenoEvaluaciones.jsx';
 import { HistorialSeguimiento } from './HistorialSeguimiento.jsx';
 import { SolicitudActions } from './SolicitudActions.jsx';
 import {
@@ -358,6 +359,9 @@ export function SolicitudDetallePage() {
                 </div>
               </section>
             )}
+
+            {/* Un contrato u orden de servicio completados se evalúa (unificación con Evaluaciones, 2026-12-02). */}
+            {solicitud.estado === 'COMPLETADA' && ['CONTRATO', 'ORDEN_SERVICIO'].includes(solicitud.tipo) && solicitud.tercero && <DesempenoEvaluaciones solicitudId={solicitud.id} />}
 
             {solicitud.otrosis?.length > 0 && (
               <section className={d.tarjeta}>

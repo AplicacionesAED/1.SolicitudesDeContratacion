@@ -1,0 +1,330 @@
+.consecutivo {
+  margin-left: var(--space-sm);
+  font-size: var(--text-title-size);
+  font-weight: 600;
+  color: var(--color-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.columna {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* Columna derecha fija al bajar (solo cuando va al lado; apilada no). */
+@media (min-width: 900px) {
+  .resumen {
+    position: sticky;
+    top: 20px;
+  }
+}
+
+.ayuda {
+  margin: 0;
+  color: var(--color-ink-muted);
+  font-size: 13px;
+}
+
+/* Tipo de evaluacion como control segmentado (solo si no viene fijado por la ruta). */
+.tipos {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 10px;
+  background: var(--color-surface-sunken);
+}
+
+.tipo {
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-ink-secondary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tipo:hover:not(.tipoActivo) {
+  color: var(--color-ink);
+}
+
+.tipoActivo {
+  background: #fff;
+  color: var(--color-ink);
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.08);
+}
+
+/* Empresa elegida: tarjeta compacta con avatar, nombre, linea de contrato y "Cambiar". */
+.empresa {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 18px 22px;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.avatar {
+  width: 44px;
+  height: 44px;
+  font-size: 0.875rem;
+}
+
+.empresaTexto {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+}
+
+.empresaTexto strong {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.empresaTexto span {
+  color: var(--color-ink-muted);
+  font-size: 13px;
+}
+
+.plegable summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data-size);
+}
+
+.plegable[open] summary {
+  margin-bottom: var(--space-md);
+}
+
+
+.plegable > div + div {
+  margin-top: var(--space-md);
+}
+
+/* Estado en obra como control segmentado. */
+.radios {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.radios legend {
+  font-size: var(--text-label-size);
+  font-weight: var(--text-label-weight);
+  letter-spacing: var(--text-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+  margin-bottom: var(--space-sm);
+}
+
+.segmentos {
+  display: inline-flex;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.segmento {
+  padding: 8px 18px;
+  font-size: var(--text-data-size);
+  font-weight: 600;
+  color: var(--color-ink-secondary);
+  cursor: pointer;
+  border-right: 1px solid var(--color-border);
+}
+
+.segmento:last-child {
+  border-right: 0;
+}
+
+.segmento input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segmento:has(input:focus-visible) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.segmentoActivo {
+  background: var(--color-brand-deep);
+  color: white;
+}
+
+/* Criterios: una tarjeta sin padding, cabecera con linea, una fila por criterio y la leyenda de la escala al pie. */
+.criteriosCard {
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.criteriosCabeza {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.criterios {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.avanceTexto {
+  color: var(--color-ink-muted);
+  font-size: 13px;
+}
+
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 12px 22px;
+  color: var(--color-ink-muted);
+  font-size: 13px;
+}
+
+.leyendaEscala {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.formato {
+  margin-left: auto;
+}
+
+/* Pie de observaciones: evaluador y fecha. */
+.firma {
+  display: flex;
+  gap: 8px 32px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-ink-secondary);
+  font-size: 13px;
+}
+
+.firma strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+/* Tarjeta de puntaje. */
+.puntajeCard {
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.puntajeCabeza {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-ink-secondary);
+}
+
+.total {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--color-ink-secondary);
+}
+
+.totalNumero {
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.barra {
+  position: relative;
+  height: 10px;
+  border-radius: 99px;
+  background: var(--color-surface-sunken);
+}
+
+.barra span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  transition: width var(--duration-standard) var(--ease-standard);
+}
+
+.barra i {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 16px;
+  background: var(--color-ink);
+}
+
+.nota {
+  margin: 0;
+  color: var(--color-ink-muted);
+  font-size: 13px;
+}
+
+.previa {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-ink-secondary);
+  font-size: 13px;
+}
+
+.previa strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.botonPrincipal {
+  width: 100%;
+  min-height: 46px;
+}
+
+.botonSecundario {
+  width: 100%;
+  min-height: 44px;
+}
+
+.cancelar {
+  align-self: center;
+  border: 0;
+  background: none;
+  padding: 4px 8px;
+  color: var(--color-ink-secondary);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cancelar:hover:not(:disabled) {
+  color: var(--color-ink);
+  text-decoration: underline;
+}

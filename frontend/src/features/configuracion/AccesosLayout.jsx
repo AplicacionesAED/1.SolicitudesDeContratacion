@@ -15,6 +15,10 @@ const SECCIONES = [
   { label: 'Flujos de aprobación', hint: 'Pasos y desvíos', to: '/configuracion/workflows', soloAdmin: true },
   { label: 'Proyectos', hint: 'Obras y su código', to: '/configuracion/proyectos', soloAdmin: true },
   { label: 'Frentes y aprobadores', hint: 'Quién aprueba en cada frente', to: '/configuracion/frentes', soloAdmin: true },
+  // Evaluaciones de contratistas (unificación 2026-12-02): gateadas por 'configurar_evaluaciones'.
+  { label: 'Formatos de evaluación', hint: 'Criterios, pesos y escalas', to: '/configuracion/evaluaciones/formatos', permiso: 'configurar_evaluaciones' },
+  { label: 'Parámetros de evaluación', hint: 'Semáforo, alertas y vigencia', to: '/configuracion/evaluaciones/parametros', permiso: 'configurar_evaluaciones' },
+  { label: 'Áreas solicitantes', hint: 'Las pide la evaluación final', to: '/configuracion/evaluaciones/areas', permiso: 'configurar_evaluaciones' },
 ];
 
 export function AccesosLayout({ children }) {

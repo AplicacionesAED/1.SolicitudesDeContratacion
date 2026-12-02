@@ -1,0 +1,42 @@
+.zona {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xl) var(--space-lg);
+  border: 2px dashed var(--color-border-input);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  text-align: center;
+  transition: background var(--duration-fast);
+}
+
+.zona p {
+  color: var(--color-ink);
+  font-weight: 500;
+  max-width: 60ch;
+}
+
+.encima {
+  background: var(--color-info-surface);
+  border-color: var(--color-primary);
+}
+
+.deshabilitada {
+  opacity: 0.6;
+}
+
+.boton {
+  border: 1px solid var(--color-primary);
+  background: white;
+  color: var(--color-primary);
+  font-weight: 600;
+  border-radius: var(--radius-full);
+  padding: 8px 18px;
+}
+
+.ayuda {
+  font-size: var(--text-label-size);
+  color: var(--color-ink-muted);
+}

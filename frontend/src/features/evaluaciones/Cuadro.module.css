@@ -1,0 +1,192 @@
+/* Cuadro maestro (rediseño 2026-12-02, mockup CuadroMaestro): filtros compactos en una tarjeta y tabla en otra. */
+
+/* La tarjeta de Filtros (tabla.jsx) con el aire del mockup y los campos de 40 px. */
+.filtros > div {
+  padding: 14px 18px;
+  box-shadow: none;
+}
+
+.filtros > div > div {
+  align-items: center;
+  gap: 12px;
+}
+
+.buscador {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--color-ink-muted);
+}
+
+.buscador:focus-within,
+.campo:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 16%, transparent);
+}
+
+.buscador input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  font: inherit;
+  color: var(--color-ink);
+  background: transparent;
+}
+
+/* Campo con la etiqueta adentro: "Frente: Todos ▾". */
+.campo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  box-sizing: border-box;
+  padding-left: 12px;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  background: #fff;
+}
+
+.campo:hover {
+  border-color: var(--color-primary);
+}
+
+.campoEtiqueta {
+  flex-shrink: 0;
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+}
+
+.campo .campoControl {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  min-height: 0;
+  padding: 0 28px 0 4px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font: inherit;
+  color: var(--color-ink);
+  text-overflow: ellipsis;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.campo .campoControl:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.campo:has(select)::after {
+  content: '▾';
+  position: absolute;
+  right: 12px;
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+  pointer-events: none;
+}
+
+.campo input.campoControl {
+  padding-right: 12px;
+}
+
+.limpiar {
+  min-height: 40px;
+}
+
+/* Tabla */
+.tabla td {
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.tabla th.sombra {
+  background: var(--color-surface-sunken);
+}
+
+.tabla td.sombra,
+.tabla tbody tr:hover td.sombra {
+  background: var(--color-surface);
+}
+
+.contrato {
+  color: var(--color-ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.contrato:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.inicial {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nota {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.nota:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.notaCritica {
+  color: var(--color-danger-ink);
+}
+
+.vacio {
+  color: var(--color-ink);
+}
+
+.compania {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.companiaBarra {
+  display: block;
+  width: 80px;
+  height: 5px;
+  margin-top: 6px;
+  border-radius: 99px;
+  background: var(--color-surface-hover);
+  overflow: hidden;
+}
+
+.companiaBarra > span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+}
+
+.obra {
+  color: var(--color-ink-secondary);
+}
+
+/* Notas al pie dentro de la tarjeta. */
+.pie {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 22px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-ink-muted);
+  font-size: 0.8125rem;
+}

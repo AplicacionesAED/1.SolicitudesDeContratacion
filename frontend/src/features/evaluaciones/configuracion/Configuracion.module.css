@@ -1,0 +1,155 @@
+.criteriosCabeza {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.sumaBien {
+  color: var(--color-success-ink);
+  font-weight: 700;
+}
+
+.sumaMal {
+  color: var(--color-danger-ink);
+  font-weight: 700;
+}
+
+.criterios {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.criterio {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.criterioFila {
+  display: flex;
+  gap: var(--space-md);
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.criterioFila > * {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.criterioFila > .crece {
+  flex: 3 1 260px;
+}
+
+.num {
+  flex: 0 0 28px !important;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-surface-sunken);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.botonesFila {
+  flex: 0 0 auto !important;
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.icono {
+  border: 1px solid var(--color-border-strong);
+  background: white;
+  border-radius: var(--radius-sm);
+  padding: 6px;
+  color: var(--color-ink-secondary);
+}
+
+.icono:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.rubrica summary {
+  cursor: pointer;
+  font-size: var(--text-data-size);
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.niveles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-sm);
+  margin: var(--space-sm) 0;
+}
+
+.permisos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-md);
+}
+
+.grupoPermisos {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.grupoPermisos h3 {
+  font-size: var(--text-label-size);
+  text-transform: uppercase;
+  letter-spacing: var(--text-label-tracking);
+  color: var(--color-ink-muted);
+}
+
+/* Celda de persona y de rol (Usuarios, Roles): icono o avatar + nombre + linea secundaria, como en SIGER. */
+.persona {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar,
+.rolIcono {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  background: var(--color-info-surface);
+  color: var(--color-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.avatar {
+  border-radius: var(--radius-full);
+}
+
+.rolIcono {
+  border-radius: var(--radius-md);
+}
+
+.personaTexto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}

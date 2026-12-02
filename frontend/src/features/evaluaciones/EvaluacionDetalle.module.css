@@ -1,0 +1,357 @@
+/* Detalle de una evaluación (rediseño 2026-12-02, mockup EvaluacionDetalle). */
+
+/* Icono de la cabecera con los colores del chip de tipo: EI azul claro, ES gris, EF oscuro. */
+.iconoEI {
+  background: var(--color-info-surface);
+  color: var(--color-primary);
+}
+
+.iconoES {
+  background: var(--color-surface-sunken);
+  color: #344054;
+}
+
+.iconoEF {
+  background: var(--color-ink);
+  color: #fff;
+}
+
+.tituloFila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.subLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+.subLink:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.acciones {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Botones blancos de la cabecera (40 px), como el mockup. */
+.boton {
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: #fff;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.boton:hover {
+  background: var(--color-surface);
+}
+
+.botonPrimario {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.botonPrimario:hover {
+  background: var(--color-primary-hover);
+}
+
+/* Menú "⋯" (Menu de components/tabla.jsx) con el aspecto de un botón cuadrado de 40 px. */
+.mas button[aria-haspopup='menu'] {
+  width: 40px;
+  height: 40px;
+  justify-content: center;
+  padding: 0;
+  border-color: var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.mas button[aria-haspopup='menu'] svg {
+  display: none;
+}
+
+.alertaFila {
+  display: flex;
+  gap: 6px 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Tarjeta de criterios: sin padding propio; cada bloque pone el suyo. */
+.criterios {
+  flex: 999 1 520px;
+  min-width: 0;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.criteriosCabeza {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.criteriosCabeza h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.contador {
+  color: var(--color-ink-muted);
+  font-size: 0.8125rem;
+}
+
+.criterio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.criterioTexto {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.criterioNombre {
+  font-weight: 600;
+}
+
+.criterioSub {
+  margin-top: 2px;
+  color: var(--color-ink-muted);
+  font-size: 0.8125rem;
+}
+
+.criterioValor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pasos {
+  display: flex;
+  gap: 3px;
+}
+
+.paso {
+  width: 22px;
+  height: 8px;
+  border-radius: 3px;
+  background: #eaecf0;
+}
+
+.nivel {
+  width: 110px;
+  font-weight: 600;
+}
+
+.puntos {
+  width: 110px;
+  text-align: right;
+  color: var(--color-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.aclaracion {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-label-size);
+}
+
+.bloque {
+  padding: 16px 22px;
+}
+
+.bloque + .bloque {
+  border-top: 1px solid var(--color-border);
+}
+
+.etiqueta {
+  color: var(--color-ink-secondary);
+  font-size: 0.8125rem;
+}
+
+.texto {
+  margin: 6px 0 0;
+  white-space: pre-wrap;
+}
+
+.nota {
+  margin: 0;
+  color: var(--color-ink-muted);
+  font-size: var(--text-data-size);
+}
+
+/* Tarjeta de puntaje */
+.puntajeCard {
+  padding: 22px;
+  gap: 12px;
+}
+
+.puntajeCabeza {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--color-ink-secondary);
+}
+
+.puntajeNumero {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--color-ink-secondary);
+}
+
+.puntajeNumero strong {
+  font-size: 2.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.medidor {
+  position: relative;
+  height: 10px;
+  border-radius: 99px;
+  background: var(--color-surface-sunken);
+}
+
+.medidor > span:first-child {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+}
+
+.minimo {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 16px;
+  background: var(--color-ink);
+}
+
+.comparacion {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink-secondary);
+  font-size: 0.8125rem;
+}
+
+.comparacion strong {
+  display: block;
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+/* Píldora de banda (sin punto), como el mockup. */
+.pildora {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: #f2f4f7;
+  color: #475467;
+}
+
+.MUY_CONFIABLE,
+.CONFIABLE {
+  background: #ecfdf3;
+  color: #067647;
+}
+
+.ACEPTABLE {
+  background: #fffaeb;
+  color: #b54708;
+}
+
+.CRITICO {
+  background: #fef3f2;
+  color: #b42318;
+}
+
+.datosCard {
+  gap: 10px;
+}
+
+.datosValor {
+  font-weight: 500;
+}
+
+.datosValor small {
+  display: block;
+  color: var(--color-ink-muted);
+  font-weight: 400;
+}
+
+.masDatos summary {
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-primary);
+  font-weight: 600;
+  font-size: var(--text-data-size);
+  cursor: pointer;
+}
+
+.masDatos[open] summary {
+  margin-bottom: 4px;
+}
+
+/* Historial: línea de tiempo con un punto de color por acción. */
+.historial {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.historial li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.punto {
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--color-border-strong);
+}
+
+.fechaHist {
+  display: block;
+  color: var(--color-ink-muted);
+  font-size: 0.8125rem;
+}

@@ -1,0 +1,114 @@
+.banda {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-label-size);
+  font-weight: 600;
+  color: color-mix(in srgb, var(--banda) 85%, black);
+  background: color-mix(in srgb, var(--banda) 12%, white);
+  border-radius: var(--radius-full);
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+
+.bandaPunto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--banda);
+}
+
+.puntaje {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--banda) 90%, black);
+  white-space: nowrap;
+}
+
+.puntajeGrande {
+  font-size: 2.25rem;
+  letter-spacing: -0.02em;
+}
+
+.puntajeGrande small {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--color-ink-muted);
+}
+
+.tipo {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  background: var(--tipo);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.sinDato {
+  color: var(--color-ink-muted);
+  font-size: var(--text-data-size);
+}
+
+/* Puntaje con barra para las listas. */
+.puntajeBarra {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 96px;
+  text-align: left;
+}
+
+.barraNumero {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+a.barraNumero:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.barra {
+  display: block;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--color-surface-sunken);
+  overflow: hidden;
+}
+
+.barra > span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+}
+
+.tipoChip {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--color-surface-sunken);
+  color: #344054;
+}
+
+.tipoChipEI {
+  background: var(--color-info-surface);
+  color: var(--color-primary);
+}
+
+.tipoChipEF {
+  background: var(--color-ink);
+  color: #fff;
+}

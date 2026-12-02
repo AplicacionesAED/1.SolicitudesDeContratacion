@@ -17,7 +17,7 @@
 // uno gateado por `soloAdmin` en cambio) no aparece
 // en el editor de Roles -- no hay nada que configurar por rol, ADMIN
 // siempre lo ve, nadie más lo ve nunca.
-import { Building2, FileSignature, FileText, Home, SlidersHorizontal } from 'lucide-react';
+import { Building2, ClipboardCheck, FileSignature, FileText, Home, SlidersHorizontal } from 'lucide-react';
 
 const ICON_SIZE = 16;
 const ICON_STROKE_WIDTH = 1.75;
@@ -32,6 +32,10 @@ function IconSolicitudesDirectas() {
 
 function IconTerceros() {
   return <Building2 size={ICON_SIZE} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
+}
+
+function IconEvaluaciones() {
+  return <ClipboardCheck size={ICON_SIZE} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
 }
 
 // `directo`: el grupo es UNA sola entrada del menu (va directo a su primer item, sin desplegable). Un item `sinMenu` (sin
@@ -62,6 +66,21 @@ export const NAV_GROUPS = [
     items: [
       { label: 'Directorio', to: '/terceros', permiso: 'ver_terceros' },
       { label: 'Especialidades', to: '/terceros/especialidades', permiso: 'ver_especialidades' },
+    ],
+  },
+  // Evaluaciones de contratistas (unificación con la app Evaluaciones, 2026-12-02). Los ítems `sinMenu` solo existen para
+  // configurar el permiso por rol.
+  {
+    title: 'Evaluaciones',
+    icon: IconEvaluaciones,
+    items: [
+      { label: 'Ver evaluaciones', to: '/evaluaciones', permiso: 'ver_evaluaciones' },
+      { label: 'Registrar evaluaciones', permiso: 'registrar_evaluaciones', sinMenu: true },
+      { label: 'Editar evaluaciones finalizadas', permiso: 'editar_evaluaciones', sinMenu: true },
+      { label: 'Anular evaluaciones', permiso: 'anular_evaluaciones', sinMenu: true },
+      { label: 'Exportar el cuadro maestro', permiso: 'exportar_evaluaciones', sinMenu: true },
+      { label: 'Importar evaluaciones', permiso: 'importar_evaluaciones', sinMenu: true },
+      { label: 'Configurar formatos y parámetros', permiso: 'configurar_evaluaciones', sinMenu: true },
     ],
   },
 ];
@@ -97,6 +116,15 @@ export const MENU = [
         { to: '/terceros/especialidades', permiso: 'ver_especialidades' },
       ],
     },
+    {
+      label: 'Evaluaciones',
+      bases: ['/evaluaciones'],
+      icon: ClipboardCheck,
+      destinos: [
+        { to: '/evaluaciones', permiso: 'ver_evaluaciones' },
+        { to: '/evaluaciones', permiso: 'registrar_evaluaciones' },
+      ],
+    },
   ],
   [
     {
@@ -107,6 +135,7 @@ export const MENU = [
         { to: '/configuracion/usuarios', permiso: 'ver_usuarios' },
         { to: '/configuracion/roles', permiso: 'ver_roles' },
         { to: '/configuracion/frentes', soloAdmin: true },
+        { to: '/configuracion/evaluaciones/formatos', permiso: 'configurar_evaluaciones' },
       ],
     },
   ],

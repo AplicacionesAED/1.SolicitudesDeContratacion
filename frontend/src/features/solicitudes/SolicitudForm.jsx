@@ -14,6 +14,7 @@ import { listTerceros, updateTercero } from '../../api/terceros.js';
 import { createSolicitud, updateSolicitud, cambiarEstado, guardarCronograma, guardarCuadroComparativo, guardarMemoria, completarHistorico, importarHistorico } from '../../api/solicitudes.js';
 import { getMinStartDate } from '../../utils/holidays.js';
 import { CronogramaBuilder } from './CronogramaBuilder.jsx';
+import { AvisoEvaluacionTercero } from '../evaluaciones/DesempenoEvaluaciones.jsx';
 import { CuadroComparativoBuilder, normalizarCuadroComparativo, calcularTotalesProveedor } from './CuadroComparativoBuilder.jsx';
 import { MemoriaTablaEditor } from './MemoriaTablaEditor.jsx';
 import { OtrosisHistoricosBuilder, validarOtrosisHistoricos } from './OtrosisHistoricosBuilder.jsx';
@@ -750,6 +751,8 @@ export function SolicitudForm({ tipoSolicitud, categoria, isEdit = false, initia
             invalid={Boolean(errores.terceroId)}
           />
           {errores.terceroId && <p style={{ color: 'var(--color-danger-ink)', fontSize: 'var(--text-data-size)' }}>{errores.terceroId}</p>}
+            {/* EI vencida o alerta crítica del contratista: solo avisa (unificación con Evaluaciones, 2026-12-02). */}
+            <AvisoEvaluacionTercero terceroId={form.terceroId || null} />
         </div>
 
         {terceroSeleccionado && (
