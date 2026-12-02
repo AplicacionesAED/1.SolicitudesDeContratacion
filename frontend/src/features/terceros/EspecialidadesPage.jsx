@@ -2,18 +2,22 @@
 //  - cuantos terceros tiene cada especialidad (y cuales), cuales no se usan nunca (candidatas a limpiar),
 //  - posibles duplicadas ("Estructura" / "Estructuras") con un boton para FUSIONARLAS moviendo a sus terceros,
 //  - y no deja borrar una que esta en uso (los terceros la perderian en silencio): se fusiona o se libera antes.
+// Rediseno 2026-12-02 (mockup "Especialidades"): franja de cifras, aviso de duplicadas y tarjeta "Catalogo" con vistas por uso,
+// fila para agregar, buscador y tabla con acciones de texto (Editar, Fusionar, Eliminar).
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Plus, Search, Tags, Upload } from 'lucide-react';
 import { listEspecialidades, createEspecialidad, updateEspecialidad, removeEspecialidad, importarEspecialidades, listTercerosDeEspecialidad, fusionarEspecialidad } from '../../api/especialidades.js';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Field, TextInput, Select, Textarea } from '../../components/ui/Field.jsx';
-import { EditIconButton } from '../../components/ui/RowIconButtons.jsx';
+import { Tabs } from '../../components/ui/Tabs.jsx';
+import { FilasEsqueleto, EstadoVacio } from '../../components/ui/Estados.jsx';
 import { SortHeader } from '../../components/ui/SortHeader.jsx';
-import { Pagination } from '../../components/ui/Pagination.jsx';
 import { Modal } from '../../components/ui/Modal.jsx';
 import { useSortableTable, ariaSort } from '../../hooks/useSortableTable.js';
-import styles from '../configuracion/Usuarios.module.css';
+import p from '../../components/ui/Pagina.module.css';
+import r from '../../components/ui/Registro.module.css';
 import extra from './Terceros.module.css';
 
 const PAGE_SIZE = 20;
@@ -150,50 +154,85 @@ export function EspecialidadesPage() {
   }
 
   const enUso = especialidades.filter((e) => e.total_terceros > 0).length;
-  const tarjetas = [
-    { valor: especialidades.length, label: 'Especialidades' },
-    { valor: enUso, label: 'En uso por algún tercero' },
-    { valor: especialidades.length - enUso, label: 'Sin usar (candidatas a limpiar)' },
-    { valor: duplicadas.length, label: 'Grupos con nombres parecidos' },
-  ];
+  const masComun = [...especialidades].sort((a, b) => (b.total_terceros ?? 0) - (a.total_terceros ?? 0))[0];
   const opcionesDestino = (origen) => especialidades.filter((e) => e.id !== origen?.id);
+  const paginas = Math.max(1, Math.ceil(sortedRows.length / PAGE_SIZE));
+  const vistas = [
+    { key: '', label: 'Todas', badge: especialidades.length },
+    { key: 'uso', label: 'En uso', badge: enUso },
+    { key: 'sin-uso', label: 'Sin usar', badge: especialidades.length - enUso },
+  ];
 
   return (
-    <div className={styles.page}>
+    <div className={p.page}>
       <BackLink to="/terceros">Terceros</BackLink>
-      <div className={styles.listHeader}>
-        <div>
-          <h1 className={styles.title}>Especialidades</h1>
-          <p className={styles.subtitle}>Catálogo con el que se clasifica a los terceros. Mira cuáles se usan, unifica nombres repetidos y limpia las que sobran.</p>
+      <div className={p.header}>
+        <div className={p.headerText}>
+          <h1 className={p.title}>Especialidades</h1>
+          <p className={p.subtitle}>El catálogo con el que se clasifica a los terceros. Unifica nombres repetidos y limpia los que nadie usa.</p>
         </div>
-        <Button type="button" variant="secondary" onClick={() => setImportarAbierto(true)}>
-          Importar varias
-        </Button>
+        <div className={p.actions}>
+          <Button type="button" variant="secondary" onClick={() => setImportarAbierto(true)}>
+            <Upload size={16} aria-hidden="true" /> Importar varias
+          </Button>
+        </div>
       </div>
 
-      {!cargando && (
-        <div className={styles.kpiRow}>
-          {tarjetas.map((t) => (
-            <div key={t.label} className={styles.kpiCard}>
-              <span className={styles.kpiValor}>{t.valor}</span>
-              <span className={styles.kpiLabel}>{t.label}</span>
-            </div>
-          ))}
+      <section className={p.kpis} aria-label="Resumen">
+        <div className={p.kpi}>
+          <span className={p.kpiLabel}>Especialidades</span>
+          <span className={r.cifra}>{cargando ? '—' : especialidades.length}</span>
+          <span className={r.kpiNota}>en el catálogo</span>
         </div>
+        <div className={p.kpi}>
+          <span className={p.kpiLabel}>En uso</span>
+          <span className={`${r.cifra} ${r.cifraChica}`}>{cargando ? '—' : enUso}</span>
+          <span className={r.kpiNota}>{masComun?.total_terceros ? `la más común: ${masComun.nombre} (${masComun.total_terceros})` : 'ninguna asignada'}</span>
+        </div>
+        <div className={p.kpi}>
+          <span className={p.kpiLabel}>Sin usar</span>
+          <span className={`${r.cifra} ${r.cifraChica}`}>{cargando ? '—' : especialidades.length - enUso}</span>
+          <span className={r.kpiNota}>candidatas a eliminar</span>
+        </div>
+        <div className={p.kpi}>
+          <span className={p.kpiLabel}>Nombres parecidos</span>
+          <span className={r.cifraPildora}>
+            <span className={`${extra.pildora} ${duplicadas.length > 0 ? extra.pildoraAviso : extra.pildoraNeutra}`}>{duplicadas.length === 1 ? '1 grupo' : `${duplicadas.length} grupos`}</span>
+          </span>
+          <span className={r.kpiNota}>{duplicadas.length > 0 ? 'conviene fusionarlos' : 'sin repetidos'}</span>
+        </div>
+      </section>
+
+      {error && (
+        <p className={p.error} role="alert">
+          {error}
+        </p>
+      )}
+      {mensaje && (
+        <p className={p.success} role="status">
+          {mensaje}
+        </p>
       )}
 
-      {error && <div className={styles.errorBanner} role="alert">{error}</div>}
-      {mensaje && <div className={extra.okBanner} role="status">{mensaje}</div>}
-
       {duplicadas.length > 0 && (
-        <div className={extra.dupBanner} role="status">
-          <p className={extra.dupTitle}>Posibles duplicadas: conviene unificarlas</p>
+        <section className={extra.duplicadas} aria-label="Posibles duplicadas">
+          <div className={extra.duplicadasCabeza}>
+            <span className={extra.duplicadasIcono} aria-hidden="true">
+              !
+            </span>
+            <strong>Posibles duplicadas: fusiónalas para no repartir a los terceros</strong>
+          </div>
           {duplicadas.slice(0, 4).map((grupo) => {
             const [principal, ...resto] = [...grupo].sort((a, b) => (b.total_terceros ?? 0) - (a.total_terceros ?? 0));
             return (
-              <div key={principal.id} className={extra.dupRow}>
+              <div key={principal.id} className={extra.duplicadaFila}>
                 <span>
-                  {grupo.map((e) => `${e.nombre} (${e.total_terceros ?? 0})`).join('  ·  ')}
+                  {grupo.map((e, i) => (
+                    <span key={e.id}>
+                      {i > 0 && (i === grupo.length - 1 ? ' y ' : ', ')}
+                      <strong>{e.nombre}</strong> <span className={r.secundario}>({e.total_terceros ?? 0})</span>
+                    </span>
+                  ))}
                 </span>
                 <Button type="button" variant="secondary" onClick={() => setAFusionar({ origen: resto[0], destinoId: String(principal.id) })}>
                   Fusionar en «{principal.nombre}»
@@ -201,115 +240,178 @@ export function EspecialidadesPage() {
               </div>
             );
           })}
-        </div>
+        </section>
       )}
 
-      <form className={styles.sectionCard} onSubmit={handleCrear}>
-        <div className={extra.agregar}>
-          <Field className="fieldMd" label="Nueva especialidad" required>
-            {(p) => <TextInput {...p} placeholder="Nombre" value={nuevo.nombre} onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })} required />}
-          </Field>
-          <Field className="fieldMd" label="Descripción (opcional)">
-            {(p) => <TextInput {...p} placeholder="Para qué sirve esta especialidad" value={nuevo.descripcion} onChange={(e) => setNuevo({ ...nuevo, descripcion: e.target.value })} />}
-          </Field>
-          <Button type="submit" variant="primary" disabled={procesando || !nuevo.nombre.trim()}>
-            Agregar
-          </Button>
+      <section className={p.lista}>
+        <div className={p.listaCabeza}>
+          <h2 className={p.listaTitulo}>Catálogo</h2>
+          <Tabs
+            ariaLabel="Filtrar por uso"
+            value={filtroUso}
+            onChange={(k) => {
+              setFiltroUso(k);
+              setPage(1);
+            }}
+            tabs={vistas.map((v) => ({ ...v, badge: cargando ? null : v.badge }))}
+          />
         </div>
-      </form>
+        <form className={extra.agregarFila} onSubmit={handleCrear}>
+          <input type="text" className={extra.agregarNombre} aria-label="Nueva especialidad" placeholder="Nueva especialidad, ej.: Impermeabilización" value={nuevo.nombre} onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })} required />
+          <input type="text" className={extra.agregarDesc} aria-label="Descripción" placeholder="Para qué sirve (opcional)" value={nuevo.descripcion} onChange={(e) => setNuevo({ ...nuevo, descripcion: e.target.value })} />
+          <Button type="submit" variant="primary" disabled={procesando || !nuevo.nombre.trim()}>
+            <Plus size={16} aria-hidden="true" /> Agregar
+          </Button>
+        </form>
+        <div className={r.herramientas}>
+          <label className={r.buscador}>
+            <Search size={16} aria-hidden="true" />
+            <input
+              type="search"
+              aria-label="Buscar especialidades"
+              placeholder="Buscar por nombre o descripción"
+              value={busqueda}
+              onChange={(e) => {
+                setBusqueda(e.target.value);
+                setPage(1);
+              }}
+            />
+          </label>
+          {busqueda && (
+            <button
+              type="button"
+              className={r.limpiar}
+              onClick={() => {
+                setBusqueda('');
+                setPage(1);
+              }}
+            >
+              Limpiar búsqueda
+            </button>
+          )}
+        </div>
 
-      <div className={styles.filters}>
-        <label className={`${styles.filterField} ${styles.filterSearch}`}>
-          <span>Buscar</span>
-          <input type="text" className={styles.control} placeholder="Nombre o descripción..." value={busqueda} onChange={(e) => { setBusqueda(e.target.value); setPage(1); }} aria-label="Buscar especialidades" />
-        </label>
-        <label className={styles.filterField}>
-          <span>Uso</span>
-          <select className={styles.control} value={filtroUso} onChange={(e) => { setFiltroUso(e.target.value); setPage(1); }}>
-            <option value="">Todas</option>
-            <option value="uso">En uso</option>
-            <option value="sin-uso">Sin usar</option>
-          </select>
-        </label>
-        {(busqueda || filtroUso) && (
-          <button type="button" className={styles.clearBtn} onClick={() => { setBusqueda(''); setFiltroUso(''); setPage(1); }}>
-            Limpiar filtros
-          </button>
-        )}
-      </div>
-
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th aria-sort={ariaSort(sort, 'nombre')}><SortHeader label="Especialidad" sortKey="nombre" sort={sort} onSort={toggleSort} /></th>
-              <th aria-sort={ariaSort(sort, 'terceros')}><SortHeader label="Terceros que la tienen" sortKey="terceros" sort={sort} onSort={toggleSort} /></th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {cargando ? (
-              <tr><td colSpan={3} className={styles.emptyState}>Cargando...</td></tr>
-            ) : pagina.length === 0 ? (
-              <tr><td colSpan={3} className={styles.emptyState}>Sin especialidades que coincidan.</td></tr>
-            ) : (
-              pagina.map((e) =>
-                editandoId === e.id ? (
-                  <tr key={e.id}>
-                    <td>
-                      <div className={extra.agregar}>
-                        <Field className="fieldMd" label="Nombre">{(p) => <TextInput {...p} placeholder="Nombre de la especialidad" value={form.nombre} onChange={(ev) => setForm({ ...form, nombre: ev.target.value })} />}</Field>
-                        <Field className="fieldMd" label="Descripción">{(p) => <TextInput {...p} placeholder="Para qué sirve esta especialidad" value={form.descripcion} onChange={(ev) => setForm({ ...form, descripcion: ev.target.value })} />}</Field>
-                      </div>
-                    </td>
-                    <td />
-                    <td>
-                      <div style={{ display: 'flex', gap: 'var(--space-sm)', justifyContent: 'flex-end' }}>
-                        <Button type="button" variant="primary" onClick={() => guardarEdicion(e.id)} disabled={procesando}>Guardar</Button>
-                        <Button type="button" variant="secondary" onClick={() => setEditandoId(null)}>Cancelar</Button>
-                      </div>
-                    </td>
-                  </tr>
-                ) : (
-                  <tr key={e.id}>
-                    <td>
-                      <div className={styles.personaTexto}>
-                        <span className={styles.personaNombre}>{e.nombre}</span>
-                        {e.descripcion && <span className={styles.personaDoc}>{e.descripcion}</span>}
-                      </div>
-                    </td>
-                    <td>
-                      {e.total_terceros > 0 ? (
-                        <div className={extra.usoCell}>
-                          <button type="button" className={`${extra.usoNum} ${extra.usoLink}`} onClick={() => abrirTerceros(e)} title="Ver los terceros">{e.total_terceros}</button>
-                          <div className={extra.usoBar} aria-hidden="true"><div className={extra.usoFill} style={{ width: `${Math.round((e.total_terceros / maxUso) * 100)}%` }} /></div>
+        <div className={p.tableWrap} data-lenis-prevent aria-busy={cargando}>
+          <table className={p.table}>
+            <thead>
+              <tr>
+                <th aria-sort={ariaSort(sort, 'nombre')}><SortHeader label="Especialidad" sortKey="nombre" sort={sort} onSort={toggleSort} /></th>
+                <th className={extra.colUso} aria-sort={ariaSort(sort, 'terceros')}><SortHeader label="Terceros que la tienen" sortKey="terceros" sort={sort} onSort={toggleSort} /></th>
+                <th className={p.num}>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {cargando && <FilasEsqueleto columnas={3} />}
+              {!cargando && pagina.length === 0 && (
+                <tr>
+                  <td colSpan={3}>
+                    <EstadoVacio icono={Tags} titulo={busqueda ? 'Ninguna especialidad coincide' : 'No hay especialidades en esta vista'} texto={busqueda ? 'Prueba con otro nombre.' : 'Agrega una arriba o importa varias a la vez.'} />
+                  </td>
+                </tr>
+              )}
+              {!cargando &&
+                pagina.map((e) =>
+                  editandoId === e.id ? (
+                    <tr key={e.id}>
+                      <td colSpan={2}>
+                        <div className={extra.editarFila}>
+                          <input type="text" className={extra.agregarNombre} aria-label="Nombre" placeholder="Nombre de la especialidad" value={form.nombre} onChange={(ev) => setForm({ ...form, nombre: ev.target.value })} />
+                          <input type="text" className={extra.agregarDesc} aria-label="Descripción" placeholder="Para qué sirve esta especialidad" value={form.descripcion} onChange={(ev) => setForm({ ...form, descripcion: ev.target.value })} />
                         </div>
-                      ) : (
-                        <span className={styles.muted}>Sin usar</span>
-                      )}
-                    </td>
-                    <td>
-                      <div style={{ display: 'flex', gap: 2, justifyContent: 'flex-end', alignItems: 'center' }}>
-                        <EditIconButton label={`Editar ${e.nombre}`} onClick={() => { setEditandoId(e.id); setForm({ nombre: e.nombre, descripcion: e.descripcion ?? '' }); }} />
-                        <Button type="button" variant="ghost" onClick={() => setAFusionar({ origen: e, destinoId: '' })}>Fusionar</Button>
-                        <Button type="button" variant="ghost" disabled={e.total_terceros > 0} title={e.total_terceros > 0 ? 'Está en uso: fusiónala con otra primero' : undefined} onClick={() => setAEliminar(e)}>Eliminar</Button>
-                      </div>
-                    </td>
-                  </tr>
-                )
-              )
+                      </td>
+                      <td className={p.num}>
+                        <span className={extra.accionesFila}>
+                          <Button type="button" variant="primary" onClick={() => guardarEdicion(e.id)} disabled={procesando}>
+                            Guardar
+                          </Button>
+                          <Button type="button" variant="secondary" onClick={() => setEditandoId(null)}>
+                            Cancelar
+                          </Button>
+                        </span>
+                      </td>
+                    </tr>
+                  ) : (
+                    <tr key={e.id}>
+                      <td>
+                        <span className={p.dosLineas}>
+                          <span className={p.strong}>{e.nombre}</span>
+                          <span>{e.descripcion || 'Sin descripción'}</span>
+                        </span>
+                      </td>
+                      <td>
+                        <span className={extra.usoCelda}>
+                          {e.total_terceros > 0 ? (
+                            <button type="button" className={extra.usoNumero} onClick={() => abrirTerceros(e)} title="Ver los terceros">
+                              {e.total_terceros}
+                            </button>
+                          ) : (
+                            <span className={extra.usoCero}>0</span>
+                          )}
+                          <span className={extra.usoPista} aria-hidden="true">
+                            <span style={{ width: `${Math.round(((e.total_terceros ?? 0) / maxUso) * 100)}%` }} />
+                          </span>
+                        </span>
+                      </td>
+                      <td className={p.num}>
+                        <span className={extra.accionesFila}>
+                          <button
+                            type="button"
+                            className={extra.accionTexto}
+                            onClick={() => {
+                              setEditandoId(e.id);
+                              setForm({ nombre: e.nombre, descripcion: e.descripcion ?? '' });
+                            }}
+                          >
+                            Editar
+                          </button>
+                          <button type="button" className={extra.accionTexto} onClick={() => setAFusionar({ origen: e, destinoId: '' })}>
+                            Fusionar
+                          </button>
+                          <button
+                            type="button"
+                            className={`${extra.accionTexto} ${extra.accionPeligro}`}
+                            disabled={e.total_terceros > 0}
+                            title={e.total_terceros > 0 ? 'Está en uso: fusiónala con otra primero' : 'Eliminar del catálogo'}
+                            onClick={() => setAEliminar(e)}
+                          >
+                            Eliminar
+                          </button>
+                        </span>
+                      </td>
+                    </tr>
+                  )
+                )}
+            </tbody>
+          </table>
+        </div>
+        {!cargando && (
+          <div className={p.listaPie}>
+            <span>
+              Mostrando {pagina.length} de {sortedRows.length} {sortedRows.length === 1 ? 'especialidad' : 'especialidades'}
+            </span>
+            {paginas > 1 ? (
+              <span className={r.paginas}>
+                <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+                  ‹ Anterior
+                </button>
+                Página {page} de {paginas}
+                <button type="button" disabled={page >= paginas} onClick={() => setPage(page + 1)}>
+                  Siguiente ›
+                </button>
+              </span>
+            ) : (
+              <span>Una especialidad en uso no se elimina: fusiónala con otra primero.</span>
             )}
-          </tbody>
-        </table>
-        {!cargando && <Pagination page={page} pageSize={PAGE_SIZE} total={sortedRows.length} onPageChange={setPage} />}
-      </div>
+          </div>
+        )}
+      </section>
 
       <Modal open={!!verTerceros} onClose={() => setVerTerceros(null)} title={verTerceros ? `Terceros con «${verTerceros.especialidad.nombre}»` : ''} footer={<Button variant="secondary" onClick={() => setVerTerceros(null)}>Cerrar</Button>}>
         {verTerceros && (
           <ul className={extra.listaTerceros}>
             {verTerceros.terceros.map((t) => (
               <li key={t.id}>
-                <Link to={`/terceros/${t.id}`}><span>{t.razonSocial}</span><span className={styles.muted}>{t.nit}</span></Link>
+                <Link to={`/terceros/${t.id}`}><span>{t.razonSocial}</span><span className={r.secundario}>{t.nit}</span></Link>
               </li>
             ))}
           </ul>
@@ -333,8 +435,8 @@ export function EspecialidadesPage() {
               Los terceros que tienen <strong>{aFusionar.origen.nombre}</strong> ({aFusionar.origen.total_terceros ?? 0}) pasarán a la especialidad que elijas y <strong>{aFusionar.origen.nombre}</strong> se eliminará. No se puede deshacer.
             </p>
             <Field label="Fusionar en" required>
-              {(p) => (
-                <Select {...p} value={aFusionar.destinoId} onChange={(ev) => setAFusionar({ ...aFusionar, destinoId: ev.target.value })}>
+              {(a) => (
+                <Select {...a} value={aFusionar.destinoId} onChange={(ev) => setAFusionar({ ...aFusionar, destinoId: ev.target.value })}>
                   <option value="">Selecciona...</option>
                   {opcionesDestino(aFusionar.origen).map((e) => (
                     <option key={e.id} value={e.id}>{e.nombre} ({e.total_terceros ?? 0})</option>
@@ -363,7 +465,7 @@ export function EspecialidadesPage() {
       >
         <p>Una especialidad por línea. Las que ya existan se omiten.</p>
         <Field label="Nombres">
-          {(p) => <Textarea {...p} rows={6} value={textoImportar} onChange={(e) => setTextoImportar(e.target.value)} placeholder={'Estructuras\nAcabados\nPlomería'} />}
+          {(a) => <Textarea {...a} rows={6} value={textoImportar} onChange={(e) => setTextoImportar(e.target.value)} placeholder={'Estructuras\nAcabados\nPlomería'} />}
         </Field>
       </Modal>
     </div>

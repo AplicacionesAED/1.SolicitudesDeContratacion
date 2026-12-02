@@ -2,14 +2,17 @@
 // (0..N) -- la restricción de "máximo 3" que tiene la selección desde el
 // detalle (ver TerceroDetallePage) no aplica acá, la app original tampoco la
 // tenía en el form de creación.
+// Rediseño 2026-12-02 (mockup "Nuevo tercero"): tarjetas de datos, representante legal y contacto a la izquierda; especialidades
+// (con buscador) y los requisitos para contratar a la derecha; barra fija abajo con Cancelar / Crear tercero.
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { Search } from 'lucide-react';
 import { createTercero } from '../../api/terceros.js';
 import { listEspecialidades } from '../../api/especialidades.js';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Field, TextInput, Select } from '../../components/ui/Field.jsx';
-import styles from '../configuracion/Usuarios.module.css';
+import p from '../../components/ui/Pagina.module.css';
 import extra from './Terceros.module.css';
 
 const TIPO_CONTRATO_OPTIONS = [
@@ -42,6 +45,7 @@ export function NuevoTerceroPage() {
   const [catalogo, setCatalogo] = useState([]);
   const [error, setError] = useState(null);
   const [guardando, setGuardando] = useState(false);
+  const [buscarEsp, setBuscarEsp] = useState('');
 
   useEffect(() => {
     listEspecialidades().then((res) => setCatalogo(res.data));
@@ -98,117 +102,142 @@ export function NuevoTerceroPage() {
     }
   }
 
+  // Campo de texto con el estilo del mockup (blanco, 40 px) y su ejemplo.
+  const campo = (nombre, label, ejemplo, { requerido = true, tipo = 'text', ancho = false, helper } = {}) => (
+    <Field key={nombre} label={label} required={requerido} error={errores[nombre]} helper={helper} className={ancho ? extra.campoAncho : ''}>
+      {(a) => <TextInput {...a} type={tipo} invalid={Boolean(errores[nombre])} className={extra.campoBlanco} placeholder={ejemplo} value={form[nombre]} onChange={(e) => handleChange(nombre, e.target.value)} />}
+    </Field>
+  );
+  const q = buscarEsp.trim().toLowerCase();
+  const especialidadesVisibles = catalogo.filter((e) => !q || e.nombre.toLowerCase().includes(q) || especialidadIds.includes(e.id));
+
   return (
-    <div className={styles.page}>
+    <div className={p.page}>
       <BackLink to="/terceros">Terceros</BackLink>
-      <div>
-        <h1 className={styles.title}>Nuevo tercero</h1>
-        <p className={styles.subtitle}>Registra un proveedor o contratista. La debida diligencia se completa después, desde su ficha.</p>
+      <div className={p.headerText}>
+        <h1 className={p.title}>Nuevo tercero</h1>
+        <p className={p.subtitle}>Registra un contratista o proveedor. La debida diligencia y la confidencialidad llegan después desde SharePoint.</p>
       </div>
 
       {error && (
-        <div className={styles.errorBanner} role="alert">
+        <p className={p.error} role="alert">
           {error}
-        </div>
+        </p>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className={styles.formStack}>
-        <section className={styles.sectionCard}>
-          <div>
-            <h2 className={styles.sectionTitle}>Datos del tercero</h2>
-          </div>
-          <div className={styles.row}>
-            <Field className="fieldMd" label="Razón social" required error={errores.razonSocial}>
-              {(p) => <TextInput {...p} placeholder="Ej.: Construcciones del Caribe S.A.S" value={form.razonSocial} onChange={(e) => handleChange('razonSocial', e.target.value)} />}
-            </Field>
-            <Field className="fieldMd" label="NIT" required error={errores.nit} helper="Formato: 900123456-7">
-              {(p) => <TextInput {...p} placeholder="900123456-7" value={form.nit} onChange={(e) => handleChange('nit', e.target.value)} />}
-            </Field>
-            <Field className="fieldMd" label="Tipo de contrato" required error={errores.tipoContrato}>
-              {(p) => (
-                <Select {...p} value={form.tipoContrato} onChange={(e) => handleChange('tipoContrato', e.target.value)}>
-                  <option value="">Selecciona un tipo</option>
-                  {TIPO_CONTRATO_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </Select>
-              )}
-            </Field>
-          </div>
-        </section>
+      <form onSubmit={handleSubmit} noValidate className={extra.formNuevo}>
+        <div className={p.dosColumnas}>
+          <div className={extra.columna}>
+            <section className={p.card}>
+              <div>
+                <h2 className={p.cardTitle}>Datos del tercero</h2>
+                <p className={extra.ayudaCard}>Como aparece en el RUT.</p>
+              </div>
+              <div className={extra.formGrid}>
+                {campo('razonSocial', 'Razón social', 'Ej.: Hidráulicos del Norte S.A.S', { ancho: true })}
+                {campo('nit', 'NIT', '900123456-7', { helper: 'Con el dígito de verificación' })}
+                <Field label="Tipo de contrato" required error={errores.tipoContrato}>
+                  {(a) => (
+                    <Select {...a} invalid={Boolean(errores.tipoContrato)} className={extra.campoBlanco} value={form.tipoContrato} onChange={(e) => handleChange('tipoContrato', e.target.value)}>
+                      <option value="">Selecciona un tipo</option>
+                      {TIPO_CONTRATO_OPTIONS.map((o) => (
+                        <option key={o.value} value={o.value}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </Select>
+                  )}
+                </Field>
+              </div>
+            </section>
 
-        <section className={styles.sectionCard}>
-          <div>
-            <h2 className={styles.sectionTitle}>Representante legal</h2>
-          </div>
-          <div className={styles.row}>
-            <Field className="fieldMd" label="Nombre del representante legal" required error={errores.representanteLegal}>
-              {(p) => <TextInput {...p} placeholder="Nombre completo" value={form.representanteLegal} onChange={(e) => handleChange('representanteLegal', e.target.value)} />}
-            </Field>
-            <Field className="fieldMd" label="Cédula del RL" required error={errores.cedulaRepresentante}>
-              {(p) => <TextInput {...p} placeholder="Ej.: 1047123456" value={form.cedulaRepresentante} onChange={(e) => handleChange('cedulaRepresentante', e.target.value)} />}
-            </Field>
-            <Field className="fieldMd" label="Correo para firma" required error={errores.correoFirma}>
-              {(p) => <TextInput {...p} type="email" placeholder="firma@empresa.com" value={form.correoFirma} onChange={(e) => handleChange('correoFirma', e.target.value)} />}
-            </Field>
-            <Field className="fieldMd" label="Dirección del RL" required error={errores.direccionRepresentante}>
-              {(p) => <TextInput {...p} placeholder="Calle, número y ciudad" value={form.direccionRepresentante} onChange={(e) => handleChange('direccionRepresentante', e.target.value)} />}
-            </Field>
-            <Field className="fieldMd" label="Teléfono del RL" required error={errores.telefonoRepresentante}>
-              {(p) => <TextInput {...p} placeholder="Ej.: 300 123 4567" value={form.telefonoRepresentante} onChange={(e) => handleChange('telefonoRepresentante', e.target.value)} />}
-            </Field>
-          </div>
-        </section>
+            <section className={p.card}>
+              <div>
+                <h2 className={p.cardTitle}>Representante legal</h2>
+                <p className={extra.ayudaCard}>Se imprimen en la orden de servicio y en el contrato: sin ellos el documento sale incompleto.</p>
+              </div>
+              <div className={extra.formGrid}>
+                {campo('representanteLegal', 'Nombre completo', 'Ej.: Óscar Ballestas Pérez')}
+                {campo('cedulaRepresentante', 'Cédula', 'Ej.: 1047123456')}
+                {campo('correoFirma', 'Correo para firma', 'firma@empresa.com', { tipo: 'email' })}
+                {campo('telefonoRepresentante', 'Teléfono', 'Ej.: 300 123 4567')}
+                {campo('direccionRepresentante', 'Dirección', 'Calle, número y ciudad')}
+              </div>
+            </section>
 
-        <section className={styles.sectionCard}>
-          <div>
-            <h2 className={styles.sectionTitle}>Contacto comercial</h2>
-            <p className={styles.sectionHint}>Información opcional de contacto.</p>
+            <section className={p.card}>
+              <div>
+                <h2 className={p.cardTitle}>
+                  Contacto comercial <span className={extra.opcional}>· opcional</span>
+                </h2>
+                <p className={extra.ayudaCard}>A quién llamar para cotizaciones y entregas.</p>
+              </div>
+              <div className={extra.formGrid}>
+                {campo('nombreContacto', 'Nombre', 'Persona de contacto comercial', { requerido: false })}
+                {campo('telefonoContacto', 'Teléfono', 'Ej.: 300 123 4567', { requerido: false })}
+                {campo('correoContacto', 'Correo', 'contacto@empresa.com', { requerido: false, tipo: 'email' })}
+              </div>
+            </section>
           </div>
-          <div className={styles.row}>
-            <Field className="fieldMd" label="Nombre del contacto">
-              {(p) => <TextInput {...p} placeholder="Persona de contacto comercial" value={form.nombreContacto} onChange={(e) => handleChange('nombreContacto', e.target.value)} />}
-            </Field>
-            <Field className="fieldMd" label="Teléfono del contacto">
-              {(p) => <TextInput {...p} placeholder="Ej.: 300 123 4567" value={form.telefonoContacto} onChange={(e) => handleChange('telefonoContacto', e.target.value)} />}
-            </Field>
-            <Field className="fieldMd" label="Correo del contacto">
-              {(p) => <TextInput {...p} type="email" placeholder="contacto@empresa.com" value={form.correoContacto} onChange={(e) => handleChange('correoContacto', e.target.value)} />}
-            </Field>
-          </div>
-        </section>
 
-        {catalogo.length > 0 && (
-          <section className={styles.sectionCard}>
-            <div>
-              <h2 className={styles.sectionTitle}>Especialidades</h2>
-              <p className={styles.sectionHint}>Selecciona las que apliquen (opcional).</p>
-            </div>
-            <div className={extra.chips}>
-              {catalogo.map((e) => {
-                const seleccionada = especialidadIds.includes(e.id);
-                return (
-                  <label key={e.id} className={`${extra.chip} ${extra.chipSelectable} ${seleccionada ? extra.chipSelected : ''}`}>
-                    <input type="checkbox" checked={seleccionada} onChange={() => toggleEspecialidad(e.id)} />
-                    {e.nombre}
+          <aside className={p.lateral}>
+            <section className={p.card}>
+              <div className={p.cardHeader}>
+                <h2 className={p.cardTitle}>Especialidades</h2>
+                <span className={extra.ayudaCard}>{especialidadIds.length === 1 ? '1 elegida' : `${especialidadIds.length} elegidas`}</span>
+              </div>
+              {catalogo.length > 0 ? (
+                <>
+                  <label className={extra.buscarEsp}>
+                    <Search size={16} aria-hidden="true" />
+                    <input type="search" aria-label="Buscar especialidad" placeholder="Buscar especialidad…" value={buscarEsp} onChange={(e) => setBuscarEsp(e.target.value)} />
                   </label>
-                );
-              })}
-            </div>
-          </section>
-        )}
+                  <div className={extra.chips}>
+                    {especialidadesVisibles.map((e) => {
+                      const elegida = especialidadIds.includes(e.id);
+                      return (
+                        <button key={e.id} type="button" aria-pressed={elegida} className={`${extra.chipElegible} ${elegida ? extra.chipElegido : ''}`} onClick={() => toggleEspecialidad(e.id)}>
+                          {elegida && '✓ '}
+                          {e.nombre}
+                        </button>
+                      );
+                    })}
+                    {especialidadesVisibles.length === 0 && <span className={extra.ayudaCard}>Ninguna coincide.</span>}
+                  </div>
+                </>
+              ) : (
+                <p className={extra.ayudaCard}>Todavía no hay especialidades en el catálogo.</p>
+              )}
+              <Link to="/terceros/especialidades" className={extra.enlaceChico}>
+                ¿No está la que buscas? Administrar especialidades
+              </Link>
+            </section>
 
-        <div className={styles.actions}>
+            <section className={`${p.card} ${extra.cardGris}`}>
+              <h2 className={extra.tituloChico}>Para que se pueda contratar</h2>
+              <ol className={extra.pasos}>
+                <li>Debida diligencia aprobada (llega de SharePoint)</li>
+                <li>Acuerdo de confidencialidad firmado</li>
+                <li>SAGRILAFT vigente</li>
+              </ol>
+              <p className={extra.ayudaCard}>
+                Mientras tanto queda como <strong className={extra.noDisponible}>No disponible</strong> en el directorio.
+              </p>
+            </section>
+          </aside>
+        </div>
+
+        <div className={extra.barraAcciones}>
+          <span className={extra.ayudaCard}>
+            Los campos con <span className={extra.asterisco}>*</span> son obligatorios.
+          </span>
+          <span className={extra.espacio} />
           <Button type="button" variant="secondary" onClick={() => navigate('/terceros')} disabled={guardando}>
             Cancelar
           </Button>
-          <div className={styles.actionsEnd}>
-            <Button type="submit" variant="primary" disabled={guardando}>
-              {guardando ? 'Guardando...' : 'Guardar tercero'}
-            </Button>
-          </div>
+          <Button type="submit" variant="primary" disabled={guardando}>
+            {guardando ? 'Creando…' : 'Crear tercero'}
+          </Button>
         </div>
       </form>
     </div>

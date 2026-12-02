@@ -8,29 +8,6 @@
   background: color-mix(in srgb, var(--color-warning-ink) 8%, var(--color-surface));
 }
 
-.vencimiento {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.diasRestantes {
-  font-size: var(--text-label-size);
-  font-weight: 600;
-}
-
-.diasUrgente {
-  color: var(--color-danger-ink);
-}
-
-.diasPorVencer {
-  color: var(--color-warning-ink);
-}
-
-.diasNormal {
-  color: var(--color-ink-muted);
-}
-
 .sectionHead {
   display: flex;
   align-items: flex-start;
@@ -43,31 +20,6 @@
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-}
-
-.infoGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: var(--space-md);
-}
-
-.infoItem {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.infoLabel {
-  font-size: var(--text-label-size);
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--color-ink-muted);
-}
-
-.infoValue {
-  font-size: var(--text-body-size);
-  color: var(--color-ink);
 }
 
 .chips {
@@ -116,69 +68,7 @@
   font-size: var(--text-data-size);
 }
 
-/* Especialidades: uso por tercero, posibles duplicadas y listado de terceros. */
-.usoCell {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 140px;
-}
-
-.usoNum {
-  min-width: 22px;
-  font-weight: 600;
-  text-align: right;
-}
-
-.usoBar {
-  flex: 1;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--color-surface-sunken);
-  overflow: hidden;
-}
-
-.usoFill {
-  height: 100%;
-  border-radius: 3px;
-  background: var(--color-primary);
-}
-
-.usoLink {
-  background: none;
-  border: none;
-  padding: 0;
-  font: inherit;
-  cursor: pointer;
-  color: var(--color-primary);
-}
-
-.dupBanner {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  padding: var(--space-md);
-  border-radius: var(--radius-md);
-  background: var(--color-warning-surface);
-  color: var(--color-ink);
-  border: 1px solid color-mix(in srgb, var(--color-warning-ink) 30%, transparent);
-}
-
-.dupTitle {
-  margin: 0;
-  font-weight: 600;
-  color: var(--color-warning-ink);
-}
-
-.dupRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
-  flex-wrap: wrap;
-  font-size: var(--text-data-size);
-}
-
+/* Especialidades: listado de terceros de una especialidad (modal). */
 .listaTerceros {
   display: flex;
   flex-direction: column;
@@ -204,93 +94,7 @@
   background: var(--color-surface-hover);
 }
 
-.agregar {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--space-md);
-  flex-wrap: wrap;
-}
-
-/* Directorio: disponibilidad para contratar, contratacion acumulada y datos por completar. */
-.tabs {
-  display: flex;
-  gap: var(--space-xs);
-  flex-wrap: wrap;
-  padding: 4px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-}
-
-.tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  font: inherit;
-  font-size: var(--text-data-size);
-  font-weight: 500;
-  color: var(--color-ink-secondary);
-  padding: 8px 14px;
-  border-radius: var(--radius-sm);
-}
-
-.tab:hover {
-  background: var(--color-surface-hover);
-  color: var(--color-ink);
-}
-
-.tabActive {
-  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
-  color: var(--color-primary);
-  font-weight: 600;
-}
-
-.tabCount {
-  min-width: 22px;
-  padding: 1px 7px;
-  border-radius: var(--radius-full);
-  font-size: 12px;
-  font-weight: 600;
-  text-align: center;
-  background: var(--color-surface-sunken);
-  color: var(--color-ink-secondary);
-}
-
-.tabActive .tabCount {
-  background: var(--color-primary);
-  color: #fff;
-}
-
-.kpiClickable {
-  cursor: pointer;
-  text-align: left;
-  font: inherit;
-}
-
-.kpiClickable:hover {
-  border-color: var(--color-primary);
-}
-
-.kpiHint {
-  font-size: 12px;
-  color: var(--color-ink-muted);
-}
-
-.terceroCell {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.sub {
-  font-size: 12px;
-  color: var(--color-ink-muted);
-}
-
+/* Directorio: especialidades de cada tercero. */
 .miniChips {
   display: flex;
   flex-wrap: wrap;
@@ -303,100 +107,6 @@
   font-size: 11px;
   background: var(--color-surface-sunken);
   color: var(--color-ink-secondary);
-}
-
-.motivos {
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 12px;
-  color: var(--color-ink-muted);
-}
-
-.contratacion {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.faltan {
-  color: var(--color-warning-ink);
-  font-weight: 600;
-  font-size: var(--text-data-size);
-}
-
-.completo {
-  color: var(--color-success-ink);
-  font-size: var(--text-data-size);
-}
-
-.filaAtencion {
-  box-shadow: inset 3px 0 0 var(--color-warning-ink);
-}
-
-.filaCritica {
-  box-shadow: inset 3px 0 0 var(--color-danger-ink);
-}
-
-/* Ficha: requisitos para contratar. */
-.requisitos {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.requisito {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  padding: var(--space-md) 0;
-  border-top: 1px solid var(--color-border);
-}
-
-.requisito:first-child {
-  border-top: none;
-}
-
-.requisito > div {
-  flex: 1;
-  min-width: 0;
-}
-
-.reqTitulo {
-  margin: 0;
-  font-weight: 600;
-  color: var(--color-ink);
-}
-
-.reqDetalle {
-  margin: 2px 0 0;
-  font-size: var(--text-data-size);
-  color: var(--color-ink-muted);
-}
-
-.reqOk {
-  color: var(--color-success-ink);
-  flex: none;
-}
-
-.reqAviso {
-  color: var(--color-warning-ink);
-  flex: none;
-}
-
-.reqFalta {
-  color: var(--color-danger-ink);
-  flex: none;
-}
-
-.faltaDato {
-  color: var(--color-warning-ink);
-  font-weight: 600;
 }
 
 /* Directorio rediseñado (2026-12-02): enlace "Administrar especialidades" en la fila de herramientas. */
@@ -519,4 +229,322 @@
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
+}
+
+/* Nuevo tercero rediseñado (2026-12-02, mockup "Nuevo tercero"). */
+.formNuevo {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Campo blanco de 40 px como en los mockups (doble clase para ganarle al .control gris de Field.module.css). */
+.campoBlanco.campoBlanco {
+  min-height: 40px;
+  height: 40px;
+  padding: 0 12px;
+  background-color: #fff;
+}
+
+.campoAncho {
+  grid-column: 1 / -1;
+}
+
+.ayudaCard {
+  margin: 2px 0 0;
+  color: var(--color-ink-muted);
+  font-size: var(--text-data-size);
+}
+
+.opcional {
+  color: var(--color-ink-muted);
+  font-size: var(--text-data-size);
+  font-weight: 500;
+}
+
+.buscarEsp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--color-ink-muted);
+}
+
+.buscarEsp input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--color-ink);
+}
+
+.chipElegible {
+  padding: 5px 11px;
+  border: 1px solid var(--color-border-input);
+  border-radius: 999px;
+  background: #fff;
+  color: #344054;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chipElegido {
+  border-color: #c7ccff;
+  background: var(--color-info-surface);
+  color: var(--color-primary);
+}
+
+.enlaceChico {
+  font-size: var(--text-data-size);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cardGris {
+  background: var(--color-surface);
+}
+
+.tituloChico {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.pasos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data-size);
+}
+
+.pasos li {
+  display: flex;
+  gap: 10px;
+  counter-increment: paso;
+}
+
+.pasos li::before {
+  content: counter(paso);
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--color-info-surface);
+  color: var(--color-primary);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.noDisponible {
+  color: var(--color-danger-ink);
+}
+
+.barraAcciones {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 20px;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 -4px 12px rgba(16, 24, 40, 0.06);
+}
+
+.asterisco {
+  color: var(--color-danger-ink);
+}
+
+.espacio {
+  flex: 1;
+}
+
+/* Especialidades rediseñadas (2026-12-02, mockup "Especialidades"). */
+.pildoraAviso {
+  background: var(--color-warning-surface);
+  color: var(--color-warning-ink);
+}
+
+.pildoraNeutra {
+  background: var(--color-surface-sunken);
+  color: var(--color-ink-secondary);
+}
+
+.duplicadas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 22px;
+  border: 1px solid #fedf89;
+  border-radius: var(--radius-lg);
+  background: #fffcf5;
+}
+
+.duplicadasCabeza {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-warning-ink);
+}
+
+.duplicadasIcono {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-md);
+  background: #fef0c7;
+  font-weight: 700;
+}
+
+.duplicadaFila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid #fef0c7;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.agregarFila,
+.editarFila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.agregarFila {
+  margin: 0 22px 4px;
+  padding: 12px;
+  border: 1px dashed var(--color-border-input);
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+.agregarNombre,
+.agregarDesc {
+  height: 40px;
+  min-width: 0;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  background: #fff;
+  font: inherit;
+  color: var(--color-ink);
+}
+
+.agregarNombre {
+  flex: 1 1 240px;
+}
+
+.agregarDesc {
+  flex: 2 1 300px;
+}
+
+.colUso {
+  width: 280px;
+}
+
+.usoCelda {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.usoNumero,
+.usoCero {
+  min-width: 28px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.usoNumero {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.usoNumero:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.usoCero {
+  color: var(--color-ink-muted);
+}
+
+.usoPista {
+  flex: 1;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--color-surface-sunken);
+  overflow: hidden;
+}
+
+.usoPista > span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--color-primary);
+}
+
+.accionesFila {
+  display: inline-flex;
+  justify-content: flex-end;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.accionTexto {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.accionTexto:hover:not(:disabled) {
+  background: var(--color-info-surface);
+}
+
+.accionPeligro {
+  color: var(--color-danger-ink);
+}
+
+.accionPeligro:hover:not(:disabled) {
+  background: var(--color-danger-surface);
+}
+
+.accionTexto:disabled {
+  color: #98a2b3;
+  cursor: not-allowed;
 }
