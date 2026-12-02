@@ -23,6 +23,7 @@ import { FileField } from '../../components/ui/FileField.jsx';
 import { Combobox } from '../../components/ui/Combobox.jsx';
 import styles from './Solicitudes.module.css';
 import f from './Formulario.module.css';
+import v from './FormularioV2.module.css';
 
 // Fieles a como se veía "Formato de Solicitud" en la app original -- ver
 // CLAUDE.md 2026-09-09 ("Formato de Solicitud restaurado"). Solo son texto
@@ -46,6 +47,16 @@ const CAMPOS_CONTRATISTA = [
 // Campos del contratista que se editan acá mismo -- son de "contacto" en el backend (tercero.schema.js): los puede
 // editar cualquier usuario autenticado, sin el permiso 'editar_terceros'.
 const CAMPOS_EDITABLES_CONTRATISTA = ['nit', 'representanteLegal', 'cedulaRepresentante', 'correoFirma', 'direccionRepresentante', 'telefonoRepresentante'];
+
+// Ejemplos para los campos del contratista cuando se editan (rediseno 2026-12-02: ningun campo vacio sin pista).
+const PLACEHOLDER_CONTRATISTA = {
+  nit: 'Ej: 900123456-7',
+  representanteLegal: 'Nombre completo',
+  cedulaRepresentante: 'Ej: 1047123456',
+  correoFirma: 'correo@empresa.com',
+  direccionRepresentante: 'Ej: Cra 3 # 8-120, Cartagena',
+  telefonoRepresentante: 'Ej: 300 123 4567',
+};
 
 const CONTRATANTE_NOMBRE = 'PROMOTORA BARLOVENTO DEL MAR S.A.S';
 const CONTRATANTE_NIT = '901307871';
@@ -182,8 +193,8 @@ export function SolicitudForm({ tipoSolicitud, categoria, isEdit = false, initia
   const [errores, setErrores] = useState({});
   const [error, setError] = useState(null);
   const [guardando, setGuardando] = useState(null);
-  const [pasoKey, setPasoKey] = useState('frente');
-  const [visitados, setVisitados] = useState(() => new Set(['frente']));
+  const [pasoKey, setPasoKey] = useState('quien');
+  const [visitados, setVisitados] = useState(() => new Set(['quien']));
 
   useEffect(() => {
     listFrentes().then((res) => {
@@ -549,7 +560,7 @@ export function SolicitudForm({ tipoSolicitud, categoria, isEdit = false, initia
   const requisitosEnvio = [
     { ok: form.frentesIds.length > 0, label: 'Frente(s) de trabajo', ancla: 'sec-frentes' },
     { ok: Boolean(form.terceroId), label: 'Contratista', ancla: 'sec-contratista' },
-    { ok: faltantesContratista.length === 0, label: `Datos del contratista (${faltantesContratista.join(', ')})`, ancla: 'sec-contratista' },
+    { ok: faltantesContratista.length === 0, label: faltantesContratista.length ? `Datos del contratista (${faltantesContratista.join(', ')})` : 'Datos del contratista', ancla: 'sec-contratista' },
     ...(tratarComoContrato ? [{ ok: Boolean(form.tipoContrato), label: 'Tipo de contrato', ancla: 'sec-cuadro' }] : []),
     { ok: form.descripcionActividad.trim().length >= 50, label: 'Objeto', detalle: `${Math.min(form.descripcionActividad.trim().length, 50)}/50 caracteres`, ancla: 'sec-info' },
     { ok: Boolean(form.plazoEjecucion.trim()), label: 'Plazo de ejecución', ancla: 'sec-info' },
@@ -564,17 +575,18 @@ export function SolicitudForm({ tipoSolicitud, categoria, isEdit = false, initia
 
   // ---- Pasos (mismo patron que el wizard de crear empleado del HRMS). Todas las secciones siguen montadas, solo se oculta
   // la de los pasos inactivos: asi ningun editor (memoria, cuadro, cronograma) pierde su estado al navegar. ----
+  // Rediseno 2026-12-02 (mockups "Contrato Indirecta · …"): las secciones se agrupan en Quien y donde / Que se contrata / Valor y
+  // soporte / Cronograma / Revisar y enviar, igual que el formulario de Directas.
   const pasos = [
-    { key: 'frente', label: 'Frente(s) de trabajo' },
-    { key: 'contratista', label: 'Contratista' },
-    { key: 'info', label: 'Información' },
-    { key: 'docs', label: 'Documentos' },
-    { key: 'cuadro', label: 'Cuadro comparativo' },
+    { key: 'quien', label: 'Quién y dónde', descripcion: 'Elige el frente de trabajo y el contratista.' },
+    { key: 'que', label: 'Qué se contrata', descripcion: 'Describe el objeto, el alcance, el plazo y la forma de pago.' },
+    { key: 'valor', label: 'Valor y soporte', descripcion: 'Documentos y cotizaciones. En Indirectas se comparan varias y se marca la elegida.' },
     ...(categoriaEfectiva === 'DIRECTA' ? [{ key: 'memoria', label: 'Memoria' }] : []),
     ...(categoriaEfectiva === 'INDIRECTA' ? [{ key: 'cronograma', label: 'Cronograma' }] : []),
     ...(permiteOtrosisHistoricos ? [{ key: 'otrosis', label: 'Otrosís históricos' }] : []),
+    { key: 'revisar', label: 'Revisar y enviar', descripcion: 'Confirma que todo está bien antes de enviar.' },
   ];
-  const PASO_DE_ANCLA = { 'sec-frentes': 'frente', 'sec-contratista': 'contratista', 'sec-info': 'info', 'sec-docs': 'docs', 'sec-cuadro': 'cuadro', 'sec-asunto': 'frente', 'sec-cronograma': 'cronograma' };
+  const PASO_DE_ANCLA = { 'sec-frentes': 'quien', 'sec-contratista': 'quien', 'sec-info': 'que', 'sec-docs': 'valor', 'sec-cuadro': 'valor', 'sec-asunto': 'quien', 'sec-cronograma': 'cronograma' };
   const pasoIdx = Math.max(0, pasos.findIndex((p) => p.key === pasoKey));
   const esUltimoPaso = pasoIdx === pasos.length - 1;
   // Que le falta a cada paso (mismos requisitos que exige "Guardar y enviar"). Un paso ya visitado sin todo lo requerido
@@ -606,7 +618,7 @@ export function SolicitudForm({ tipoSolicitud, categoria, isEdit = false, initia
     setTimeout(() => document.getElementById('form-stepper')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
   };
   const irA = (ancla) => {
-    const destino = PASO_DE_ANCLA[ancla] ?? 'frente';
+    const destino = PASO_DE_ANCLA[ancla] ?? 'quien';
     if (pasoBloqueante(destino)) {
       irAPaso(destino);
       return;
@@ -618,15 +630,16 @@ export function SolicitudForm({ tipoSolicitud, categoria, isEdit = false, initia
   function irAPrimerPendiente(paraEnviar) {
     const pendiente = paraEnviar ? requisitosEnvio.find((r) => !r.ok) : requisitosEnvio[0];
     if (pendiente) irA(pendiente.ancla);
-    else if (superaTopeOrdenServicio) setPasoKey('cuadro');
+    else if (superaTopeOrdenServicio) setPasoKey('valor');
   }
 
   return (
-    <div className={f.root} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}>
-      <BackLink to={`/solicitudes-${categoriaSlug(categoriaEfectiva)}`}>Solicitudes</BackLink>
+    <div className={`${f.root} ${v.pagina}`} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}>
+      <BackLink to={`/solicitudes-${categoriaSlug(categoriaEfectiva)}/nueva`}>Nueva solicitud</BackLink>
       <h1 className={styles.title}>
-        {esHistorico ? (isEdit ? 'Editar borrador histórico — ' : 'Importar ') : isEdit ? 'Editar ' : ''}{tipoSolicitud === 'ORDEN_SERVICIO' ? 'Orden de Servicio' : 'Solicitud de Contrato'}
+        {esHistorico ? (isEdit ? 'Editar borrador histórico — ' : 'Importar ') : isEdit ? 'Editar ' : ''}{tipoSolicitud === 'ORDEN_SERVICIO' ? 'Orden de servicio' : 'Contrato'} · {categoriaEfectiva === 'DIRECTA' ? 'Directa' : 'Indirecta'}
       </h1>
+      {!esHistorico && <p className={v.subtitulo}>{pasos.length} pasos. Puedes guardar el borrador en cualquier momento y seguir después.</p>}
       {esHistorico && (
         <p style={{ margin: '-8px 0 0', color: 'var(--color-ink-muted)' }}>
           {isEdit
@@ -671,18 +684,19 @@ export function SolicitudForm({ tipoSolicitud, categoria, isEdit = false, initia
         </div>
       )}
 
-      <div className={f.main}>
-      <div className={f.panel} hidden={pasoKey !== 'frente'}>
+      <div className={v.cuerpo}>
+      <div className={`${f.main} ${pasoKey !== 'valor' ? v.camposBlancos : ''}`}>
+      <div className={f.panel} hidden={pasoKey !== 'quien'}>
       <div id="sec-frentes" className={styles.section}>
         <h2 className={styles.sectionTitle}>Frente(s) de trabajo</h2>
         {grupos.map((g) => (
           <div key={g.etapa ?? 'sin-etapa'}>
             <p style={{ fontSize: 'var(--text-label-size)', color: 'var(--color-ink-muted)', margin: '0 0 6px' }}>{g.etapa != null ? `Etapa ${g.etapa}` : 'Sin etapa'}</p>
-            <div className={f.opciones}>
+            <div className={v.chips}>
               {g.frentes.map((fr) => (
-                <label key={fr.id} className={`${f.opcion} ${form.frentesIds.includes(fr.id) ? f.opcionActiva : ''}`}>
-                  <input type="checkbox" checked={form.frentesIds.includes(fr.id)} onChange={() => toggleFrente(fr.id)} />
-                  {fr.nombre} <span style={{ color: 'var(--color-ink-muted)', fontSize: 'var(--text-label-size)', fontWeight: 400 }}>({fr.proyecto?.nombre})</span>
+                <label key={fr.id} className={`${v.chip} ${form.frentesIds.includes(fr.id) ? v.chipActivo : ''}`} title={fr.proyecto?.nombre}>
+                  <input type="checkbox" className={v.chipInput} checked={form.frentesIds.includes(fr.id)} onChange={() => toggleFrente(fr.id)} />
+                  {fr.nombre}
                 </label>
               ))}
             </div>
@@ -692,7 +706,7 @@ export function SolicitudForm({ tipoSolicitud, categoria, isEdit = false, initia
       </div>
 
       </div>
-      <div className={f.panel} hidden={pasoKey !== 'contratista'}>
+      <div className={f.panel} hidden={pasoKey !== 'quien'}>
       <div id="sec-contratista" className={styles.section}>
         <h2 className={styles.sectionTitle}>Contratista</h2>
         <div className={f.bloque}>
@@ -730,7 +744,7 @@ export function SolicitudForm({ tipoSolicitud, categoria, isEdit = false, initia
                   <div className={f.datosGrid}>
                     {[['NIT', 'nit'], ...CAMPOS_CONTRATISTA.filter(([, campo]) => campo !== 'razonSocial' && campo !== 'nit')].map(([label, campo]) => (
                       <Field key={campo} label={label}>
-                        {(p) => <TextInput {...p} type={campo === 'correoFirma' ? 'email' : 'text'} value={terceroForm[campo] ?? ''} onChange={(e) => setTerceroForm({ ...terceroForm, [campo]: e.target.value })} />}
+                        {(p) => <TextInput {...p} type={campo === 'correoFirma' ? 'email' : 'text'} value={terceroForm[campo] ?? ''} onChange={(e) => setTerceroForm({ ...terceroForm, [campo]: e.target.value })} placeholder={PLACEHOLDER_CONTRATISTA[campo]} />}
                       </Field>
                     ))}
                   </div>
@@ -757,11 +771,11 @@ export function SolicitudForm({ tipoSolicitud, categoria, isEdit = false, initia
       </div>
 
       </div>
-      <div className={f.panel} hidden={pasoKey !== 'info'}>
+      <div className={f.panel} hidden={pasoKey !== 'que'}>
       <div id="sec-info" className={styles.section}>
         <h2 className={styles.sectionTitle}>Información del formulario</h2>
         <Field label="Objeto" required error={errores.descripcionActividad} helper="Mínimo 50 caracteres">
-          {(p) => <Textarea {...p} rows={2} value={form.descripcionActividad} onChange={(e) => setForm({ ...form, descripcionActividad: e.target.value })} />}
+          {(p) => <Textarea {...p} rows={2} value={form.descripcionActividad} onChange={(e) => setForm({ ...form, descripcionActividad: e.target.value })} placeholder="Ej: Suministro e instalación de ventanería en aluminio para la torre 2, pisos 1 a 8" />}
         </Field>
         <div className={styles.fieldRow}>
           <Field className="fieldMd" label="Plazo de ejecución" required error={errores.plazoEjecucion}>
@@ -781,7 +795,7 @@ export function SolicitudForm({ tipoSolicitud, categoria, isEdit = false, initia
       </div>
 
       </div>
-      <div className={f.panel} hidden={pasoKey !== 'docs'}>
+      <div className={f.panel} hidden={pasoKey !== 'valor'}>
       <div id="sec-docs" className={styles.section}>
         <h2 className={styles.sectionTitle}>Documentos requeridos</h2>
         <Field label="Cotización" required error={errores.archivoCotizacion}>
@@ -795,7 +809,7 @@ export function SolicitudForm({ tipoSolicitud, categoria, isEdit = false, initia
       </div>
 
       </div>
-      <div className={f.panel} hidden={pasoKey !== 'cuadro'}>
+      <div className={f.panel} hidden={pasoKey !== 'valor'}>
       <div id="sec-cuadro" className={styles.section}>
         <h2 className={styles.sectionTitle}>Cuadro Comparativo</h2>
         {tratarComoContrato && (
@@ -895,6 +909,56 @@ export function SolicitudForm({ tipoSolicitud, categoria, isEdit = false, initia
 
       </div>
 
+      <div className={f.panel} hidden={pasoKey !== 'revisar'}>
+        <div className={v.resumen}>
+          {[
+            { clave: 'quien', titulo: 'Quién y dónde', filas: [
+              ['Frente(s)', frentesSeleccionados.map((fr) => fr.nombre).join(', ') || '—'],
+              ['Contratista', terceroSeleccionado?.razonSocial || '—'],
+              ['Asunto', form.asunto || '—'],
+            ] },
+            { clave: 'que', titulo: 'Qué se contrata', filas: [
+              ['Objeto', form.descripcionActividad || '—'],
+              ['Plazo de ejecución', form.plazoEjecucion || '—'],
+              ['Forma de pago', form.formaPago || '—'],
+              ['Alcance', form.alcance || 'Sin alcance'],
+            ] },
+            { clave: 'valor', titulo: 'Valor y soporte', filas: [
+              ['Cotización', form.archivoCotizacion ? 'Adjunta' : '—'],
+              ['Tipo de contrato', form.tipoContrato ? tipoContratoLabel(form.tipoContrato) : '—'],
+            ] },
+            ...pasos.filter((p) => ['memoria', 'cronograma', 'otrosis'].includes(p.key)).map((p) => ({ clave: p.key, titulo: p.label, filas: [] })),
+          ].map((t) => {
+            const falta = requisitosEnvio.filter((r) => !r.ok && PASO_DE_ANCLA[r.ancla] === t.clave).map((r) => r.label);
+            return (
+              <section key={t.clave} className={`${v.tarjeta} ${falta.length > 0 ? v.tarjetaPendiente : v.tarjetaOk}`}>
+                <div className={v.tarjetaHead}>
+                  <h3>{t.titulo}</h3>
+                  <button type="button" className={v.editar} onClick={() => irAPaso(t.clave)}>Editar</button>
+                </div>
+                {t.filas.length > 0 && (
+                  <dl className={v.filas}>
+                    {t.filas.map(([k, val]) => (
+                      <div key={k}><dt>{k}</dt><dd>{val}</dd></div>
+                    ))}
+                  </dl>
+                )}
+                {falta.length > 0 && (
+                  <ul className={v.faltaLista}>
+                    {falta.map((l) => <li key={l}>Falta: {l}</li>)}
+                  </ul>
+                )}
+              </section>
+            );
+          })}
+          <section className={v.tarjeta}>
+            <div className={v.tarjetaHead}><h3>Valor final</h3></div>
+            <span className={v.total}>{Number(form.valorFinal) > 0 ? formatCurrency(form.valorFinal) : '—'}</span>
+            {Number(form.valorFinal) > 0 && <span style={{ color: 'var(--color-ink-muted)', fontSize: 'var(--text-data-size)' }}>{numeroALetras(Number(form.valorFinal))}</span>}
+          </section>
+        </div>
+      </div>
+
       {intentoAvanzar === pasoKey && pendientesPorPaso[pasoKey]?.length > 0 && (
         <div className={f.alerta} role="alert">
           <AlertTriangle size={18} aria-hidden="true" />
@@ -948,6 +1012,27 @@ export function SolicitudForm({ tipoSolicitud, categoria, isEdit = false, initia
         )}
         </div>
       </div>
+      </div>
+      {pasoKey !== 'valor' && pasoKey !== 'revisar' && (
+        <aside className={v.estePaso} aria-label="Lo que pide este paso">
+          <h2>Este paso</h2>
+          {requisitosEnvio.some((r) => PASO_DE_ANCLA[r.ancla] === pasoKey) ? (
+            <ul>
+              {requisitosEnvio
+                .filter((r) => PASO_DE_ANCLA[r.ancla] === pasoKey)
+                .map((r) => (
+                  <li key={r.label} className={r.ok ? v.estePasoOk : undefined}>
+                    <span className={v.estePasoMarca}>{r.ok ? '✓' : '•'}</span>
+                    <span>{r.label}</span>
+                  </li>
+                ))}
+            </ul>
+          ) : (
+            <p className={v.estePasoNota}>Este paso no tiene campos obligatorios.</p>
+          )}
+          {pasos[pasoIdx].descripcion && <p className={v.estePasoNota}>{pasos[pasoIdx].descripcion}</p>}
+        </aside>
+      )}
       </div>
     </div>
   );

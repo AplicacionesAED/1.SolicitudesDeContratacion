@@ -549,7 +549,7 @@ export function CuadroComparativoBuilder({ value, onChange, proveedorUnico = fal
                 deja igual -- con uno solo, siempre queda marcado. */}
             <div style={{ display: 'flex', gap: 'var(--space-md)', flexWrap: 'wrap', alignItems: 'flex-start' }}>
               <Field className="fieldMd" label="Nombre del proveedor">
-                {(p) => <TextInput {...p} value={proveedorActivo.nombre} disabled={proveedorUnico} onChange={(e) => updateProveedor(proveedorActivo.clientId, 'nombre', e.target.value)} />}
+                {(p) => <TextInput {...p} value={proveedorActivo.nombre} disabled={proveedorUnico} onChange={(e) => updateProveedor(proveedorActivo.clientId, 'nombre', e.target.value)} placeholder="Nombre del proveedor" />}
               </Field>
               {/* .actionRow/.actionRowSpacer (Solicitudes.module.css) --
                   reproduce el mismo alto de label+gap del <Field> de al lado
@@ -632,7 +632,7 @@ export function CuadroComparativoBuilder({ value, onChange, proveedorUnico = fal
             <div style={{ display: 'flex', gap: 'var(--space-md)', flexWrap: 'wrap' }}>
               {camposAiu.map(([campoPct, , label]) => (
                 <Field key={campoPct} className="fieldMd" label={`${label} (%)`}>
-                  {(p) => <TextInput {...p} type="number" value={proveedorActivo[campoPct]} onChange={(e) => updateProveedor(proveedorActivo.clientId, campoPct, e.target.value)} />}
+                  {(p) => <TextInput {...p} type="number" value={proveedorActivo[campoPct]} onChange={(e) => updateProveedor(proveedorActivo.clientId, campoPct, e.target.value)} placeholder="0" />}
                 </Field>
               ))}
             </div>

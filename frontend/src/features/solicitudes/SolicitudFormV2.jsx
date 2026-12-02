@@ -50,6 +50,16 @@ const CAMPOS_CONTRATISTA = [
 // editar cualquier usuario autenticado, sin el permiso 'editar_terceros'.
 const CAMPOS_EDITABLES_CONTRATISTA = ['nit', 'representanteLegal', 'cedulaRepresentante', 'correoFirma', 'direccionRepresentante', 'telefonoRepresentante'];
 
+// Ejemplos para los campos del contratista cuando se editan (rediseno 2026-12-02: ningun campo vacio sin pista).
+const PLACEHOLDER_CONTRATISTA = {
+  nit: 'Ej: 900123456-7',
+  representanteLegal: 'Nombre completo',
+  cedulaRepresentante: 'Ej: 1047123456',
+  correoFirma: 'correo@empresa.com',
+  direccionRepresentante: 'Ej: Cra 3 # 8-120, Cartagena',
+  telefonoRepresentante: 'Ej: 300 123 4567',
+};
+
 const CONTRATANTE_NOMBRE = 'PROMOTORA BARLOVENTO DEL MAR S.A.S';
 const CONTRATANTE_NIT = '901307871';
 
@@ -577,7 +587,7 @@ export function SolicitudFormV2({ tipoSolicitud, categoria, isEdit = false, init
   const requisitosEnvio = [
     { ok: form.frentesIds.length > 0, label: 'Frente(s) de trabajo', ancla: 'sec-frentes' },
     { ok: Boolean(form.terceroId), label: 'Contratista', ancla: 'sec-contratista' },
-    { ok: faltantesContratista.length === 0, label: `Datos del contratista (${faltantesContratista.join(', ')})`, ancla: 'sec-contratista' },
+    { ok: faltantesContratista.length === 0, label: faltantesContratista.length ? `Datos del contratista (${faltantesContratista.join(', ')})` : 'Datos del contratista', ancla: 'sec-contratista' },
     ...(tratarComoContrato ? [{ ok: Boolean(form.tipoContrato), label: 'Tipo de contrato', ancla: 'sec-contratista' }] : []),
     { ok: form.descripcionActividad.trim().length >= 50, label: 'Objeto', detalle: `${Math.min(form.descripcionActividad.trim().length, 50)}/50 caracteres`, ancla: 'sec-info' },
     { ok: Boolean(form.plazoEjecucion.trim()), label: 'Plazo de ejecución', ancla: 'sec-info' },
@@ -802,7 +812,7 @@ export function SolicitudFormV2({ tipoSolicitud, categoria, isEdit = false, init
                     <div className={`${f.datosGrid} ${v.datosGrid3}`}>
                       {[['NIT', 'nit'], ...CAMPOS_CONTRATISTA.filter(([, campo]) => campo !== 'razonSocial' && campo !== 'nit')].map(([label, campo]) => (
                         <Field key={campo} label={label}>
-                          {(p) => <TextInput {...p} type={campo === 'correoFirma' ? 'email' : 'text'} value={terceroForm[campo] ?? ''} onChange={(e) => setTerceroForm({ ...terceroForm, [campo]: e.target.value })} />}
+                          {(p) => <TextInput {...p} type={campo === 'correoFirma' ? 'email' : 'text'} value={terceroForm[campo] ?? ''} onChange={(e) => setTerceroForm({ ...terceroForm, [campo]: e.target.value })} placeholder={PLACEHOLDER_CONTRATISTA[campo]} />}
                         </Field>
                       ))}
                     </div>
@@ -834,7 +844,7 @@ export function SolicitudFormV2({ tipoSolicitud, categoria, isEdit = false, init
       <div id="sec-info" className={v.seccion}>
         <h2 className={styles.sectionTitle}>Información del formulario</h2>
         <Field label="Objeto" required error={errores.descripcionActividad} helper="Mínimo 50 caracteres">
-          {(p) => <Textarea {...p} rows={2} value={form.descripcionActividad} onChange={(e) => setForm({ ...form, descripcionActividad: e.target.value })} />}
+          {(p) => <Textarea {...p} rows={2} value={form.descripcionActividad} onChange={(e) => setForm({ ...form, descripcionActividad: e.target.value })} placeholder="Ej: Suministro e instalación de ventanería en aluminio para la torre 2, pisos 1 a 8" />}
         </Field>
         <div className={styles.fieldRow}>
           <Field className="fieldMd" label="Plazo de ejecución" required error={errores.plazoEjecucion}>

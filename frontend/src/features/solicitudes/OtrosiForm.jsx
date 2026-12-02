@@ -177,7 +177,7 @@ export function OtrosiForm({ tipo, categoria }) {
           </div>
           {tipo === 'OTROSI_TIEMPO_CANTIDAD' && (
             <Field label="Nuevo valor final (COP)" helper="Déjalo igual si el otrosí solo modifica tiempo, no valor">
-              {(p) => <TextInput {...p} inputMode="numeric" value={nuevoValor} onChange={(e) => setNuevoValor(e.target.value.replace(/\D/g, ''))} />}
+              {(p) => <TextInput {...p} inputMode="numeric" value={nuevoValor} onChange={(e) => setNuevoValor(e.target.value.replace(/\D/g, ''))} placeholder="Ej: 15000000" />}
             </Field>
           )}
 

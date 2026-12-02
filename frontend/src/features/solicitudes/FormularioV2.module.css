@@ -464,10 +464,13 @@
   color: var(--color-ink-secondary);
 }
 
-/* Campos blancos dentro de la tarjeta, como los mockups. */
+/* Campos blancos dentro de la tarjeta, como los mockups (camposBlancos: el formulario de Indirectas, fuera de Valor y soporte). */
 .card input:not([type='checkbox']):not([type='radio']):not([type='file']),
 .card select,
-.card textarea {
+.card textarea,
+.camposBlancos input:not([type='checkbox']):not([type='radio']):not([type='file']),
+.camposBlancos select,
+.camposBlancos textarea {
   background-color: #fff;
 }
 
