@@ -12,6 +12,7 @@ import { numeroALetras, categoriaSlug, tipoContratoLabel, formatCurrency, LIMITE
 import { listFrentes } from '../../api/frentes.js';
 import { listTerceros, updateTercero } from '../../api/terceros.js';
 import { createSolicitud, updateSolicitud, cambiarEstado, guardarCronograma, guardarCuadroComparativo, guardarMemoria, completarHistorico, importarHistorico } from '../../api/solicitudes.js';
+import { getMinStartDate } from '../../utils/holidays.js';
 import { CronogramaBuilder } from './CronogramaBuilder.jsx';
 import { CuadroComparativoBuilder, normalizarCuadroComparativo, calcularTotalesProveedor } from './CuadroComparativoBuilder.jsx';
 import { MemoriaTablaEditor } from './MemoriaTablaEditor.jsx';
@@ -633,6 +634,35 @@ export function SolicitudForm({ tipoSolicitud, categoria, isEdit = false, initia
     else if (superaTopeOrdenServicio) setPasoKey('valor');
   }
 
+
+  // "Este paso" del rediseno 2026-12-02 (mockups "… · Este paso"): lo que pide el paso, con una nota corta donde ayuda.
+  const minInicioCronograma = (() => {
+    const fecha = getMinStartDate(tipoSolicitud === 'ORDEN_SERVICIO' ? 2 : 13);
+    return `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}-${String(fecha.getDate()).padStart(2, '0')}`;
+  })();
+  const NOTA_REQUISITO = {
+    'Frente(s) de trabajo': frentesSeleccionados.map((fr) => fr.nombre).join(', ') || 'elige al menos uno',
+    Contratista: terceroSeleccionado ? [terceroSeleccionado.razonSocial, form.tipoContrato ? tipoContratoLabel(form.tipoContrato) : ''].filter(Boolean).join(' · ') : '',
+  };
+  const itemsEstePaso =
+    pasoKey === 'memoria'
+      ? [
+          { label: 'Tabla pegada desde Excel', ok: Boolean(memoriaHtml) },
+          { label: `${memoriaImagenes.length} ${memoriaImagenes.length === 1 ? 'imagen' : 'imágenes'}`, ok: memoriaImagenes.length > 0 },
+        ]
+      : pasoKey === 'cronograma'
+        ? [
+            { label: 'Fechas de inicio y fin', ok: Boolean(cronograma.fechaInicio && cronograma.fechaFin) },
+            { label: `Inicio a ${tipoSolicitud === 'ORDEN_SERVICIO' ? 2 : 13} días hábiles o más`, ok: Boolean(cronograma.fechaInicio) && cronograma.fechaInicio >= minInicioCronograma },
+            { label: 'Actividades con descripción', ok: actividadesCronograma.length > 0 && actividadesCronograma.every((a) => a.descripcion.trim().length > 0) },
+          ]
+        : requisitosEnvio.filter((r) => PASO_DE_ANCLA[r.ancla] === pasoKey).map((r) => ({ label: r.label, ok: r.ok, nota: NOTA_REQUISITO[r.label] }));
+  const NOTA_PASO = {
+    memoria: 'La memoria es opcional en Directas. Si no la usas, sigue a Revisar y enviar.',
+    cronograma: 'Al final podrás exportar el cronograma a Excel desde el detalle de la solicitud.',
+  };
+  const faltanParaEnviar = requisitosEnvio.filter((r) => !r.ok).length;
+  const esOrdenDirecta = categoriaEfectiva === 'DIRECTA' && tipoSolicitud === 'ORDEN_SERVICIO';
   return (
     <div className={`${f.root} ${v.pagina}`} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}>
       <BackLink to={`/solicitudes-${categoriaSlug(categoriaEfectiva)}/nueva`}>Nueva solicitud</BackLink>
@@ -927,14 +957,18 @@ export function SolicitudForm({ tipoSolicitud, categoria, isEdit = false, initia
               ['Cotización', form.archivoCotizacion ? 'Adjunta' : '—'],
               ['Tipo de contrato', form.tipoContrato ? tipoContratoLabel(form.tipoContrato) : '—'],
             ] },
-            ...pasos.filter((p) => ['memoria', 'cronograma', 'otrosis'].includes(p.key)).map((p) => ({ clave: p.key, titulo: p.label, filas: [] })),
+            ...pasos.filter((p) => ['memoria', 'cronograma', 'otrosis'].includes(p.key)).map((p) => ({
+              clave: p.key,
+              titulo: p.label,
+              filas: p.key === 'cronograma' ? [['Inicio', cronograma.fechaInicio || '—'], ['Fin', cronograma.fechaFin || '—'], ['Actividades', String(actividadesCronograma.filter((a) => a.descripcion.trim()).length)]] : [],
+            })),
           ].map((t) => {
             const falta = requisitosEnvio.filter((r) => !r.ok && PASO_DE_ANCLA[r.ancla] === t.clave).map((r) => r.label);
             return (
               <section key={t.clave} className={`${v.tarjeta} ${falta.length > 0 ? v.tarjetaPendiente : v.tarjetaOk}`}>
                 <div className={v.tarjetaHead}>
                   <h3>{t.titulo}</h3>
-                  <button type="button" className={v.editar} onClick={() => irAPaso(t.clave)}>Editar</button>
+                  <button type="button" className={v.editar} onClick={() => irAPaso(t.clave)}>Editar · paso {pasos.findIndex((p) => p.key === t.clave) + 1}</button>
                 </div>
                 {t.filas.length > 0 && (
                   <dl className={v.filas}>
@@ -951,11 +985,7 @@ export function SolicitudForm({ tipoSolicitud, categoria, isEdit = false, initia
               </section>
             );
           })}
-          <section className={v.tarjeta}>
-            <div className={v.tarjetaHead}><h3>Valor final</h3></div>
-            <span className={v.total}>{Number(form.valorFinal) > 0 ? formatCurrency(form.valorFinal) : '—'}</span>
-            {Number(form.valorFinal) > 0 && <span style={{ color: 'var(--color-ink-muted)', fontSize: 'var(--text-data-size)' }}>{numeroALetras(Number(form.valorFinal))}</span>}
-          </section>
+          {/* El valor final va en el panel "Listo para enviar" (mockup "Orden de servicio · Revisar y enviar"). */}
         </div>
       </div>
 
@@ -973,9 +1003,63 @@ export function SolicitudForm({ tipoSolicitud, categoria, isEdit = false, initia
         </div>
       )}
 
+
+      </div>
+      {pasoKey === 'revisar' ? (
+        <aside className={v.estePaso} aria-label="Listo para enviar">
+          <h2>{faltanParaEnviar === 0 ? 'Listo para enviar' : 'Antes de enviar'}</h2>
+          <p className={faltanParaEnviar === 0 ? v.listoOk : v.listoFalta}>
+            {faltanParaEnviar === 0 ? '✓ Todo lo obligatorio está completo' : `Faltan ${faltanParaEnviar} ${faltanParaEnviar === 1 ? 'dato obligatorio' : 'datos obligatorios'}`}
+          </p>
+          <div className={v.listoTotal}>
+            <span>Costo total</span>
+            <strong>{costoTotalCuadro > 0 ? formatCurrency(Math.round(costoTotalCuadro)) : '—'}</strong>
+            {costoTotalCuadro > 0 && <em>{numeroALetras(Math.round(costoTotalCuadro))}</em>}
+            {esOrdenDirecta && costoTotalCuadro > 0 && costoTotalCuadro <= LIMITE_ORDEN_SERVICIO_DIRECTA && (
+              <small>Quedan {formatCurrency(Math.round(LIMITE_ORDEN_SERVICIO_DIRECTA - costoTotalCuadro))} para el tope de {formatCurrency(LIMITE_ORDEN_SERVICIO_DIRECTA)} de una orden directa.</small>
+            )}
+          </div>
+          <div className={v.listoDespues}>
+            <strong>Qué pasa después</strong>
+            <ol>
+              <li>Recibe su consecutivo.</li>
+              <li>Pasa a la primera aprobación del frente{frentesSeleccionados.length > 0 ? ` ${frentesSeleccionados.map((fr) => fr.nombre).join(', ')}` : ''}.</li>
+              <li>La sigues en el detalle; si te la devuelven, la corriges y la reenvías.</li>
+            </ol>
+          </div>
+        </aside>
+      ) : pasoKey !== 'valor' && (
+        <aside className={v.estePaso} aria-label="Lo que pide este paso">
+          <h2>Este paso</h2>
+          {itemsEstePaso.length > 0 ? (
+            <ul>
+              {itemsEstePaso.map((r) => (
+                <li key={r.label} className={r.ok ? v.estePasoOk : undefined}>
+                  <span className={v.estePasoMarca}>{r.ok ? '✓' : '•'}</span>
+                  <span>
+                    {r.label}
+                    {r.nota && <small className={v.estePasoDetalle}>{r.nota}</small>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={v.estePasoNota}>Este paso no tiene campos obligatorios.</p>
+          )}
+          {pasoKey === 'quien' && form.asunto && (
+            <div className={v.estePasoAsunto}>
+              <span>Asunto que se genera</span>
+              <p>{form.asunto}</p>
+            </div>
+          )}
+          {(NOTA_PASO[pasoKey] || pasos[pasoIdx].descripcion) && <p className={v.estePasoNota}>{NOTA_PASO[pasoKey] || pasos[pasoIdx].descripcion}</p>}
+        </aside>
+      )}
+      </div>
+
       <div className={f.pie}>
-        <Button type="button" variant="secondary" onClick={() => irAPaso(pasos[pasoIdx - 1].key)} disabled={pasoIdx === 0 || guardando != null}>
-          <ArrowLeft size={16} aria-hidden="true" /> Anterior
+        <Button type="button" variant="secondary" onClick={() => (pasoIdx === 0 ? navigate(`/solicitudes-${categoriaSlug(categoriaEfectiva)}/nueva`) : irAPaso(pasos[pasoIdx - 1].key))} disabled={(pasoIdx === 0 && (isEdit || esHistorico)) || guardando != null}>
+          <ArrowLeft size={16} aria-hidden="true" /> {pasoIdx === 0 ? 'Nueva solicitud' : pasos[pasoIdx - 1].label}
         </Button>
         <div className={f.pieAcciones}>
         {esHistorico ? (
@@ -1000,39 +1084,17 @@ export function SolicitudForm({ tipoSolicitud, categoria, isEdit = false, initia
             </Button>
             {!isEdit && esUltimoPaso && (
               <Button type="button" onClick={() => guardar(true)} disabled={guardando != null}>
-                {guardando === 'enviar' ? 'Enviando…' : 'Guardar y enviar'}
+                {guardando === 'enviar' ? 'Enviando…' : 'Enviar solicitud'}
               </Button>
             )}
           </>
         )}
         {!esUltimoPaso && (
           <Button type="button" onClick={() => irAPaso(pasos[pasoIdx + 1].key)} disabled={guardando != null}>
-            Siguiente <ArrowRight size={16} aria-hidden="true" />
+            Siguiente: {pasos[pasoIdx + 1].label} <ArrowRight size={16} aria-hidden="true" />
           </Button>
         )}
         </div>
-      </div>
-      </div>
-      {pasoKey !== 'valor' && pasoKey !== 'revisar' && (
-        <aside className={v.estePaso} aria-label="Lo que pide este paso">
-          <h2>Este paso</h2>
-          {requisitosEnvio.some((r) => PASO_DE_ANCLA[r.ancla] === pasoKey) ? (
-            <ul>
-              {requisitosEnvio
-                .filter((r) => PASO_DE_ANCLA[r.ancla] === pasoKey)
-                .map((r) => (
-                  <li key={r.label} className={r.ok ? v.estePasoOk : undefined}>
-                    <span className={v.estePasoMarca}>{r.ok ? '✓' : '•'}</span>
-                    <span>{r.label}</span>
-                  </li>
-                ))}
-            </ul>
-          ) : (
-            <p className={v.estePasoNota}>Este paso no tiene campos obligatorios.</p>
-          )}
-          {pasos[pasoIdx].descripcion && <p className={v.estePasoNota}>{pasos[pasoIdx].descripcion}</p>}
-        </aside>
-      )}
       </div>
     </div>
   );
