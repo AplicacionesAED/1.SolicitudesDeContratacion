@@ -344,7 +344,7 @@ export function TercerosPage() {
                       <td>
                         <span className={p.dosLineas}>
                           <span>
-                            <Badge variant={motivos.length === 0 ? 'success' : 'danger'} dot>
+                            <Badge variant={motivos.length === 0 ? 'success' : 'danger'}>
                               {motivos.length === 0 ? 'Disponible' : 'No disponible'}
                             </Badge>
                           </span>

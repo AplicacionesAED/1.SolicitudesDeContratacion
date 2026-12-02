@@ -205,7 +205,7 @@ export function ProyectosPage() {
                     <td>{pr.codigo_consecutivo ?? <span className={r.secundario}>Sin código</span>}</td>
                     <td className={p.nowrap}>{frentesPorProyecto[pr.id] ? `${frentesPorProyecto[pr.id]} ${frentesPorProyecto[pr.id] === 1 ? 'frente' : 'frentes'}` : <span className={r.secundario}>Sin frentes</span>}</td>
                     <td>
-                      <Badge variant={pr.activo ? 'success' : 'neutral'} dot>
+                      <Badge variant={pr.activo ? 'success' : 'neutral'}>
                         {pr.activo ? 'Activo' : 'Inactivo'}
                       </Badge>
                     </td>

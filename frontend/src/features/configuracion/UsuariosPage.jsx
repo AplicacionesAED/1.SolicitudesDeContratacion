@@ -285,7 +285,7 @@ export function UsuariosPage() {
                   </td>
                   <td>
                     <span className={a.insignias}>
-                      <Badge variant={u.activo ? 'success' : 'neutral'} dot>
+                      <Badge variant={u.activo ? 'success' : 'neutral'}>
                         {u.activo ? 'Activo' : 'Inactivo'}
                       </Badge>
                       {u.microsoft_id && <Badge variant="neutral">Microsoft</Badge>}

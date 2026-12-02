@@ -239,11 +239,11 @@ export function WorkflowDetallePage() {
                     <td>{ESTADO_LABELS[d.estado_destino] ?? d.estado_destino}</td>
                     <td>
                       {d.activo ? (
-                        <Badge variant="success" dot>
+                        <Badge variant="success">
                           Activo
                         </Badge>
                       ) : (
-                        <Badge variant="neutral" dot>
+                        <Badge variant="neutral">
                           Inactivo
                         </Badge>
                       )}

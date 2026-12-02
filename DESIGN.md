@@ -406,11 +406,13 @@ respects `prefers-reduced-motion` by default; never override that. The sidebar n
 
 ### Badges / Status Pills
 - **Style:** full pill radius, semantic surface + ink pair (success/warning/danger/info from
-  the token set), label typography. Used for `estado` (Activo/Inactivo/Vacaciones/...),
+  the token set), label size and weight in **sentence case** (no uppercase, no letter-spacing --
+  changed 2026-12-02 to match the redesign mockups). Used for `estado` (Activo/Inactivo/Vacaciones/...),
   contract status, incapacidad/permiso approval state.
 - **Rule:** background is always the desaturated `-surface` token, never the `-ink` token as a
   fill with white text — keeps status color reserved for meaning, not decoration.
-- **Status Dot:** for the one or two states that mean "this is the live, positive one" (an
+- **Status Dot (retired 2026-12-02):** badges no longer carry a dot, to match the redesign
+  mockups. Original rule, kept for reference: for the one or two states that mean "this is the live, positive one" (an
   employee's `estado = ACTIVO`, a contract's `estado = Vigente`), the badge gets an optional
   leading 6px `border-radius: 50%` dot filled with the raw `accent-vibrant` (Verde Vibrante)
   token — not `success-ink`. It's the single spot in the product where the literal brand green
