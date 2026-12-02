@@ -1,6 +1,7 @@
 // Cifras de evaluaciones en el Inicio de Contratación (revisión de OpenProject, HU-02: "contadores resumidos de contratos y
 // evaluaciones" al ingresar). Solo para quien ve o registra evaluaciones; cada cifra lleva a donde se atiende.
 import { Link } from 'react-router-dom';
+import { InfoTooltip } from '../../components/ui/InfoTooltip.jsx';
 import { evaluacionesApi } from '../../api/evaluaciones.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { usuarioTienePermiso } from '../../utils/permisos.js';
@@ -35,7 +36,9 @@ export function ResumenEvaluacionesInicio() {
           </span>
         </div>
         <div className={p.kpi}>
-          <span className={p.kpiLabel}>Desempeño promedio</span>
+          <span className={p.kpiLabel}>
+            Promedio de evaluaciones <InfoTooltip text="Promedio simple de todas las evaluaciones finalizadas. El tablero muestra el promedio por compañía, que se calcula distinto." />
+          </span>
           <span style={cifra}>{puntaje(r.promedio)}</span>
           <span style={nota}>{r.banda ? `de 500 · ${r.banda.nombre}` : 'sin evaluaciones'}</span>
         </div>

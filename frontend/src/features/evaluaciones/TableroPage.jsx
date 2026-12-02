@@ -280,7 +280,7 @@ export default function TableroPage() {
           <section className={s.resumen} aria-label="Resumen">
             <div>
               <span className={s.resumenEtiqueta}>
-                Desempeño promedio <InfoTooltip text={`Promedio de los promedios de cada compañía (cada compañía pesa igual). ${plural(d.kpis.contratistas, 'compañía', 'compañías')} · ${plural(d.kpis.evaluaciones, 'evaluación', 'evaluaciones')} · ${d.kpis.filas} filas del cuadro maestro.`} />
+                Promedio por compañía <InfoTooltip text={`Promedio de los promedios de cada compañía (cada compañía pesa igual), con la última EI, ES y EF de cada contrato, como en la base maestra. Por eso no coincide con el promedio de evaluaciones de la lista y del Inicio, que promedia todas las evaluaciones. ${plural(d.kpis.contratistas, 'compañía', 'compañías')} · ${plural(d.kpis.evaluaciones, 'evaluación', 'evaluaciones')} · ${d.kpis.filas} filas del cuadro maestro.`} />
               </span>
               <span className={`${s.resumenValor} ${s.resumenValorGrande}`}>{puntaje(d.kpis.promedioGeneral)}</span>
               <span className={s.resumenPie}>de 500{d.kpis.bandaGeneral ? ` · ${d.kpis.bandaGeneral.nombre.split(' /')[0]}` : ''}</span>
@@ -300,210 +300,208 @@ export default function TableroPage() {
             ))}
           </section>
 
-          <div className={s.grid}>
-            <section className={p.card}>
-              <div className={p.cardHeader}>
-                <h2 className={p.cardTitle}>Evaluaciones por mes</h2>
-                <span className={p.muted}>Últimos 6 meses</span>
-              </div>
-              <div className={s.barras} role="img" aria-label={meses.map((m) => `${m.etiqueta} ${m.total}`).join(', ')}>
-                {meses.map((m) => (
-                  <div key={m.mes} className={s.barraCol} title={m.d ? `EI ${m.d.EI} · ES ${m.d.ES} · EF ${m.d.EF}${m.d.promedio != null ? ` · promedio ${puntaje(m.d.promedio)}` : ''}` : 'Sin evaluaciones'}>
-                    <span className={s.barraNumero}>{m.total}</span>
-                    <span className={`${s.barraMes} ${m.total ? '' : s.barraVacia}`} style={{ height: m.total ? `${(m.total / maxMes) * 132}px` : '2px' }} />
-                  </div>
-                ))}
-              </div>
-              <div className={s.barrasEje}>
-                {meses.map((m) => (
-                  <span key={m.mes}>{m.etiqueta}</span>
-                ))}
-              </div>
-            </section>
-
-            <section id="alertas" className={`${p.card} ${s.lista}`}>
-              <div className={s.listaCabeza}>
-                <h2 className={p.cardTitle}>Qué atender</h2>
-                {(() => {
-                  const pendientes = atender.filter((a) => !a.atendida).length;
-                  return <Badge variant={pendientes ? 'danger' : 'success'}>{atender.length ? `${plural(pendientes, 'pendiente', 'pendientes')}${atender.length > pendientes ? ` · ${atender.length - pendientes} atendida${atender.length - pendientes === 1 ? '' : 's'}` : ''}` : 'Sin alertas'}</Badge>;
-                })()}
-              </div>
-              {!atender.length ? (
-                <p className={p.empty}>Nada pendiente.</p>
-              ) : (
-                <div className={s.atender} data-lenis-prevent>
-                  {[...atender.filter((a) => !a.atendida), ...atender.filter((a) => a.atendida)].map((a) => (
-                    <div key={a.clave} style={{ display: 'flex', alignItems: 'center', gap: 8, opacity: a.atendida ? 0.6 : 1 }}>
-                      <Link to={a.to} className={s.alertaFila} title={a.detalle} style={{ flex: 1, minWidth: 0 }}>
-                        <span className={`${s.punto} ${s[`punto_${a.variante}`]}`} aria-hidden="true" />
-                        <span className={s.alertaTexto}>
-                          <strong>{nombrePropio(a.contratista)}</strong>
-                          <span>{a.atendida ? `Atendida por ${a.atendida.por ?? 'alguien'} · ${a.motivo}` : a.motivo}</span>
-                        </span>
-                        <Badge variant={a.atendida ? 'success' : a.variante}>{a.atendida ? 'Atendida' : a.estado}</Badge>
-                      </Link>
-                      {puedeMarcar && (
-                        <button type="button" className={s.chipEval} onClick={() => marcar(a.clave, !a.atendida)} title={a.atendida ? 'Volver a pendiente' : 'Marcar como atendida'}>
-                          {a.atendida ? 'Reabrir' : 'Atendida'}
-                        </button>
-                      )}
+          {/* Dos columnas que apilan sus tarjetas por separado: así una tarjeta corta no deja hueco al lado de una larga. */}
+          <div className={s.columnas}>
+            <div className={s.columna}>
+              <section className={p.card}>
+                <div className={p.cardHeader}>
+                  <h2 className={p.cardTitle}>Evaluaciones por mes</h2>
+                  <span className={p.muted}>Últimos 6 meses</span>
+                </div>
+                <div className={s.barras} role="img" aria-label={meses.map((m) => `${m.etiqueta} ${m.total}`).join(', ')}>
+                  {meses.map((m) => (
+                    <div key={m.mes} className={s.barraCol} title={m.d ? `EI ${m.d.EI} · ES ${m.d.ES} · EF ${m.d.EF}${m.d.promedio != null ? ` · promedio ${puntaje(m.d.promedio)}` : ''}` : 'Sin evaluaciones'}>
+                      <span className={s.barraNumero}>{m.total}</span>
+                      <span className={`${s.barraMes} ${m.total ? '' : s.barraVacia}`} style={{ height: m.total ? `${(m.total / maxMes) * 132}px` : '2px' }} />
                     </div>
                   ))}
                 </div>
-              )}
-            </section>
-          </div>
-
-          <div className={s.grid}>
-            <section className={`${p.card} ${s.lista}`}>
-              <h2 className={p.cardTitle}>Por contratista</h2>
-              <ListaGrupos
-                items={d.porContratista}
-                cortes={cortes}
-                nombre={(g) => nombrePropio(g.nombre)}
-                enlace={(g, texto) => (g.terceroId ? <Link to={`/terceros/${g.terceroId}`} className={s.grupoEnlace}>{texto}</Link> : texto)}
-              />
-              <p className={s.nota}>Tendencia: promedio del último mes con evaluaciones frente al anterior.</p>
-            </section>
-
-            <section className={`${p.card} ${s.lista}`}>
-              <h2 className={p.cardTitle}>Por frente de obra</h2>
-              <ListaGrupos items={d.porFrente} cortes={cortes} nombre={(g) => (codigoFrente.get(g.clave) ? `${codigoFrente.get(g.clave)} · ${g.nombre}` : g.nombre)} />
-            </section>
-          </div>
-
-          <div className={s.grid}>
-            <section className={p.card}>
-              <h2 className={p.cardTitle}>
-                Semáforo de compañías <InfoTooltip text={`Bandas: ≥ ${cortes.muyConfiable} muy confiable · ≥ ${cortes.confiable} confiable · ≥ ${cortes.aceptable} aceptable con acciones · menos, crítico.`} />
-              </h2>
-              {totalSemaforo ? (
-                <div className={s.semaforo}>
-                  <Dona valores={BANDAS_LISTA.map((b) => d.semaforo[b.clave])} colores={BANDAS_LISTA.map((b) => b.color)} nombres={BANDAS_LISTA.map((b) => b.nombre)} total={totalSemaforo} etiqueta="Compañías" />
-                  <ul className={s.leyenda}>
-                    {BANDAS_LISTA.map((b) => (
-                      <li key={b.clave}>
-                        <span style={{ background: b.color }} aria-hidden="true" />
-                        {b.nombre}
-                        <strong>{d.semaforo[b.clave]}</strong>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : (
-                <p className={p.empty}>Sin datos.</p>
-              )}
-            </section>
-
-            <section className={p.card}>
-              <h2 className={p.cardTitle}>
-                Puntaje por norma ISO <InfoTooltip text="Cada criterio del formato está ligado a una norma (9001 calidad, 45001 seguridad, 14001 ambiental). Se califica cada evaluación solo con los criterios de esa norma y se promedia." />
-              </h2>
-              {d.porNorma.length ? (
-                <div className={s.normas}>
-                  {d.porNorma.map((n) => (
-                    <div key={n.norma} className={s.norma}>
-                      <span className={p.kpiLabel}>{n.norma}</span>
-                      <Puntaje valor={n.promedio} banda={n.banda} />
-                      <span className={p.barTrack}>
-                        <span className={p.barFill} style={{ width: `${((n.promedio ?? 0) / 500) * 100}%`, background: n.banda?.color }} />
-                      </span>
-                      <span className={p.muted}>
-                        {Math.round(((n.promedio ?? 0) / 500) * 100)} % · {n.evaluaciones} evaluaciones
-                      </span>
-                    </div>
+                <div className={s.barrasEje}>
+                  {meses.map((m) => (
+                    <span key={m.mes}>{m.etiqueta}</span>
                   ))}
                 </div>
-              ) : (
-                <p className={p.empty}>Sin evaluaciones con calificación por criterio (las importadas de PDF o de la base histórica solo traen el total).</p>
-              )}
-            </section>
-          </div>
+              </section>
 
-          <div className={s.grid}>
-            <section className={`${p.card} ${s.lista}`}>
-              <div className={s.listaCabeza}>
-                <h2 className={p.cardTitle}>Desempeño por</h2>
-                <Tabs
-                  ariaLabel="Desempeño por"
-                  tabs={[
-                    { key: 'especialidad', label: 'Especialidad' },
-                    { key: 'etapa', label: 'Etapa' },
-                  ]}
-                  value={vista}
-                  onChange={setVista}
+              <section className={`${p.card} ${s.lista}`}>
+                <h2 className={p.cardTitle}>Por contratista</h2>
+                <ListaGrupos
+                  items={d.porContratista}
+                  cortes={cortes}
+                  nombre={(g) => nombrePropio(g.nombre)}
+                  enlace={(g, texto) => (g.terceroId ? <Link to={`/terceros/${g.terceroId}`} className={s.grupoEnlace}>{texto}</Link> : texto)}
                 />
-              </div>
-              <ListaGrupos key={vista} items={grupos[vista]} cortes={cortes} />
-            </section>
+                <p className={s.nota}>Tendencia: promedio del último mes con evaluaciones frente al anterior.</p>
+              </section>
 
-            <section className={`${p.card} ${s.lista}`}>
-              <div className={s.listaCabeza}>
-                <h2 className={p.cardTitle}>Contratos vigentes sin EI vigente</h2>
-                <Badge variant="info">{d.alertas.totalPendientesEi}</Badge>
-              </div>
-              {!d.alertas.pendientesEi.length ? (
-                <p className={p.empty}>Ninguno.</p>
-              ) : (
-                <div className={s.atender} data-lenis-prevent>
-                  {d.alertas.pendientesEi.slice(0, 50).map((c) => (
-                    <div key={c.id} className={s.alertaFila}>
-                      <span className={s.alertaTexto}>
-                        <strong>
-                          <Link to={`/solicitudes/${c.id}`} className={s.grupoEnlace}>
-                            {c.numero}
-                          </Link>
-                        </strong>
-                        <span>
-                          {c.contratista ? nombrePropio(c.contratista) : 'Sin contratista'} {c.nit ? `· NIT ${nit(c.nit)}` : ''} · {c.motivo === 'VENCIDA' ? `EI vencida el ${fechaLarga(c.vence)}` : 'Sin EI'}
-                        </span>
-                      </span>
-                      <Link to={`/evaluaciones/nueva?tipo=EI&terceroId=${c.terceroId}`} className={s.chipEval}>
-                        + EI
-                      </Link>
-                    </div>
-                  ))}
-                </div>
-              )}
-              {d.alertas.totalPendientesEi > 50 && <p className={s.nota}>Y {d.alertas.totalPendientesEi - 50} más.</p>}
-              <p className={s.nota}>
-                El contratista no tiene evaluación inicial, o la tiene vencida. La EI vale {d.parametros.vigenciaEi.dias} días; aviso desde {d.parametros.vigenciaEi.avisoDias} días antes.
-              </p>
-            </section>
+              <section className={p.card}>
+                <h2 className={p.cardTitle}>
+                  Semáforo de compañías <InfoTooltip text={`Bandas: ≥ ${cortes.muyConfiable} muy confiable · ≥ ${cortes.confiable} confiable · ≥ ${cortes.aceptable} aceptable con acciones · menos, crítico.`} />
+                </h2>
+                {totalSemaforo ? (
+                  <div className={s.semaforo}>
+                    <Dona valores={BANDAS_LISTA.map((b) => d.semaforo[b.clave])} colores={BANDAS_LISTA.map((b) => b.color)} nombres={BANDAS_LISTA.map((b) => b.nombre)} total={totalSemaforo} etiqueta="Compañías" />
+                    <ul className={s.leyenda}>
+                      {BANDAS_LISTA.map((b) => (
+                        <li key={b.clave}>
+                          <span style={{ background: b.color }} aria-hidden="true" />
+                          {b.nombre}
+                          <strong>{d.semaforo[b.clave]}</strong>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : (
+                  <p className={p.empty}>Sin datos.</p>
+                )}
+              </section>
 
-            {/* Revisión de OpenProject (HU-05): contratos vigentes que todavía no tienen una ES ni una EF finalizada. */}
-            <section id="sin-seguimiento" className={`${p.card} ${s.lista}`}>
-              <div className={s.listaCabeza}>
-                <h2 className={p.cardTitle}>Contratos vigentes sin seguimiento</h2>
-                <Badge variant="info">{d.alertas.totalSinSeguimiento}</Badge>
-              </div>
-              {!d.alertas.sinSeguimiento.length ? (
-                <p className={p.empty}>Ninguno.</p>
-              ) : (
-                <div className={s.atender} data-lenis-prevent>
-                  {d.alertas.sinSeguimiento.slice(0, 50).map((c) => (
-                    <div key={c.id} className={s.alertaFila}>
-                      <span className={s.alertaTexto}>
-                        <strong>
-                          <Link to={`/solicitudes/${c.id}`} className={s.grupoEnlace}>
-                            {c.numero}
-                          </Link>
-                        </strong>
-                        <span>
-                          {c.contratista ? nombrePropio(c.contratista) : 'Sin contratista'} {c.nit ? `· NIT ${nit(c.nit)}` : ''}
-                        </span>
-                      </span>
-                      <Link to={`/evaluaciones/nueva?tipo=ES&solicitudId=${c.id}`} className={s.chipEval}>
-                        + ES
-                      </Link>
-                    </div>
-                  ))}
+              <section className={`${p.card} ${s.lista}`}>
+                <div className={s.listaCabeza}>
+                  <h2 className={p.cardTitle}>Desempeño por</h2>
+                  <Tabs
+                    ariaLabel="Desempeño por"
+                    tabs={[
+                      { key: 'especialidad', label: 'Especialidad' },
+                      { key: 'etapa', label: 'Etapa' },
+                    ]}
+                    value={vista}
+                    onChange={setVista}
+                  />
                 </div>
-              )}
-              {d.alertas.totalSinSeguimiento > 50 && <p className={s.nota}>Y {d.alertas.totalSinSeguimiento - 50} más.</p>}
-              <p className={s.nota}>Solicitudes completadas (contrato u orden de servicio) cuyo cronograma no ha terminado y que aún no tienen evaluación de seguimiento ni final.</p>
-            </section>
+                <ListaGrupos key={vista} items={grupos[vista]} cortes={cortes} />
+              </section>
+
+              {/* Revisión de OpenProject (HU-05): contratos vigentes que todavía no tienen una ES ni una EF finalizada. */}
+              <section id="sin-seguimiento" className={`${p.card} ${s.lista}`}>
+                <div className={s.listaCabeza}>
+                  <h2 className={p.cardTitle}>Contratos vigentes sin seguimiento</h2>
+                  <Badge variant="info">{d.alertas.totalSinSeguimiento}</Badge>
+                </div>
+                {!d.alertas.sinSeguimiento.length ? (
+                  <p className={p.empty}>Ninguno.</p>
+                ) : (
+                  <div className={s.atender} data-lenis-prevent>
+                    {d.alertas.sinSeguimiento.slice(0, 50).map((c) => (
+                      <div key={c.id} className={s.alertaFila}>
+                        <span className={s.alertaTexto}>
+                          <strong>
+                            <Link to={`/solicitudes/${c.id}`} className={s.grupoEnlace}>
+                              {c.numero}
+                            </Link>
+                          </strong>
+                          <span>
+                            {c.contratista ? nombrePropio(c.contratista) : 'Sin contratista'} {c.nit ? `· NIT ${nit(c.nit)}` : ''}
+                          </span>
+                        </span>
+                        <Link to={`/evaluaciones/nueva?tipo=ES&solicitudId=${c.id}`} className={s.chipEval}>
+                          + ES
+                        </Link>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {d.alertas.totalSinSeguimiento > 50 && <p className={s.nota}>Y {d.alertas.totalSinSeguimiento - 50} más.</p>}
+                <p className={s.nota}>Solicitudes completadas (contrato u orden de servicio) cuyo cronograma no ha terminado y que aún no tienen evaluación de seguimiento ni final.</p>
+              </section>
+            </div>
+            <div className={s.columna}>
+              <section id="alertas" className={`${p.card} ${s.lista}`}>
+                <div className={s.listaCabeza}>
+                  <h2 className={p.cardTitle}>Qué atender</h2>
+                  {(() => {
+                    const pendientes = atender.filter((a) => !a.atendida).length;
+                    return <Badge variant={pendientes ? 'danger' : 'success'}>{atender.length ? `${plural(pendientes, 'pendiente', 'pendientes')}${atender.length > pendientes ? ` · ${atender.length - pendientes} atendida${atender.length - pendientes === 1 ? '' : 's'}` : ''}` : 'Sin alertas'}</Badge>;
+                  })()}
+                </div>
+                {!atender.length ? (
+                  <p className={p.empty}>Nada pendiente.</p>
+                ) : (
+                  <div className={s.atender} data-lenis-prevent>
+                    {[...atender.filter((a) => !a.atendida), ...atender.filter((a) => a.atendida)].map((a) => (
+                      <div key={a.clave} style={{ display: 'flex', alignItems: 'center', gap: 8, opacity: a.atendida ? 0.6 : 1 }}>
+                        <Link to={a.to} className={s.alertaFila} title={a.detalle} style={{ flex: 1, minWidth: 0 }}>
+                          <span className={`${s.punto} ${s[`punto_${a.variante}`]}`} aria-hidden="true" />
+                          <span className={s.alertaTexto}>
+                            <strong>{nombrePropio(a.contratista)}</strong>
+                            <span>{a.atendida ? `Atendida por ${a.atendida.por ?? 'alguien'} · ${a.motivo}` : a.motivo}</span>
+                          </span>
+                          <Badge variant={a.atendida ? 'success' : a.variante}>{a.atendida ? 'Atendida' : a.estado}</Badge>
+                        </Link>
+                        {puedeMarcar && (
+                          <button type="button" className={s.chipEval} onClick={() => marcar(a.clave, !a.atendida)} title={a.atendida ? 'Volver a pendiente' : 'Marcar como atendida'}>
+                            {a.atendida ? 'Reabrir' : 'Atendida'}
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              <section className={`${p.card} ${s.lista}`}>
+                <h2 className={p.cardTitle}>Por frente de obra</h2>
+                <ListaGrupos items={d.porFrente} cortes={cortes} nombre={(g) => (codigoFrente.get(g.clave) ? `${codigoFrente.get(g.clave)} · ${g.nombre}` : g.nombre)} />
+              </section>
+
+              <section className={p.card}>
+                <h2 className={p.cardTitle}>
+                  Puntaje por norma ISO <InfoTooltip text="Cada criterio del formato está ligado a una norma (9001 calidad, 45001 seguridad, 14001 ambiental). Se califica cada evaluación solo con los criterios de esa norma y se promedia." />
+                </h2>
+                {d.porNorma.length ? (
+                  <div className={s.normas}>
+                    {d.porNorma.map((n) => (
+                      <div key={n.norma} className={s.norma}>
+                        <span className={p.kpiLabel}>{n.norma}</span>
+                        <Puntaje valor={n.promedio} banda={n.banda} />
+                        <span className={p.barTrack}>
+                          <span className={p.barFill} style={{ width: `${((n.promedio ?? 0) / 500) * 100}%`, background: n.banda?.color }} />
+                        </span>
+                        <span className={p.muted}>
+                          {Math.round(((n.promedio ?? 0) / 500) * 100)} % · {n.evaluaciones} evaluaciones
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className={p.empty}>Sin evaluaciones con calificación por criterio (las importadas de PDF o de la base histórica solo traen el total).</p>
+                )}
+              </section>
+
+              <section className={`${p.card} ${s.lista}`}>
+                <div className={s.listaCabeza}>
+                  <h2 className={p.cardTitle}>Contratos vigentes sin EI vigente</h2>
+                  <Badge variant="info">{d.alertas.totalPendientesEi}</Badge>
+                </div>
+                {!d.alertas.pendientesEi.length ? (
+                  <p className={p.empty}>Ninguno.</p>
+                ) : (
+                  <div className={s.atender} data-lenis-prevent>
+                    {d.alertas.pendientesEi.slice(0, 50).map((c) => (
+                      <div key={c.id} className={s.alertaFila}>
+                        <span className={s.alertaTexto}>
+                          <strong>
+                            <Link to={`/solicitudes/${c.id}`} className={s.grupoEnlace}>
+                              {c.numero}
+                            </Link>
+                          </strong>
+                          <span>
+                            {c.contratista ? nombrePropio(c.contratista) : 'Sin contratista'} {c.nit ? `· NIT ${nit(c.nit)}` : ''} · {c.motivo === 'VENCIDA' ? `EI vencida el ${fechaLarga(c.vence)}` : 'Sin EI'}
+                          </span>
+                        </span>
+                        <Link to={`/evaluaciones/nueva?tipo=EI&terceroId=${c.terceroId}`} className={s.chipEval}>
+                          + EI
+                        </Link>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {d.alertas.totalPendientesEi > 50 && <p className={s.nota}>Y {d.alertas.totalPendientesEi - 50} más.</p>}
+                <p className={s.nota}>
+                  El contratista no tiene evaluación inicial, o la tiene vencida. La EI vale {d.parametros.vigenciaEi.dias} días; aviso desde {d.parametros.vigenciaEi.avisoDias} días antes.
+                </p>
+              </section>
+            </div>
           </div>
         </>
       )}

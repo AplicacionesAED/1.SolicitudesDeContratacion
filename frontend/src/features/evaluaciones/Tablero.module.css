@@ -106,11 +106,18 @@
   font-size: 0.8125rem;
 }
 
-.grid {
+.columnas {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
   align-items: start;
+}
+
+.columna {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
 }
 
 /* Barras simples oscuras con el numero encima. */
@@ -389,8 +396,10 @@ a.alertaFila:hover strong {
   .semaforo {
     grid-template-columns: 1fr;
   }
+}
 
-  .grid {
+@media (max-width: 960px) {
+  .columnas {
     grid-template-columns: 1fr;
   }
 }

@@ -1,6 +1,7 @@
 // Evaluaciones registradas (una fila por evaluacion), con filtros, orden por columna y paginacion. Filtros y orden viven en la URL.
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { InfoTooltip } from '../../components/ui/InfoTooltip.jsx';
 import { BarChart3, ClipboardList, FilePlus2, Search, SlidersHorizontal, Table2, Upload } from 'lucide-react';
 import { evaluacionesApi } from '../../api/evaluaciones.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
@@ -63,7 +64,9 @@ function Resumen({ datos, bandas }) {
         <span className={l.kpiNota}>{cargando ? ' ' : `EI ${porTipo('EI')} · ES ${porTipo('ES')} · EF ${porTipo('EF')}`}</span>
       </div>
       <div className={p.kpi}>
-        <span className={p.kpiLabel}>Promedio</span>
+        <span className={p.kpiLabel}>
+          Promedio de evaluaciones <InfoTooltip text="Promedio simple de todas las evaluaciones finalizadas. El tablero muestra el promedio por compañía, que se calcula distinto." />
+        </span>
         <span className={`${l.cifra} ${l.cifraChica}`}>{puntaje(promedio)}</span>
         <span className={l.kpiNota}>de 500{bandaPromedio ? ` · ${BANDA_CORTA[bandaPromedio.clave]}` : ''}</span>
       </div>
