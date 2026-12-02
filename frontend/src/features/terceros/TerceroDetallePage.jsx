@@ -1,24 +1,19 @@
-// Puerto de (app)/terceros/[id]/page.tsx + una sección nueva que la app
-// original no tenía en UI (los 6 checkboxes de debida diligencia solo
-// existían en la API, nunca en una pantalla -- ver el comentario en
-// tercero.model.js). Tres secciones editables por separado, cada una con su
-// propio botón Guardar (no un solo botón Editar global -- son bloques
-// independientes con permisos distintos: contacto es de cualquier
-// autenticado, DD y especialidades exigen permisos concretos).
+// Ficha del tercero (rediseno 2026-12-02, mockup "Ficha del tercero"): cabecera con la disponibilidad, franja de cifras, requisitos
+// "Para contratar" y solicitudes con este tercero a la izquierda; representante legal, contacto comercial y especialidades a la
+// derecha. Los bloques se siguen editando por separado (contacto es de cualquier autenticado; especialidades, hasta 3).
+// La debida diligencia NO se gestiona aqui: llega del sync de SharePoint; la ficha solo muestra el estado.
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { CheckCircle2, CircleAlert } from 'lucide-react';
 import { getTercero, updateTercero } from '../../api/terceros.js';
 import { listEspecialidades } from '../../api/especialidades.js';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Field, TextInput } from '../../components/ui/Field.jsx';
-import { Badge } from '../../components/ui/Badge.jsx';
 import { SolicitudBadge } from '../solicitudes/SolicitudBadge.jsx';
 import { TIPO_SOLICITUD_LABELS, CATEGORIA_LABELS, formatCurrency } from '../../utils/solicitudes.js';
-import layoutStyles from '../../components/layout/WizardLayout.module.css';
 import { iniciales } from '../configuracion/usuarioUtils.js';
-import styles from '../configuracion/Usuarios.module.css';
+import p from '../../components/ui/Pagina.module.css';
+import r from '../../components/ui/Registro.module.css';
 import extra from './Terceros.module.css';
 
 const TIPO_CONTRATO_LABEL = { OBRA: 'Otros Servicios', DISENO: 'Diseño', SERVICIOS: 'Servicios' };
@@ -26,14 +21,46 @@ const TIPO_CONTRATO_LABEL = { OBRA: 'Otros Servicios', DISENO: 'Diseño', SERVIC
 // Datos que el documento de la solicitud necesita del tercero (los mismos 6 que cuenta el Directorio).
 const DATOS_REQUERIDOS = [
   ['nit', 'NIT'],
-  ['representanteLegal', 'Representante legal'],
-  ['cedulaRepresentante', 'Cédula del representante'],
-  ['correoFirma', 'Correo de firma'],
-  ['direccionRepresentante', 'Dirección'],
-  ['telefonoRepresentante', 'Teléfono'],
+  ['representanteLegal', 'representante legal'],
+  ['cedulaRepresentante', 'cédula del representante'],
+  ['correoFirma', 'correo de firma'],
+  ['direccionRepresentante', 'dirección'],
+  ['telefonoRepresentante', 'teléfono'],
 ];
 
 const CONTACT_FIELDS = ['nit', 'representanteLegal', 'cedulaRepresentante', 'correoFirma', 'direccionRepresentante', 'telefonoRepresentante', 'nombreContacto', 'telefonoContacto', 'correoContacto'];
+
+const CAMPOS_FORM = [
+  ['nit', 'NIT'],
+  ['representanteLegal', 'Representante legal'],
+  ['cedulaRepresentante', 'Cédula del RL'],
+  ['correoFirma', 'Correo de firma', 'email'],
+  ['direccionRepresentante', 'Dirección del RL'],
+  ['telefonoRepresentante', 'Teléfono del RL'],
+  ['nombreContacto', 'Nombre de contacto'],
+  ['telefonoContacto', 'Teléfono de contacto'],
+  ['correoContacto', 'Correo de contacto', 'email'],
+];
+
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const fecha = (f) => new Date(`${String(f).slice(0, 10)}T12:00:00`).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ de /g, ' ');
+const fechaLarga = (f) => new Date(`${String(f).slice(0, 10)}T12:00:00`).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
+const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+
+function millones(valor) {
+  if (!valor) return '$ 0';
+  const m = valor / 1_000_000;
+  return m < 1 ? formatCurrency(valor) : `$ ${m.toLocaleString('es-CO', { maximumFractionDigits: 1 })} M`;
+}
+
+function Dato({ label, valor, requerido }) {
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd style={!valor && requerido ? { color: 'var(--color-warning-ink)', fontWeight: 600 } : undefined}>{valor || (requerido ? 'Falta' : '—')}</dd>
+    </div>
+  );
+}
 
 export function TerceroDetallePage() {
   const { id } = useParams();
@@ -98,7 +125,19 @@ export function TerceroDetallePage() {
     }
   }
 
-  if (!tercero) return <div className={styles.loadingState}>Cargando...</div>;
+  if (!tercero) {
+    return (
+      <div className={p.page}>
+        {error ? (
+          <p className={p.error} role="alert">
+            {error}
+          </p>
+        ) : (
+          <p className={p.loading}>Cargando…</p>
+        )}
+      </div>
+    );
+  }
 
   // ---- Requisitos para poder contratarlo (misma regla que el selector de contratista de SolicitudForm.jsx) ----
   const datosFaltantes = DATOS_REQUERIDOS.filter(([campo]) => !tercero[campo] || !String(tercero[campo]).trim());
@@ -106,265 +145,259 @@ export function TerceroDetallePage() {
   const sagrilaftOk = diasVenc === null || diasVenc > 0;
   const requisitos = [
     {
-      ok: tercero.aprobadoDebidaDiligencia,
-      titulo: 'Debida diligencia aprobada',
-      detalle: tercero.aprobadoDebidaDiligencia ? 'Aprobada: así llegó con los datos del tercero.' : 'Pendiente: llegó sin aprobación en los datos del tercero. Se actualiza con la sincronización de SharePoint.',
-      accion: null,
+      tono: tercero.aprobadoDebidaDiligencia ? 'ok' : 'falta',
+      titulo: 'Debida diligencia',
+      detalle: tercero.aprobadoDebidaDiligencia ? 'aprobada en los datos de SharePoint' : 'pendiente: se actualiza con la sincronización de SharePoint',
     },
-    { ok: tercero.confidencialidad, titulo: 'Acuerdo de confidencialidad', detalle: tercero.confidencialidad ? 'Firmado.' : 'Sin acuerdo de confidencialidad: no aparece como contratista al crear una solicitud.', accion: null },
+    { tono: tercero.confidencialidad ? 'ok' : 'falta', titulo: 'Confidencialidad', detalle: tercero.confidencialidad ? 'acuerdo firmado' : 'sin acuerdo de confidencialidad' },
     {
-      ok: sagrilaftOk,
-      titulo: 'SAGRILAFT vigente',
-      detalle: diasVenc === null ? 'Sin fecha de vencimiento registrada.' : diasVenc <= 0 ? `Venció el ${new Date(tercero.fechaVencimientoSagrilaft).toLocaleDateString('es-CO')}.` : `Vence en ${diasVenc} días (${new Date(tercero.fechaVencimientoSagrilaft).toLocaleDateString('es-CO')}).`,
-      aviso: sagrilaftOk && diasVenc !== null && diasVenc <= 30,
-      accion: null,
+      tono: !sagrilaftOk ? 'falta' : diasVenc !== null && diasVenc <= 30 ? 'aviso' : 'ok',
+      titulo: sagrilaftOk ? 'SAGRILAFT vigente' : 'SAGRILAFT vencido',
+      detalle: diasVenc === null ? 'sin fecha de vencimiento registrada' : diasVenc <= 0 ? `venció el ${fechaLarga(tercero.fechaVencimientoSagrilaft)}` : `hasta el ${fechaLarga(tercero.fechaVencimientoSagrilaft)}`,
+    },
+    {
+      tono: datosFaltantes.length === 0 ? 'ok' : 'aviso',
+      titulo: 'Datos para el documento',
+      detalle: datosFaltantes.length === 0 ? 'completos' : `faltan ${datosFaltantes.map(([, l]) => l).join(', ')}`,
     },
   ];
-  const disponible = requisitos.every((r) => r.ok);
+  const disponible = tercero.aprobadoDebidaDiligencia && tercero.confidencialidad && sagrilaftOk;
 
   const solicitudes = tercero.solicitudes ?? [];
-  const valorTotal = solicitudes.filter((s) => !['ANULADA', 'BORRADOR'].includes(s.estado)).reduce((sum, s) => sum + Number(s.valorFinal ?? 0), 0);
-  const enCurso = solicitudes.filter((s) => !['COMPLETADA', 'ANULADA', 'BORRADOR'].includes(s.estado)).length;
+  const contratadas = solicitudes.filter((s) => !['ANULADA', 'BORRADOR'].includes(s.estado));
+  const valorTotal = contratadas.reduce((sum, s) => sum + Number(s.valorFinal ?? 0), 0);
+  const enCurso = solicitudes.filter((s) => !['COMPLETADA', 'ANULADA', 'BORRADOR'].includes(s.estado));
+  const completadas = solicitudes.filter((s) => s.estado === 'COMPLETADA').length;
+  const primera = contratadas.map((s) => s.fechaSolicitud).sort()[0];
 
-  function irACompletarDatos() {
+  function editarContacto() {
     setContactoForm(tercero);
     setEditandoContacto(true);
-    setTimeout(() => document.getElementById('seccion-contacto')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
   }
 
-  const diasSagrilaft = tercero.fechaVencimientoSagrilaft ? Math.ceil((new Date(tercero.fechaVencimientoSagrilaft).getTime() - Date.now()) / 86400000) : null;
+  const marca = (tono) => (tono === 'ok' ? '✓' : '!');
 
   return (
-    <div className={styles.page}>
+    <div className={p.page}>
       <BackLink to="/terceros">Terceros</BackLink>
 
-      <section className={layoutStyles.hero}>
-        <div className={layoutStyles.heroAvatar}>{iniciales(tercero.razonSocial)}</div>
-        <div className={layoutStyles.heroInfo}>
-          <h1 className={layoutStyles.heroName}>{tercero.razonSocial}</h1>
-          <p className={layoutStyles.heroRole}>NIT {tercero.nit || '—'}</p>
-          <p className={layoutStyles.heroMeta}>
-            {TIPO_CONTRATO_LABEL[tercero.tipoContrato] ?? tercero.tipoContrato}
-            {tercero.fechaVencimientoSagrilaft && ` · SAGRILAFT vence el ${new Date(tercero.fechaVencimientoSagrilaft).toLocaleDateString('es-CO')}${diasSagrilaft !== null ? (diasSagrilaft <= 0 ? ' (vencido)' : ` (${diasSagrilaft} días)`) : ''}`}
+      <section className={p.cabecera}>
+        <span className={`${p.avatar} ${extra.avatarGrande}`} aria-hidden="true">
+          {iniciales(tercero.razonSocial)}
+        </span>
+        <div className={p.cabeceraTexto}>
+          <div className={extra.tituloFila}>
+            <h1>{tercero.razonSocial}</h1>
+            <span className={`${extra.pildora} ${disponible ? extra.pildoraOk : extra.pildoraFalta}`}>{disponible ? 'Disponible para contratar' : 'No disponible para contratar'}</span>
+          </div>
+          <p>
+            NIT {tercero.nit || '—'} · {TIPO_CONTRATO_LABEL[tercero.tipoContrato] ?? tercero.tipoContrato}
+            {tercero.especialidades.length > 0 && ` · ${tercero.especialidades.map((e) => e.nombre).join(', ')}`}
           </p>
-        </div>
-        <div className={layoutStyles.heroSide}>
-          {tercero.aprobadoDebidaDiligencia ? (
-            <Badge variant="success" dot>
-              Debida diligencia aprobada
-            </Badge>
-          ) : (
-            <Badge variant="neutral" dot>
-              Debida diligencia pendiente
-            </Badge>
-          )}
-          {tercero.confidencialidad && <Badge variant="info">Confidencialidad</Badge>}
         </div>
       </section>
 
       {error && (
-        <div className={styles.errorBanner} role="alert">
+        <p className={p.error} role="alert">
           {error}
-        </div>
+        </p>
       )}
 
-      <div className={styles.formStack}>
-        <section className={styles.sectionCard}>
-          <div className={extra.sectionHead}>
-            <div>
-              <h2 className={styles.sectionTitle}>Para contratar</h2>
-              <p className={styles.sectionHint}>{disponible ? 'Cumple los requisitos: aparece como contratista al crear una solicitud.' : 'Todavía no aparece como contratista al crear una solicitud.'}</p>
-            </div>
-            {disponible ? <Badge variant="success" dot>Disponible</Badge> : <Badge variant="neutral" dot>No disponible</Badge>}
-          </div>
-          <ul className={extra.requisitos}>
-            {requisitos.map((r) => (
-              <li key={r.titulo} className={extra.requisito}>
-                {r.ok ? <CheckCircle2 size={20} className={r.aviso ? extra.reqAviso : extra.reqOk} aria-hidden="true" /> : <CircleAlert size={20} className={extra.reqFalta} aria-hidden="true" />}
-                <div>
-                  <p className={extra.reqTitulo}>{r.titulo}</p>
-                  <p className={extra.reqDetalle}>{r.detalle}</p>
-                </div>
-                {r.accion && <Button type="button" variant="secondary" onClick={r.accion.onClick}>{r.accion.label}</Button>}
-              </li>
-            ))}
-            <li className={extra.requisito}>
-              {datosFaltantes.length === 0 ? <CheckCircle2 size={20} className={extra.reqOk} aria-hidden="true" /> : <CircleAlert size={20} className={extra.reqAviso} aria-hidden="true" />}
-              <div>
-                <p className={extra.reqTitulo}>Datos para el documento de la solicitud</p>
-                <p className={extra.reqDetalle}>{datosFaltantes.length === 0 ? 'Completos.' : `Faltan: ${datosFaltantes.map(([, l]) => l).join(', ')}.`}</p>
-              </div>
-              {datosFaltantes.length > 0 && !editandoContacto && <Button type="button" variant="secondary" onClick={irACompletarDatos}>Completar datos</Button>}
-            </li>
-          </ul>
-        </section>
-
-        <div className={styles.kpiRow}>
-          <div className={styles.kpiCard}><span className={styles.kpiValor}>{solicitudes.length}</span><span className={styles.kpiLabel}>Solicitudes</span></div>
-          <div className={styles.kpiCard}><span className={styles.kpiValor}>{enCurso}</span><span className={styles.kpiLabel}>En curso</span></div>
-          <div className={styles.kpiCard}><span className={styles.kpiValor}>{formatCurrency(valorTotal)}</span><span className={styles.kpiLabel}>Valor contratado</span></div>
+      <section className={p.kpis} aria-label="Resumen">
+        <div className={p.kpi}>
+          <span className={p.kpiLabel}>Valor contratado</span>
+          <span className={r.cifra}>{millones(valorTotal)}</span>
+          <span className={r.kpiNota}>{primera ? `desde ${MESES[new Date(`${String(primera).slice(0, 10)}T12:00:00`).getMonth()]} de ${String(primera).slice(0, 4)}` : 'sin solicitudes todavía'}</span>
         </div>
+        <div className={p.kpi}>
+          <span className={p.kpiLabel}>Solicitudes</span>
+          <span className={`${r.cifra} ${r.cifraChica}`}>{solicitudes.length}</span>
+          <span className={r.kpiNota}>{plural(completadas, 'completada', 'completadas')}</span>
+        </div>
+        <div className={p.kpi}>
+          <span className={p.kpiLabel}>En curso</span>
+          <span className={`${r.cifra} ${r.cifraChica}`}>{enCurso.length}</span>
+          <span className={r.kpiNota}>{millones(enCurso.reduce((sum, s) => sum + Number(s.valorFinal ?? 0), 0))} en el flujo</span>
+        </div>
+        <div className={p.kpi}>
+          <span className={p.kpiLabel}>SAGRILAFT</span>
+          <span className={`${r.cifra} ${r.cifraChica}`}>{tercero.fechaVencimientoSagrilaft ? fecha(tercero.fechaVencimientoSagrilaft) : '—'}</span>
+          <span className={r.kpiNota} style={diasVenc !== null && diasVenc <= 30 ? { color: `var(--color-${diasVenc <= 0 ? 'danger' : 'warning'}-ink)`, fontWeight: 600 } : undefined}>
+            {diasVenc === null ? 'sin fecha registrada' : diasVenc <= 0 ? `vencido hace ${plural(-diasVenc, 'día', 'días')}` : `${diasVenc} días restantes`}
+          </span>
+        </div>
+      </section>
 
-        <section className={styles.sectionCard}>
-          <div>
-            <h2 className={styles.sectionTitle}>Solicitudes con este tercero</h2>
-            <p className={styles.sectionHint}>Solo las que tu rol puede ver.</p>
-          </div>
-          {solicitudes.length === 0 ? (
-            <p className={styles.permisosVacio}>Todavía no hay solicitudes con este tercero.</p>
-          ) : (
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead><tr><th>Solicitud</th><th>Tipo</th><th>Estado</th><th>Valor</th><th>Fecha</th></tr></thead>
-                <tbody>
-                  {solicitudes.map((s) => (
-                    <tr key={s.id} className={styles.clickableRow} onClick={() => navigate(`/solicitudes/${s.id}`)}>
-                      <td><Link to={`/solicitudes/${s.id}`} onClick={(e) => e.stopPropagation()} className={extra.reqTitulo}>{s.consecutivo}</Link></td>
-                      <td>{TIPO_SOLICITUD_LABELS[s.tipo] ?? s.tipo} · {CATEGORIA_LABELS[s.categoria] ?? s.categoria}</td>
-                      <td><SolicitudBadge estado={s.estado} /></td>
-                      <td>{s.valorFinal ? formatCurrency(s.valorFinal) : <span className={styles.muted}>—</span>}</td>
-                      <td>{new Date(s.fechaSolicitud).toLocaleDateString('es-CO')}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+      <div className={p.dosColumnas}>
+        <div className={extra.columna}>
+          <section className={p.card}>
+            <h2 className={p.cardTitle}>Para contratar</h2>
+            <div className={extra.requisitosGrid}>
+              {requisitos.map((q) => (
+                <div key={q.titulo} className={`${extra.reqTile} ${extra[`reqTile_${q.tono}`]}`}>
+                  <strong>
+                    {marca(q.tono)} {q.titulo}
+                  </strong>
+                  <span>{q.detalle}</span>
+                </div>
+              ))}
             </div>
-          )}
-        </section>
-
-        <form id="seccion-contacto" className={styles.sectionCard} onSubmit={guardarContacto}>
-          <div className={extra.sectionHead}>
-            <div>
-              <h2 className={styles.sectionTitle}>Representante legal y contacto</h2>
-              <p className={styles.sectionHint}>Datos que se usan al armar los documentos de la solicitud.</p>
-            </div>
-            {!editandoContacto && (
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => {
-                  setContactoForm(tercero);
-                  setEditandoContacto(true);
-                }}
-              >
-                Editar
-              </Button>
-            )}
-          </div>
-
-          {editandoContacto ? (
-            <>
-              <div className={styles.row}>
-              <Field className="fieldMd" label="NIT">
-                {(p) => <TextInput {...p} value={contactoForm.nit ?? ''} onChange={(e) => setContactoForm({ ...contactoForm, nit: e.target.value })} />}
-              </Field>
-              <Field className="fieldMd" label="Representante legal">
-                {(p) => <TextInput {...p} value={contactoForm.representanteLegal ?? ''} onChange={(e) => setContactoForm({ ...contactoForm, representanteLegal: e.target.value })} />}
-              </Field>
-              <Field className="fieldMd" label="Cédula del RL">
-                {(p) => <TextInput {...p} value={contactoForm.cedulaRepresentante ?? ''} onChange={(e) => setContactoForm({ ...contactoForm, cedulaRepresentante: e.target.value })} />}
-              </Field>
-              <Field className="fieldMd" label="Correo de firma">
-                {(p) => <TextInput {...p} type="email" value={contactoForm.correoFirma ?? ''} onChange={(e) => setContactoForm({ ...contactoForm, correoFirma: e.target.value })} />}
-              </Field>
-              <Field className="fieldMd" label="Dirección del RL">
-                {(p) => <TextInput {...p} value={contactoForm.direccionRepresentante ?? ''} onChange={(e) => setContactoForm({ ...contactoForm, direccionRepresentante: e.target.value })} />}
-              </Field>
-              <Field className="fieldMd" label="Teléfono del RL">
-                {(p) => <TextInput {...p} value={contactoForm.telefonoRepresentante ?? ''} onChange={(e) => setContactoForm({ ...contactoForm, telefonoRepresentante: e.target.value })} />}
-              </Field>
-              <Field className="fieldMd" label="Nombre de contacto">
-                {(p) => <TextInput {...p} value={contactoForm.nombreContacto ?? ''} onChange={(e) => setContactoForm({ ...contactoForm, nombreContacto: e.target.value })} />}
-              </Field>
-              <Field className="fieldMd" label="Teléfono de contacto">
-                {(p) => <TextInput {...p} value={contactoForm.telefonoContacto ?? ''} onChange={(e) => setContactoForm({ ...contactoForm, telefonoContacto: e.target.value })} />}
-              </Field>
-              <Field className="fieldMd" label="Correo de contacto">
-                {(p) => <TextInput {...p} type="email" value={contactoForm.correoContacto ?? ''} onChange={(e) => setContactoForm({ ...contactoForm, correoContacto: e.target.value })} />}
-              </Field>
+            {datosFaltantes.length > 0 && !editandoContacto && (
+              <div>
+                <Button type="button" variant="secondary" onClick={editarContacto}>
+                  Completar datos
+                </Button>
               </div>
-              <div className={styles.actions}>
+            )}
+          </section>
+
+          {editandoContacto && (
+            <form className={p.card} onSubmit={guardarContacto}>
+              <h2 className={p.cardTitle}>Representante legal y contacto</h2>
+              <div className={extra.formGrid}>
+                {CAMPOS_FORM.map(([campo, label, tipo]) => (
+                  <Field key={campo} label={label}>
+                    {(a) => <TextInput {...a} type={tipo ?? 'text'} value={contactoForm[campo] ?? ''} onChange={(e) => setContactoForm({ ...contactoForm, [campo]: e.target.value })} />}
+                  </Field>
+                ))}
+              </div>
+              <div className={p.actions}>
                 <Button type="button" variant="secondary" onClick={() => setEditandoContacto(false)}>
                   Cancelar
                 </Button>
                 <Button type="submit" variant="primary" disabled={guardando === 'contacto'}>
-                  {guardando === 'contacto' ? 'Guardando...' : 'Guardar'}
+                  {guardando === 'contacto' ? 'Guardando…' : 'Guardar'}
                 </Button>
               </div>
-            </>
-          ) : (
-            <div className={extra.infoGrid}>
-            <div className={extra.infoItem}><span className={extra.infoLabel}>Representante legal</span><span className={extra.infoValue}>{tercero.representanteLegal || <span className={extra.faltaDato}>Falta</span>}</span></div>
-            <div className={extra.infoItem}><span className={extra.infoLabel}>Cédula</span><span className={extra.infoValue}>{tercero.cedulaRepresentante || <span className={extra.faltaDato}>Falta</span>}</span></div>
-            <div className={extra.infoItem}><span className={extra.infoLabel}>Correo de firma</span><span className={extra.infoValue}>{tercero.correoFirma || <span className={extra.faltaDato}>Falta</span>}</span></div>
-            <div className={extra.infoItem}><span className={extra.infoLabel}>Dirección</span><span className={extra.infoValue}>{tercero.direccionRepresentante || <span className={extra.faltaDato}>Falta</span>}</span></div>
-            <div className={extra.infoItem}><span className={extra.infoLabel}>Teléfono</span><span className={extra.infoValue}>{tercero.telefonoRepresentante || <span className={extra.faltaDato}>Falta</span>}</span></div>
-            <div className={extra.infoItem}><span className={extra.infoLabel}>Contacto</span><span className={extra.infoValue}>{tercero.nombreContacto || '—'}</span></div>
-            <div className={extra.infoItem}><span className={extra.infoLabel}>Tel. contacto</span><span className={extra.infoValue}>{tercero.telefonoContacto || '—'}</span></div>
-            <div className={extra.infoItem}><span className={extra.infoLabel}>Correo contacto</span><span className={extra.infoValue}>{tercero.correoContacto || '—'}</span></div>
-            </div>
+            </form>
           )}
-        </form>
 
-        <section className={styles.sectionCard}>
-          <div className={extra.sectionHead}>
-            <div>
-              <h2 className={styles.sectionTitle}>Especialidades</h2>
-              <p className={styles.sectionHint}>Hasta 3 por tercero.</p>
+          <section className={p.lista}>
+            <div className={p.listaCabeza}>
+              <h2 className={p.listaTitulo}>Solicitudes con este tercero</h2>
+              <span className={r.secundario}>Solo las que tu rol puede ver</span>
             </div>
-            {!editandoEsp && (
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => {
-                  setEspIds(tercero.especialidades.map((e) => e.id));
-                  setEditandoEsp(true);
-                }}
-              >
-                Editar
-              </Button>
-            )}
-          </div>
-          {editandoEsp ? (
-            <>
-              {catalogo.length === 0 ? (
-                <p className={styles.permisosVacio}>No hay especialidades en el catálogo. Créalas primero desde Terceros → Especialidades.</p>
-              ) : (
-                <div className={extra.chips}>
-                  {catalogo.map((e) => {
-                    const seleccionada = espIds.includes(e.id);
-                    const deshabilitada = !seleccionada && espIds.length >= 3;
-                    return (
-                      <label key={e.id} className={`${extra.chip} ${extra.chipSelectable} ${seleccionada ? extra.chipSelected : ''} ${deshabilitada ? extra.chipDisabled : ''}`}>
-                        <input type="checkbox" checked={seleccionada} disabled={deshabilitada} onChange={() => setEspIds((prev) => (seleccionada ? prev.filter((x) => x !== e.id) : [...prev, e.id]))} />
-                        {e.nombre}
-                      </label>
-                    );
-                  })}
-                </div>
-              )}
-              {espIds.length >= 3 && <p className={styles.sectionHint}>Máximo 3 especialidades.</p>}
-              <div className={styles.actions}>
-                <Button type="button" variant="secondary" onClick={() => setEditandoEsp(false)}>
-                  Cancelar
-                </Button>
-                <Button type="button" variant="primary" onClick={guardarEspecialidades} disabled={guardando === 'esp'}>
-                  {guardando === 'esp' ? 'Guardando...' : 'Guardar'}
-                </Button>
+            {solicitudes.length === 0 ? (
+              <p className={extra.vacioLista}>Todavía no hay solicitudes con este tercero.</p>
+            ) : (
+              <div className={p.tableWrap} data-lenis-prevent>
+                <table className={p.table}>
+                  <thead>
+                    <tr>
+                      <th>Solicitud</th>
+                      <th>Estado</th>
+                      <th className={p.num}>Valor</th>
+                      <th>Fecha</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {solicitudes.map((s) => (
+                      <tr key={s.id} className={p.rowLink} onClick={() => navigate(`/solicitudes/${s.id}`)}>
+                        <td>
+                          <span className={p.dosLineas}>
+                            <Link to={`/solicitudes/${s.id}`} className={r.nombre} onClick={(e) => e.stopPropagation()}>
+                              {s.consecutivo}
+                            </Link>
+                            <span>
+                              {TIPO_SOLICITUD_LABELS[s.tipo] ?? s.tipo} · {CATEGORIA_LABELS[s.categoria] ?? s.categoria}
+                            </span>
+                          </span>
+                        </td>
+                        <td>
+                          <SolicitudBadge estado={s.estado} />
+                        </td>
+                        <td className={`${p.num} ${p.nowrap} ${p.strong}`}>{s.valorFinal ? formatCurrency(s.valorFinal) : <span className={r.secundario}>—</span>}</td>
+                        <td className={p.nowrap}>{fecha(s.fechaSolicitud)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-            </>
-          ) : tercero.especialidades.length === 0 ? (
-            <p className={styles.permisosVacio}>Sin especialidades asignadas.</p>
-          ) : (
-            <div className={extra.chips}>
-              {tercero.especialidades.map((e) => (
-                <span key={e.id} className={extra.chip}>
-                  {e.nombre}
-                </span>
-              ))}
+            )}
+          </section>
+        </div>
+
+        <aside className={p.lateral}>
+          <section className={p.card}>
+            <div className={p.cardHeader}>
+              <h2 className={p.cardTitle}>Representante legal</h2>
+              {!editandoContacto && (
+                <button type="button" className={extra.enlaceBoton} onClick={editarContacto}>
+                  Editar
+                </button>
+              )}
             </div>
-          )}
-        </section>
+            <dl className={p.datosLista}>
+              <Dato label="Nombre" valor={tercero.representanteLegal} requerido />
+              <Dato label="Cédula" valor={tercero.cedulaRepresentante} requerido />
+              <Dato label="Correo para firma" valor={tercero.correoFirma} requerido />
+              <Dato label="Dirección" valor={tercero.direccionRepresentante} requerido />
+              <Dato label="Teléfono" valor={tercero.telefonoRepresentante} requerido />
+            </dl>
+          </section>
+
+          <section className={p.card}>
+            <h2 className={p.cardTitle}>Contacto comercial</h2>
+            <dl className={p.datosLista}>
+              <Dato label="Nombre" valor={tercero.nombreContacto} />
+              <Dato label="Teléfono" valor={tercero.telefonoContacto} />
+              <Dato label="Correo" valor={tercero.correoContacto} />
+            </dl>
+          </section>
+
+          <section className={p.card}>
+            <div className={p.cardHeader}>
+              <h2 className={p.cardTitle}>Especialidades</h2>
+              <span className={r.secundario}>{editandoEsp ? espIds.length : tercero.especialidades.length} de 3</span>
+            </div>
+            {editandoEsp ? (
+              <>
+                {catalogo.length === 0 ? (
+                  <p className={r.secundario}>No hay especialidades en el catálogo. Créalas primero desde Terceros → Especialidades.</p>
+                ) : (
+                  <div className={extra.chips}>
+                    {catalogo.map((e) => {
+                      const seleccionada = espIds.includes(e.id);
+                      const deshabilitada = !seleccionada && espIds.length >= 3;
+                      return (
+                        <label key={e.id} className={`${extra.chip} ${extra.chipSelectable} ${seleccionada ? extra.chipSelected : ''} ${deshabilitada ? extra.chipDisabled : ''}`}>
+                          <input type="checkbox" checked={seleccionada} disabled={deshabilitada} onChange={() => setEspIds((prev) => (seleccionada ? prev.filter((x) => x !== e.id) : [...prev, e.id]))} />
+                          {e.nombre}
+                        </label>
+                      );
+                    })}
+                  </div>
+                )}
+                <div className={p.actions}>
+                  <Button type="button" variant="secondary" onClick={() => setEditandoEsp(false)}>
+                    Cancelar
+                  </Button>
+                  <Button type="button" variant="primary" onClick={guardarEspecialidades} disabled={guardando === 'esp'}>
+                    {guardando === 'esp' ? 'Guardando…' : 'Guardar'}
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <div className={extra.chips}>
+                {tercero.especialidades.map((e) => (
+                  <span key={e.id} className={extra.chip}>
+                    {e.nombre}
+                  </span>
+                ))}
+                <button
+                  type="button"
+                  className={extra.agregarChip}
+                  onClick={() => {
+                    setEspIds(tercero.especialidades.map((e) => e.id));
+                    setEditandoEsp(true);
+                  }}
+                >
+                  {tercero.especialidades.length === 0 ? '+ Agregar' : 'Editar'}
+                </button>
+              </div>
+            )}
+          </section>
+        </aside>
       </div>
     </div>
   );
