@@ -398,3 +398,13 @@
   color: var(--color-warning-ink);
   font-weight: 600;
 }
+
+/* Directorio rediseñado (2026-12-02): enlace "Administrar especialidades" en la fila de herramientas. */
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 4px;
+  font-weight: 600;
+  text-decoration: none;
+}
