@@ -1,21 +1,63 @@
-/* Mi perfil (rediseno 2026-10-09): lo especifico; el resto reutiliza Usuarios.module.css y Terceros.module.css. */
+/* Mi perfil (rediseno 2026-12-02, mockup "Mi perfil"): lo especifico; la cabecera y las tarjetas salen de Ficha.jsx y la
+   estructura de Pagina.module.css. */
 .accesos {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
 }
 
 .accesoGrupo {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
 }
 
 .accesoTitulo {
   margin: 0;
-  font-size: var(--text-label-size);
   font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  color: var(--color-ink);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vacio {
+  margin: 0;
   color: var(--color-ink-muted);
+}
+
+.frente {
+  color: var(--color-ink);
+}
+
+.microsoft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.microsoftLogo {
+  flex-shrink: 0;
+  box-sizing: content-box;
+  padding: 9px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.microsoftTexto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.microsoftTexto > span {
+  color: var(--color-ink-muted);
+  font-size: var(--text-data-size);
 }

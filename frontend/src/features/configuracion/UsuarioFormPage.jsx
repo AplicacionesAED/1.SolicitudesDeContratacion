@@ -1,6 +1,8 @@
 // Ficha de usuario con el mismo diseno que la del HRMS y Cartera (migracion de diseno 2026-10-09):
 // banner de detalle al editar, secciones en tarjetas (Cuenta / Roles y acceso / Microsoft / Contrasena) y
 // barra de acciones. El id especial 'nueva' activa modo creacion en el mismo componente.
+// Rediseno 2026-12-02 (mockup "Ficha de usuario"): cabecera blanca, tarjetas, roles y funcionalidades en chips, interruptor de
+// cuenta activa y barra fija con Eliminar definitivamente / Cancelar / Guardar.
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { BackLink } from '../../components/ui/BackLink.jsx';
@@ -8,15 +10,14 @@ import { Button } from '../../components/ui/Button.jsx';
 import { Field, TextInput } from '../../components/ui/Field.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Modal } from '../../components/ui/Modal.jsx';
-import { Checkbox } from '../../components/ui/Checkbox.jsx';
-import { CheckboxGroup } from '../../components/ui/CheckboxGroup.jsx';
+import { BarraAcciones, CabeceraFicha, ChipsSeleccion, Pildora, Tarjeta, campoFicha, gridCampos, textoPeligro } from '../../components/ui/Ficha.jsx';
 import { createUsuario, getUsuario, removeUsuarioDefinitivo, updateUsuario } from '../../api/usuarios.js';
 import { listRoles, listFuncionalidadesDisponibles } from '../../api/roles.js';
 import { ROL_LABELS } from '../../utils/permisos.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
-import layoutStyles from '../../components/layout/WizardLayout.module.css';
 import { iniciales, fmtFecha, fmtAcceso } from './usuarioUtils.js';
-import styles from './Usuarios.module.css';
+import p from '../../components/ui/Pagina.module.css';
+import a from './AccesosLayout.module.css';
 
 const VACIO = { nombre: '', email: '', roles: [], funcionalidades_adicionales: [], cargo: '', telefono: '', activo: true };
 
@@ -109,152 +110,118 @@ export function UsuarioFormPage() {
     }
   }
 
-  if (loading) return <div className={styles.loadingState}>Cargando...</div>;
+  if (loading) return <p className={p.loading}>Cargando…</p>;
+
+  const puedeEliminar = !esNuevo && usuarioEditado && !usuarioEditado.activo && !esMismaCuenta;
 
   return (
-    <div className={styles.page}>
+    <div className={p.page}>
       <BackLink to="/configuracion/usuarios">Usuarios</BackLink>
 
       {!esNuevo && usuarioEditado ? (
-        <section className={layoutStyles.hero}>
-          <div className={layoutStyles.heroAvatar}>{iniciales(usuarioEditado.nombre)}</div>
-          <div className={layoutStyles.heroInfo}>
-            <h1 className={layoutStyles.heroName}>{usuarioEditado.nombre}</h1>
-            <p className={layoutStyles.heroRole}>{usuarioEditado.cargo ? `${usuarioEditado.cargo} · ${usuarioEditado.email}` : usuarioEditado.email}</p>
-            <p className={layoutStyles.heroMeta}>
-              Cuenta creada el {fmtFecha(usuarioEditado.creado_en)} · Último acceso: {fmtAcceso(usuarioEditado.ultima_conexion) ?? 'nunca ha iniciado sesión'}
-            </p>
-          </div>
-          <div className={layoutStyles.heroSide}>
-            <Badge variant={usuarioEditado.activo ? 'success' : 'neutral'} dot={usuarioEditado.activo}>
-              {usuarioEditado.activo ? 'Activo' : 'Inactivo'}
-            </Badge>
-          </div>
-        </section>
+        <CabeceraFicha
+          nivel="h2"
+          iniciales={iniciales(usuarioEditado.nombre)}
+          titulo={usuarioEditado.nombre}
+          pildora={<Pildora tono={usuarioEditado.activo ? 'success' : 'neutral'}>{usuarioEditado.activo ? 'Activa' : 'Inactiva'}</Pildora>}
+          meta={`${usuarioEditado.email}${usuarioEditado.cargo ? ` · ${usuarioEditado.cargo}` : ''} · ${usuarioEditado.ultima_conexion ? `último ingreso ${fmtAcceso(usuarioEditado.ultima_conexion)}` : 'nunca ha iniciado sesión'} · creada el ${fmtFecha(usuarioEditado.creado_en)}`}
+          lado={<Pildora tono={usuarioEditado.microsoft_id ? 'neutral' : 'danger'}>{usuarioEditado.microsoft_id ? 'Microsoft vinculada' : 'Sin Microsoft'}</Pildora>}
+        />
       ) : (
-        <div>
-          <h1 className={styles.title}>Crear usuario</h1>
-          <p className={styles.subtitle}>Da acceso al sistema a una persona y elige los roles que definen qué puede hacer.</p>
+        <div className={p.headerText}>
+          <h2 className={a.seccionTitulo}>Nuevo usuario</h2>
+          <span className={a.seccionAyuda}>Da acceso a una persona y elige los roles que definen qué puede hacer.</span>
         </div>
       )}
 
       {error && (
-        <div className={styles.formError} role="alert">
-          <div>
-            {error}
-            {requisitosFaltantes && (
-              <ul>
-                {requisitosFaltantes.map((req) => (
-                  <li key={req}>{req}</li>
-                ))}
-              </ul>
-            )}
-          </div>
+        <div className={p.error} role="alert">
+          {error}
+          {requisitosFaltantes && (
+            <ul>
+              {requisitosFaltantes.map((req) => (
+                <li key={req}>{req}</li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
 
-      <form className={styles.formStack} onSubmit={handleSubmit}>
-        <section className={styles.sectionCard}>
-          <div>
-            <h2 className={styles.sectionTitle}>Cuenta</h2>
-            <p className={styles.sectionHint}>{esNuevo ? 'Datos con los que la persona inicia sesión.' : 'El correo no se puede cambiar.'}</p>
-          </div>
-          <div className={styles.row}>
-            <Field className={styles.fieldLg} label="Nombre" required error={fieldErrors.nombre?.[0]}>
-              {(fp) => <TextInput {...fp} placeholder="Nombre y apellido" value={form.nombre} onChange={(e) => setField('nombre', e.target.value)} required />}
+      <form className={a.formFicha} onSubmit={handleSubmit}>
+        <Tarjeta titulo="Cuenta" ayuda={esNuevo ? 'Con este correo entra desde el portal AED.' : 'El correo es con el que entra desde el portal AED; no se puede cambiar.'}>
+          <div className={gridCampos}>
+            <Field label="Nombre" required error={fieldErrors.nombre?.[0]}>
+              {(fp) => <TextInput {...fp} className={campoFicha} placeholder="Nombre y apellido" value={form.nombre} onChange={(e) => setField('nombre', e.target.value)} required />}
             </Field>
-            <Field className={styles.fieldLg} label="Correo" required={esNuevo} error={fieldErrors.email?.[0]}>
-              {(fp) => <TextInput {...fp} type="email" placeholder="nombre@aed.com.co" value={form.email} onChange={(e) => setField('email', e.target.value)} required={esNuevo} disabled={!esNuevo} />}
+            <Field label="Correo" required={esNuevo} error={fieldErrors.email?.[0]}>
+              {(fp) => <TextInput {...fp} className={campoFicha} type="email" placeholder="nombre@aed.com.co" value={form.email} onChange={(e) => setField('email', e.target.value)} required={esNuevo} disabled={!esNuevo} />}
             </Field>
-          </div>
-          <div className={styles.row}>
-            <Field className={styles.fieldLg} label="Cargo">
-              {(fp) => <TextInput {...fp} placeholder="Ej.: Residente de Obra" value={form.cargo} onChange={(e) => setField('cargo', e.target.value)} />}
+            <Field label="Cargo">
+              {(fp) => <TextInput {...fp} className={campoFicha} placeholder="Ej.: Residente de Obra" value={form.cargo} onChange={(e) => setField('cargo', e.target.value)} />}
             </Field>
-            <Field className={styles.fieldLg} label="Teléfono">
-              {(fp) => <TextInput {...fp} placeholder="Ej.: 300 123 4567" value={form.telefono} onChange={(e) => setField('telefono', e.target.value)} />}
+            <Field label="Teléfono">
+              {(fp) => <TextInput {...fp} className={campoFicha} placeholder="Ej.: 300 123 4567" value={form.telefono} onChange={(e) => setField('telefono', e.target.value)} />}
             </Field>
           </div>
-        </section>
+        </Tarjeta>
 
-        <section className={styles.sectionCard}>
-          <div>
-            <h2 className={styles.sectionTitle}>Roles y acceso</h2>
-            <p className={styles.sectionHint}>Los roles definen qué puede hacer esta cuenta; las funcionalidades adicionales suman permisos solo para ella.</p>
-          </div>
-          <CheckboxGroup label="Roles" options={opcionesRoles} value={form.roles} onChange={(valor) => setField('roles', valor)} />
-          {fieldErrors.roles?.[0] && <p className={styles.formError}>{fieldErrors.roles[0]}</p>}
+        <Tarjeta titulo="Roles y acceso" ayuda="Los roles definen qué puede hacer la cuenta; las funcionalidades adicionales suman permisos solo para ella.">
+          <ChipsSeleccion etiqueta="Roles" opciones={opcionesRoles} valor={form.roles} onChange={(valor) => setField('roles', valor)} />
+          {fieldErrors.roles?.[0] && <p className={p.error}>{fieldErrors.roles[0]}</p>}
+          <ChipsSeleccion etiqueta="Funcionalidades adicionales" ayuda="opcional" opciones={opcionesFuncionalidades} valor={form.funcionalidades_adicionales} onChange={(valor) => setField('funcionalidades_adicionales', valor)} />
 
-          <CheckboxGroup
-            label="Funcionalidades adicionales"
-            hint="Permisos concedidos a mano a este usuario, por encima de los que ya le dan sus roles."
-            options={opcionesFuncionalidades}
-            value={form.funcionalidades_adicionales}
-            onChange={(valor) => setField('funcionalidades_adicionales', valor)}
-          />
-
-          <div>
-            <p className={styles.permisosTitulo}>Lo que podrá hacer con la selección actual</p>
+          <div className={a.resumenPermisos}>
+            <strong>Lo que podrá hacer con la selección actual</strong>
             {esAdminRol ? (
-              <p className={styles.permisosVacio}>Acceso total al sistema (rol de administrador).</p>
+              <span className={a.seccionAyuda}>Acceso total al sistema (rol de administrador).</span>
             ) : permisosEfectivos.length > 0 ? (
-              <div className={styles.permisosChips}>
+              <span className={a.insignias}>
                 {permisosEfectivos.map((slug) => (
                   <Badge key={slug} variant="info">
                     {funcionalidades[slug]?.nombre ?? slug}
                   </Badge>
                 ))}
-              </div>
+              </span>
             ) : (
-              <p className={styles.permisosVacio}>Ninguna funcionalidad con los roles actuales.</p>
+              <span className={a.seccionAyuda}>Ninguna funcionalidad con los roles actuales.</span>
             )}
           </div>
 
           {!esNuevo && (
-            <Checkbox
-              label="Cuenta activa"
-              checked={form.activo}
-              disabled={esMismaCuenta && form.activo}
-              title={esMismaCuenta && form.activo ? 'No puedes desactivarte a ti mismo' : undefined}
-              onChange={(e) => setField('activo', e.target.checked)}
-            />
+            <label className={a.interruptor} title={esMismaCuenta && form.activo ? 'No puedes desactivarte a ti mismo' : undefined}>
+              <input type="checkbox" role="switch" checked={form.activo} disabled={esMismaCuenta && form.activo} onChange={(e) => setField('activo', e.target.checked)} />
+              <span>
+                <strong>Cuenta activa</strong>
+                <span className={a.seccionAyuda}>Una cuenta inactiva no puede entrar a Contratación.</span>
+              </span>
+            </label>
           )}
-        </section>
+        </Tarjeta>
 
         {!esNuevo && usuarioEditado && (
-          <section className={styles.sectionCard}>
-            <div>
-              <h2 className={styles.sectionTitle}>Cuenta de Microsoft</h2>
-              <p className={styles.sectionHint}>La cuenta se vincula sola en el primer ingreso con el correo de Outlook con el que se creó el usuario; desde aquí solo se consulta.</p>
-            </div>
-            {usuarioEditado.microsoft_id ? (
-              <div className={styles.permisosChips}>
-                <Badge variant="success" dot>
-                  Vinculada
-                </Badge>
-                <span className={styles.sectionHint}>{usuarioEditado.microsoft_email ?? 'Cuenta vinculada'}</span>
-              </div>
-            ) : (
-              <p className={styles.permisosVacio}>Todavía no ha ingresado con Microsoft; la cuenta se vincula sola en su primer ingreso.</p>
-            )}
-          </section>
+          <Tarjeta titulo="Cuenta de Microsoft" ayuda="Se vincula sola en el primer ingreso con el correo con el que se creó el usuario; aquí solo se consulta.">
+            <span className={a.seccionAyuda}>
+              {usuarioEditado.microsoft_id ? `Vinculada: ${usuarioEditado.microsoft_email ?? 'cuenta de Microsoft'}` : 'Todavía no ha ingresado con Microsoft.'}
+            </span>
+          </Tarjeta>
         )}
 
-        <div className={styles.actions}>
+        <BarraAcciones
+          izquierda={
+            puedeEliminar ? (
+              <button type="button" className={textoPeligro} onClick={() => setConfirmarEliminar(true)} disabled={guardando || eliminando}>
+                Eliminar definitivamente
+              </button>
+            ) : null
+          }
+        >
           <Button type="button" variant="secondary" onClick={() => navigate('/configuracion/usuarios')}>
             Cancelar
           </Button>
-          <div className={styles.actionsEnd}>
-            {!esNuevo && usuarioEditado && !usuarioEditado.activo && !esMismaCuenta && (
-              <Button type="button" variant="danger" onClick={() => setConfirmarEliminar(true)} disabled={guardando || eliminando}>
-                Eliminar usuario
-              </Button>
-            )}
-            <Button type="submit" variant="primary" disabled={guardando}>
-              {guardando ? 'Guardando...' : esNuevo ? 'Crear usuario' : 'Guardar cambios'}
-            </Button>
-          </div>
-        </div>
+          <Button type="submit" variant="primary" disabled={guardando}>
+            {guardando ? 'Guardando…' : esNuevo ? 'Crear usuario' : 'Guardar cambios'}
+          </Button>
+        </BarraAcciones>
       </form>
 
       <Modal

@@ -221,3 +221,130 @@
   flex: 1 1 360px;
   min-width: 0;
 }
+
+/* Fichas de Configuracion (usuario, rol, frente): formulario en tarjetas y barra fija abajo. */
+.formFicha {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.resumenPermisos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+/* Interruptor (checkbox con role="switch") con su titulo y ayuda. */
+.interruptor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.interruptor > span {
+  display: flex;
+  flex-direction: column;
+}
+
+.interruptor input {
+  appearance: none;
+  position: relative;
+  width: 36px;
+  height: 20px;
+  flex-shrink: 0;
+  margin: 0;
+  border-radius: 999px;
+  background: #d0d5dd;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.interruptor input::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.2);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.interruptor input:checked {
+  background: var(--color-primary);
+}
+
+.interruptor input:checked::after {
+  transform: translateX(16px);
+}
+
+.interruptor input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.interruptor input:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Frente y aprobadores: datos en una fila y un paso de aprobacion por fila (numero, paso, personas, roles). */
+.datosFrente {
+  display: grid;
+  grid-template-columns: 2fr 2fr 1fr auto;
+  align-items: end;
+  gap: 14px 16px;
+}
+
+.slots {
+  display: flex;
+  flex-direction: column;
+}
+
+.slotFila {
+  display: grid;
+  grid-template-columns: 28px minmax(160px, 1fr) minmax(0, 1.4fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.slotNumero {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-info-surface);
+  color: var(--color-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.slotNombre {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+@media (max-width: 1100px) {
+  .datosFrente {
+    grid-template-columns: 1fr 1fr;
+  }
+  .slotFila {
+    grid-template-columns: 28px 1fr;
+  }
+  .slotFila > :nth-child(n + 3) {
+    grid-column: 2;
+  }
+}

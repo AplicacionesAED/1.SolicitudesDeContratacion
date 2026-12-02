@@ -11,7 +11,6 @@
 // frente configurable.
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Layers } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { getFrente, updateFrente, setFrenteUsuarios, getAprobadorFrente, updateAprobadorFrente } from '../../api/frentes.js';
 import { listUsuarios } from '../../api/usuarios.js';
@@ -22,12 +21,11 @@ import { ROL_LABELS } from '../../utils/permisos.js';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Field, TextInput, Select } from '../../components/ui/Field.jsx';
-import { CheckboxListSelect } from '../../components/ui/CheckboxListSelect.jsx';
-import { CheckboxGroup } from '../../components/ui/CheckboxGroup.jsx';
-import { Badge } from '../../components/ui/Badge.jsx';
-import layoutStyles from '../../components/layout/WizardLayout.module.css';
-import styles from './Usuarios.module.css';
-import extra from './Estructura.module.css';
+import { Tabs } from '../../components/ui/Tabs.jsx';
+import { BarraAcciones, CabeceraFicha, ChipsAgregar, Pildora, Tarjeta, campoFicha } from '../../components/ui/Ficha.jsx';
+import { iniciales } from './usuarioUtils.js';
+import p from '../../components/ui/Pagina.module.css';
+import a from './AccesosLayout.module.css';
 
 // Mismo orden que el flujo real de aprobación (ver EstadoTimeline.jsx#WORKFLOW_STEPS
 // y solicitud.autorizacion.js#ACCION_SLOT_FIJO/SLOT_POR_ESTADO_ORIGEN), no el
@@ -86,35 +84,15 @@ const SLOTS = [
   { campo: 'revisor_compras', label: 'Revisor de Compras (da su OK o devuelve en Compras y Contrataciones)', codigo: 'REVISOR_COMPRAS', soloDirecta: true },
 ];
 
-// Puerto de "asignar usuarios a un registro" con CheckboxListSelect en vez
-// de un <select multiple> nativo -- ver la regla "Selección de uno a
-// muchos" en ARQUITECTURA-FRONTEND.md (este era exactamente el gap real que
-// esa regla cierra).
-function SelectorUsuarios({ label, usuarios, seleccionados, onChange }) {
-  return (
-    <div>
-      <p className={extra.fieldLabel}>{label}</p>
-      <CheckboxListSelect
-        searchPlaceholder="Buscar usuario..."
-        options={usuarios.map((u) => ({ id: u.id, label: u.nombre }))}
-        selectedIds={seleccionados}
-        onChange={onChange}
-      />
-    </div>
-  );
-}
-
 // Un slot de AprobadorFrente califica a alguien por persona especifica O por rol de sistema. `rolOpciones` viene
-// de la tabla real (GET /roles), no de un mapa fijo.
-function SelectorSlot({ numero, label, usuarios, slot, rolOpciones, onChangeUsuarios, onChangeRoles }) {
+// de la tabla real (GET /roles), no de un mapa fijo. Rediseno 2026-12-02: una fila por paso con las personas y los roles en chips.
+function FilaSlot({ numero, label, usuarios, slot, rolOpciones, onChangeUsuarios, onChangeRoles }) {
   return (
-    <div className={extra.slot}>
-      <p className={extra.slotLabel}>
-        <span className={extra.slotNum}>{numero}</span>
-        {label}
-      </p>
-      <SelectorUsuarios label="Personas" usuarios={usuarios} seleccionados={slot.usuarios} onChange={onChangeUsuarios} />
-      <CheckboxGroup label="O cualquiera con estos roles" options={rolOpciones} value={slot.roles} onChange={onChangeRoles} />
+    <div className={a.slotFila}>
+      <span className={a.slotNumero}>{numero}</span>
+      <strong className={a.slotNombre}>{label}</strong>
+      <ChipsAgregar etiqueta={`Personas de ${label}`} opciones={usuarios.map((u) => ({ value: u.id, label: u.nombre }))} valor={slot.usuarios} onChange={onChangeUsuarios} textoAgregar="+ Persona" vacio="Nadie en particular" />
+      <ChipsAgregar etiqueta={`Roles de ${label}`} opciones={rolOpciones} valor={slot.roles} onChange={onChangeRoles} textoAgregar="+ Rol" vacio="Sin rol" prefijo="o cualquier " />
     </div>
   );
 }
@@ -237,121 +215,112 @@ export function FrenteDetallePage() {
     return true;
   });
 
-  return (
-    <div className={styles.page}>
-      <BackLink to="/configuracion/frentes">Frentes</BackLink>
+  const etiquetaCategoria = categoriaTab === 'DIRECTA' ? 'Directas' : 'Indirectas';
+  const personas = frente.usuarios.length;
 
-      <section className={layoutStyles.hero}>
-        <div className={layoutStyles.heroAvatar}>
-          <Layers size={34} strokeWidth={1.5} aria-hidden="true" />
-        </div>
-        <div className={layoutStyles.heroInfo}>
-          <h1 className={layoutStyles.heroName}>{frente.nombre}</h1>
-          <p className={layoutStyles.heroRole}>{proyectoNombre}</p>
-          <p className={layoutStyles.heroMeta}>{frente.etapa != null ? `Etapa ${frente.etapa} · ` : ''}{frente.usuarios.length} persona(s) asignada(s)</p>
-        </div>
-        <div className={layoutStyles.heroSide}>
-          <Badge variant="info">{frente.usuarios.length} persona(s)</Badge>
-        </div>
-      </section>
+  return (
+    <div className={p.page}>
+      <BackLink to="/configuracion/frentes">Frentes y aprobadores</BackLink>
+
+      <CabeceraFicha
+        nivel="h2"
+        cuadrado
+        iniciales={iniciales(frente.nombre)}
+        titulo={frente.nombre}
+        pildora={<Pildora>{personas === 1 ? '1 persona' : `${personas} personas`}</Pildora>}
+        meta={[proyectoNombre, frente.etapa != null ? `Etapa ${frente.etapa}` : null].filter(Boolean).join(' · ')}
+      />
 
       {error && (
-        <div className={styles.formError} role="alert">
+        <p className={p.error} role="alert">
           {error}
-        </div>
+        </p>
       )}
 
-      <div className={styles.formStack}>
-        <form className={styles.sectionCard} onSubmit={guardarDatos}>
-          <div>
-            <h2 className={styles.sectionTitle}>Datos del frente</h2>
-            <p className={styles.sectionHint}>Nombre, proyecto al que pertenece y etapa.</p>
-          </div>
-          <div className={styles.row}>
-            <Field className="fieldMd" label="Nombre" required>
-              {(p) => <TextInput {...p} placeholder="Ej.: KALIZA 1" value={datosForm.nombre} onChange={(e) => setDatosForm({ ...datosForm, nombre: e.target.value })} required />}
-            </Field>
-            <Field className="fieldMd" label="Proyecto" required>
-              {(p) => (
-                <Select {...p} value={datosForm.proyecto_id} onChange={(e) => setDatosForm({ ...datosForm, proyecto_id: e.target.value })} required>
-                  {proyectos.map((pr) => (
-                    <option key={pr.id} value={pr.id}>
-                      {pr.nombre}
-                    </option>
-                  ))}
-                </Select>
-              )}
-            </Field>
-            <Field className="fieldMd" label="Etapa">
-              {(p) => <TextInput {...p} type="number" placeholder="Ej.: 1" value={datosForm.etapa} onChange={(e) => setDatosForm({ ...datosForm, etapa: e.target.value })} />}
-            </Field>
-          </div>
-          <div className={styles.actions}>
-            <span />
-            <Button type="submit" variant="primary" disabled={guardando === 'datos'}>
-              {guardando === 'datos' ? 'Guardando...' : 'Guardar datos'}
-            </Button>
-          </div>
-        </form>
-
-        <div className={extra.tabs} role="tablist" aria-label="Categoría de solicitud">
-          {['INDIRECTA', 'DIRECTA'].map((cat) => (
-            <button key={cat} type="button" role="tab" aria-selected={categoriaTab === cat} className={`${extra.tab} ${categoriaTab === cat ? extra.tabActive : ''}`} onClick={() => setCategoriaTab(cat)}>
-              {cat === 'DIRECTA' ? 'Directa' : 'Indirecta'}
-            </button>
-          ))}
+      <Tarjeta as="form" titulo="Datos del frente" onSubmit={guardarDatos}>
+        <div className={a.datosFrente}>
+          <Field label="Nombre" required>
+            {(fp) => <TextInput {...fp} className={campoFicha} placeholder="Ej.: KALIZA 1" value={datosForm.nombre} onChange={(e) => setDatosForm({ ...datosForm, nombre: e.target.value })} required />}
+          </Field>
+          <Field label="Proyecto" required>
+            {(fp) => (
+              <Select {...fp} className={campoFicha} value={datosForm.proyecto_id} onChange={(e) => setDatosForm({ ...datosForm, proyecto_id: e.target.value })} required>
+                {proyectos.map((pr) => (
+                  <option key={pr.id} value={pr.id}>
+                    {pr.nombre}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <Field label="Etapa">
+            {(fp) => <TextInput {...fp} className={campoFicha} type="number" placeholder="Ej.: 1" value={datosForm.etapa} onChange={(e) => setDatosForm({ ...datosForm, etapa: e.target.value })} />}
+          </Field>
+          <Button type="submit" variant="secondary" disabled={guardando === 'datos'}>
+            {guardando === 'datos' ? 'Guardando…' : 'Guardar'}
+          </Button>
         </div>
+      </Tarjeta>
 
-        <section className={styles.sectionCard}>
-          <div>
-            <h2 className={styles.sectionTitle}>Personas asignadas al frente ({categoriaTab === 'DIRECTA' ? 'Directa' : 'Indirecta'})</h2>
-            <p className={styles.sectionHint}>Cada categoría tiene sus propias personas. Solo ellas podrán elegirse como aprobadores de abajo.</p>
-          </div>
-          <SelectorUsuarios label="Personas" usuarios={usuarios} seleccionados={usuarioIds} onChange={setUsuarioIds} />
-          <div className={styles.actions}>
-            <span />
-            <Button type="button" variant="primary" onClick={guardarUsuarios} disabled={guardando === 'usuarios'}>
-              {guardando === 'usuarios' ? 'Guardando...' : 'Guardar asignación'}
-            </Button>
-          </div>
-        </section>
-
-        <section className={styles.sectionCard}>
-          <div>
-            <h2 className={styles.sectionTitle}>Aprobadores del frente</h2>
-            <p className={styles.sectionHint}>Cada paso lo puede ejecutar una persona específica, cualquiera con un rol marcado, o ambos. Las solicitudes Directas e Indirectas se configuran por separado.</p>
-          </div>
-          <div className={extra.slots}>
-            {slotsVisibles.map(({ campo, label, labelDirecta, codigo }, index) => {
-              const labelEfectivo = categoriaTab === 'DIRECTA' && labelDirecta ? labelDirecta : label;
-              const slot = aprobador[campo];
-              // Nombre ACTUAL del rol de sistema esperado para este slot (resuelto por codigo estable, un admin puede
-              // haber renombrado el rol). Solo se ofrece a quien ya esta asignado al frente Y tiene ese rol, mas
-              // quien YA estaba elegido en el slot, para no esconder en silencio una seleccion guardada.
-              const rolActual = rolesPorCodigo[codigo] ?? codigo;
-              const usuariosElegibles = usuarios.filter((u) => (usuarioIds.includes(u.id) && (u.roles ?? []).includes(rolActual)) || slot.usuarios.includes(u.id));
-              return (
-                <SelectorSlot
-                  key={campo}
-                  numero={index + 1}
-                  label={labelEfectivo}
-                  usuarios={usuariosElegibles}
-                  slot={slot}
-                  rolOpciones={rolOpciones}
-                  onChangeUsuarios={(ids) => actualizarSlot(campo, { usuarios: ids })}
-                  onChangeRoles={(roles) => actualizarSlot(campo, { roles })}
-                />
-              );
-            })}
-          </div>
-          <div className={styles.actions}>
-            <span />
-            <Button type="button" variant="primary" onClick={guardarAprobador} disabled={guardando === 'aprobador'}>
-              {guardando === 'aprobador' ? 'Guardando...' : `Guardar aprobadores (${categoriaTab === 'DIRECTA' ? 'Directa' : 'Indirecta'})`}
-            </Button>
-          </div>
-        </section>
+      <div className={p.header}>
+        <div className={p.headerText}>
+          <h2 className={a.seccionTitulo}>Quién aprueba</h2>
+          <span className={a.seccionAyuda}>Directas e Indirectas se configuran por separado.</span>
+        </div>
+        <Tabs
+          ariaLabel="Categoría de solicitud"
+          value={categoriaTab}
+          onChange={setCategoriaTab}
+          tabs={[
+            { key: 'DIRECTA', label: 'Directas' },
+            { key: 'INDIRECTA', label: 'Indirectas' },
+          ]}
+        />
       </div>
+
+      <Tarjeta
+        titulo={`Personas del frente · ${etiquetaCategoria}`}
+        ayuda="Solo ellas se pueden elegir como aprobadoras abajo."
+        accion={
+          <Button type="button" variant="secondary" onClick={guardarUsuarios} disabled={guardando === 'usuarios'}>
+            {guardando === 'usuarios' ? 'Guardando…' : 'Guardar personas'}
+          </Button>
+        }
+      >
+        <ChipsAgregar etiqueta={`Personas del frente (${etiquetaCategoria})`} opciones={usuarios.map((u) => ({ value: u.id, label: u.nombre }))} valor={usuarioIds} onChange={setUsuarioIds} textoAgregar="+ Agregar persona" vacio="Nadie asignado todavía." />
+      </Tarjeta>
+
+      <Tarjeta titulo={`Aprobadores · ${etiquetaCategoria}`} ayuda="Cada paso lo ejecuta una persona elegida, cualquiera con el rol marcado, o ambos.">
+        <div className={a.slots}>
+          {slotsVisibles.map(({ campo, label, labelDirecta, codigo }, index) => {
+            const labelEfectivo = categoriaTab === 'DIRECTA' && labelDirecta ? labelDirecta : label;
+            const slot = aprobador[campo];
+            // Nombre ACTUAL del rol de sistema esperado para este slot (resuelto por codigo estable, un admin puede
+            // haber renombrado el rol). Solo se ofrece a quien ya esta asignado al frente Y tiene ese rol, mas
+            // quien YA estaba elegido en el slot, para no esconder en silencio una seleccion guardada.
+            const rolActual = rolesPorCodigo[codigo] ?? codigo;
+            const usuariosElegibles = usuarios.filter((u) => (usuarioIds.includes(u.id) && (u.roles ?? []).includes(rolActual)) || slot.usuarios.includes(u.id));
+            return (
+              <FilaSlot
+                key={campo}
+                numero={index + 1}
+                label={labelEfectivo}
+                usuarios={usuariosElegibles}
+                slot={slot}
+                rolOpciones={rolOpciones}
+                onChangeUsuarios={(ids) => actualizarSlot(campo, { usuarios: ids })}
+                onChangeRoles={(roles) => actualizarSlot(campo, { roles })}
+              />
+            );
+          })}
+        </div>
+      </Tarjeta>
+
+      <BarraAcciones izquierda={<span className={a.seccionAyuda}>Los cambios de {etiquetaCategoria} no afectan a {categoriaTab === 'DIRECTA' ? 'Indirectas' : 'Directas'}.</span>}>
+        <Button type="button" variant="primary" onClick={guardarAprobador} disabled={guardando === 'aprobador'}>
+          {guardando === 'aprobador' ? 'Guardando…' : `Guardar aprobadores de ${etiquetaCategoria}`}
+        </Button>
+      </BarraAcciones>
     </div>
   );
 }

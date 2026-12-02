@@ -1,14 +1,17 @@
 // Crear rol con el diseno del HRMS y Cartera (migracion de diseno 2026-10-09): tarjetas por seccion (Datos del
 // rol / Permisos por modulo) y barra de acciones. El arbol de permisos es compartido (ModuloPermisos.jsx).
+// Rediseno 2026-12-02 (mockup "Detalle de rol"): tarjetas blancas y barra fija abajo con Cancelar / Crear rol.
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Field, Select, TextInput } from '../../components/ui/Field.jsx';
+import { BarraAcciones, Tarjeta, campoFicha, gridCampos } from '../../components/ui/Ficha.jsx';
 import { createRol, listFuncionalidadesDisponibles } from '../../api/roles.js';
 import { ALCANCE_SOLICITUDES_LABELS } from '../../utils/permisos.js';
 import { ModuloPermisos } from './ModuloPermisos.jsx';
-import styles from './Roles.module.css';
+import p from '../../components/ui/Pagina.module.css';
+import a from './AccesosLayout.module.css';
 
 export function RolFormPage() {
   const navigate = useNavigate();
@@ -43,35 +46,31 @@ export function RolFormPage() {
     }
   }
 
-  if (loading) return <div className={styles.loadingState}>Cargando...</div>;
+  if (loading) return <p className={p.loading}>Cargando…</p>;
 
   return (
-    <div className={styles.page}>
-      <BackLink to="/configuracion/roles">Roles</BackLink>
-      <div>
-        <h1 className={styles.title}>Crear rol</h1>
-        <p className={styles.subtitle}>Define un conjunto de pantallas y el alcance de solicitudes para asignarlo a las cuentas.</p>
+    <div className={p.page}>
+      <BackLink to="/configuracion/roles">Roles y permisos</BackLink>
+      <div className={p.headerText}>
+        <h2 className={a.seccionTitulo}>Nuevo rol</h2>
+        <span className={a.seccionAyuda}>Un conjunto de pantallas y el alcance de solicitudes, para asignarlo a las cuentas.</span>
       </div>
 
       {error && (
-        <div className={styles.formError} role="alert">
+        <p className={p.error} role="alert">
           {error}
-        </div>
+        </p>
       )}
 
-      <form className={styles.formStack} onSubmit={handleSubmit}>
-        <section className={styles.sectionCard}>
-          <div>
-            <h2 className={styles.sectionTitle}>Datos del rol</h2>
-            <p className={styles.sectionHint}>Cómo se mostrará en la lista de roles y al asignarlo a una cuenta.</p>
-          </div>
-          <div className={styles.row}>
-            <Field className={styles.fieldMd} label="Nombre del rol" required error={fieldErrors.nombre?.[0]}>
-              {(fp) => <TextInput {...fp} placeholder="Ej.: Director de Obra" value={nombre} onChange={(e) => setNombre(e.target.value)} />}
+      <form className={a.formFicha} onSubmit={handleSubmit}>
+        <Tarjeta titulo="Datos del rol" ayuda="Cómo se verá en la lista de roles y al asignarlo a una cuenta.">
+          <div className={gridCampos}>
+            <Field label="Nombre del rol" required error={fieldErrors.nombre?.[0]}>
+              {(fp) => <TextInput {...fp} className={campoFicha} placeholder="Ej.: Director de Obra" value={nombre} onChange={(e) => setNombre(e.target.value)} />}
             </Field>
-            <Field className={styles.fieldMd} label="Solicitudes que ve" helper="Dentro de una sección de Solicitudes a la que ya tiene acceso, cuáles filas puede ver.">
+            <Field label="Solicitudes que ve" helper="Dentro de una sección de Solicitudes a la que ya tiene acceso, cuáles filas puede ver.">
               {(fp) => (
-                <Select {...fp} value={alcance} onChange={(e) => setAlcance(e.target.value)}>
+                <Select {...fp} className={campoFicha} value={alcance} onChange={(e) => setAlcance(e.target.value)}>
                   {Object.entries(ALCANCE_SOLICITUDES_LABELS).map(([value, label]) => (
                     <option key={value} value={value}>
                       {label}
@@ -81,26 +80,20 @@ export function RolFormPage() {
               )}
             </Field>
           </div>
-        </section>
+        </Tarjeta>
 
-        <section className={styles.sectionCard}>
-          <div>
-            <h2 className={styles.sectionTitle}>Permisos por módulo</h2>
-            <p className={styles.sectionHint}>Marca las pantallas a las que podrán entrar las cuentas con este rol.</p>
-          </div>
+        <Tarjeta titulo="Permisos por módulo" ayuda="Marca las pantallas a las que podrán entrar las cuentas con este rol.">
           <ModuloPermisos value={permisos} onChange={setPermisos} funcionalidades={funcionalidades} />
-        </section>
+        </Tarjeta>
 
-        <div className={styles.actions}>
+        <BarraAcciones>
           <Button type="button" variant="secondary" onClick={() => navigate('/configuracion/roles')}>
             Cancelar
           </Button>
-          <div className={styles.actionsEnd}>
-            <Button type="submit" variant="primary" disabled={saving}>
-              {saving ? 'Guardando...' : 'Crear rol'}
-            </Button>
-          </div>
-        </div>
+          <Button type="submit" variant="primary" disabled={saving}>
+            {saving ? 'Guardando…' : 'Crear rol'}
+          </Button>
+        </BarraAcciones>
       </form>
     </div>
   );

@@ -1,13 +1,18 @@
+/* Rediseno 2026-12-02 (mockup "Detalle de rol"): cada modulo es una tarjeta con su casilla de grupo y sus pantallas, en una grilla. */
 .tree {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
 }
 
 .group {
   display: flex;
   flex-direction: column;
   gap: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: #fff;
 }
 
 .children {
@@ -19,4 +24,12 @@
 
 .child {
   font-size: var(--text-data-size);
+}
+
+/* "Otros permisos" ocupa toda la fila, como una tarjeta mas. */
+.tree > :last-child:not(.group) {
+  grid-column: 1 / -1;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
 }

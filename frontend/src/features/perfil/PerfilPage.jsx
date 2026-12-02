@@ -2,6 +2,7 @@
 // de su propia cuenta: quien es, A QUE tiene acceso, en que frentes esta asignada y como protege su cuenta (vincular
 // Microsoft). El resultado de vincular llega como ?ms_linked=... / ?ms_error=... (ver
 // backend/src/modules/auth/auth.azure.js#callback).
+// Rediseno 2026-12-02 (mockup "Mi perfil"): cabecera blanca, accesos por modulo a la izquierda; frentes y Microsoft a la derecha.
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext.jsx';
@@ -10,11 +11,9 @@ import { listFrentes } from '../../api/frentes.js';
 import { usuarioTienePermiso, ROL_LABELS } from '../../utils/permisos.js';
 import { NAV_GROUPS } from '../../utils/navModulos.jsx';
 import { Button } from '../../components/ui/Button.jsx';
-import { Badge } from '../../components/ui/Badge.jsx';
-import layoutStyles from '../../components/layout/WizardLayout.module.css';
+import { CabeceraFicha, Pildora, Tarjeta, textoPeligro } from '../../components/ui/Ficha.jsx';
 import { iniciales } from '../configuracion/usuarioUtils.js';
-import styles from '../configuracion/Usuarios.module.css';
-import extra from '../terceros/Terceros.module.css';
+import pg from '../../components/ui/Pagina.module.css';
 import p from './PerfilPage.module.css';
 
 export function PerfilPage() {
@@ -57,81 +56,107 @@ export function PerfilPage() {
     }
   }
 
+  const rolPrincipal = usuario.esAdmin ? 'Administrador' : (usuario.roles ?? []).map((r) => ROL_LABELS[r] ?? r)[0];
+
   return (
-    <div className={styles.page}>
-      <section className={layoutStyles.hero}>
-        <div className={layoutStyles.heroAvatar}>{iniciales(usuario.nombre)}</div>
-        <div className={layoutStyles.heroInfo}>
-          <h1 className={layoutStyles.heroName}>{usuario.nombre}</h1>
-          <p className={layoutStyles.heroRole}>{usuario.cargo ? `${usuario.cargo} · ${usuario.email}` : usuario.email}</p>
-          <p className={layoutStyles.heroMeta}>{(usuario.roles ?? []).map((r) => ROL_LABELS[r] ?? r).join(' · ')}</p>
-        </div>
-        <div className={layoutStyles.heroSide}>
-          {conMicrosoftPropio && (usuario.microsoft_email ? <Badge variant="success" dot>Microsoft vinculada</Badge> : <Badge variant="neutral">Sin Microsoft</Badge>)}
-        </div>
-      </section>
+    <div className={pg.page}>
+      <div className={pg.headerText}>
+        <h1 className={pg.title}>Mi perfil</h1>
+        <p className={pg.subtitle}>Tu cuenta en Contratación: a qué tienes acceso y en qué frentes participas.</p>
+      </div>
 
-      {msLinked && <div className={extra.okBanner} role="status">Cuenta de Microsoft vinculada: {msLinked}</div>}
-      {msError && <div className={styles.errorBanner} role="alert">{msError}</div>}
+      <CabeceraFicha
+        nivel="h2"
+        iniciales={iniciales(usuario.nombre)}
+        titulo={usuario.nombre}
+        pildora={rolPrincipal ? <Pildora tono="info">{rolPrincipal}</Pildora> : null}
+        meta={[usuario.email, usuario.cargo, (usuario.roles ?? []).length > 1 ? (usuario.roles ?? []).map((r) => ROL_LABELS[r] ?? r).join(' · ') : null].filter(Boolean).join(' · ')}
+      />
 
-      <div className={styles.formStack}>
-        <section className={styles.sectionCard}>
-          <div>
-            <h2 className={styles.sectionTitle}>A qué tienes acceso</h2>
-            <p className={styles.sectionHint}>Según tus roles. Si necesitas algo más, pídeselo a un administrador.</p>
-          </div>
+      {msLinked && (
+        <p className={pg.success} role="status">
+          Cuenta de Microsoft vinculada: {msLinked}
+        </p>
+      )}
+      {msError && (
+        <p className={pg.error} role="alert">
+          {msError}
+        </p>
+      )}
+
+      <div className={pg.dosColumnas}>
+        <Tarjeta titulo="A qué tienes acceso" ayuda="Según tus roles. Si necesitas algo más, pídeselo a un administrador.">
           {accesos.length === 0 ? (
-            <p className={styles.permisosVacio}>Tus roles no dan acceso a pantallas del menú.</p>
+            <p className={p.vacio}>Tus roles no dan acceso a pantallas del menú.</p>
           ) : (
             <div className={p.accesos}>
               {accesos.map((g) => (
                 <div key={g.titulo} className={p.accesoGrupo}>
                   <p className={p.accesoTitulo}>{g.titulo}</p>
-                  <div className={extra.chips}>
+                  <div className={p.chips}>
                     {g.items.map((i) => (
-                      <span key={i} className={extra.chip}>{i}</span>
+                      <Pildora key={i} tono="info">
+                        {i}
+                      </Pildora>
                     ))}
                   </div>
                 </div>
               ))}
             </div>
           )}
-        </section>
+        </Tarjeta>
 
-        <section className={styles.sectionCard}>
-          <div>
-            <h2 className={styles.sectionTitle}>Mis frentes</h2>
-            <p className={styles.sectionHint}>Los frentes en los que estás asignado; de ahí salen las solicitudes que ves y que puedes crear.</p>
-          </div>
-          {frentes === null ? (
-            <p className={styles.permisosVacio}>Cargando...</p>
-          ) : frentes.length === 0 ? (
-            <p className={styles.permisosVacio}>No estás asignado a ningún frente.</p>
-          ) : (
-            <div className={extra.chips}>
-              {frentes.map((f) => (
-                <span key={f.id} className={extra.chip}>{f.nombre}{f.proyecto?.nombre ? ` · ${f.proyecto.nombre}` : ''}</span>
-              ))}
-            </div>
-          )}
-        </section>
+        <aside className={pg.lateral}>
+          <Tarjeta titulo="Mis frentes" ayuda="De aquí salen las solicitudes que ves y que puedes crear.">
+            {frentes === null ? (
+              <p className={p.vacio}>Cargando…</p>
+            ) : frentes.length === 0 ? (
+              <p className={p.vacio}>No estás asignado a ningún frente.</p>
+            ) : (
+              <dl className={pg.datosLista}>
+                {frentes.map((f) => (
+                  <div key={f.id}>
+                    <dt>
+                      <strong className={p.frente}>{f.nombre}</strong>
+                    </dt>
+                    <dd>{f.proyecto?.nombre ?? ''}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </Tarjeta>
 
-        {conMicrosoftPropio && (
-          <section className={styles.sectionCard}>
-            <div className={extra.sectionHead}>
-              <div>
-                <h2 className={styles.sectionTitle}>Cuenta de Microsoft</h2>
-                <p className={styles.sectionHint}>{usuario.microsoft_email ? `Vinculada a ${usuario.microsoft_email}. Puedes entrar con ella desde el login.` : 'Se vincula sola la primera vez que entras con "Continuar con Microsoft".'}</p>
+          {conMicrosoftPropio && (
+            <Tarjeta titulo="Cuenta de Microsoft">
+              <div className={p.microsoft}>
+                <svg width="18" height="18" viewBox="0 0 21 21" aria-hidden="true" className={p.microsoftLogo}>
+                  <rect x="1" y="1" width="9" height="9" fill="#f25022" />
+                  <rect x="11" y="1" width="9" height="9" fill="#7fba00" />
+                  <rect x="1" y="11" width="9" height="9" fill="#00a4ef" />
+                  <rect x="11" y="11" width="9" height="9" fill="#ffb900" />
+                </svg>
+                <span className={p.microsoftTexto}>
+                  <strong>{usuario.microsoft_email ? 'Vinculada' : 'Sin vincular'}</strong>
+                  <span>{usuario.microsoft_email ?? 'Se vincula sola la primera vez que entras con "Continuar con Microsoft".'}</span>
+                </span>
+                {usuario.microsoft_email ? (
+                  <button type="button" className={textoPeligro} onClick={handleDesvincular}>
+                    Desvincular
+                  </button>
+                ) : (
+                  <Button type="button" variant="secondary" onClick={iniciarVinculacionMicrosoft}>
+                    Vincular
+                  </Button>
+                )}
               </div>
-              {usuario.microsoft_email ? (
-                <Button type="button" variant="danger" onClick={handleDesvincular}>Desvincular</Button>
-              ) : (
-                <Button type="button" variant="secondary" onClick={iniciarVinculacionMicrosoft}>Vincular cuenta de Microsoft</Button>
+              {errorMs && (
+                <p className={pg.error} role="alert">
+                  {errorMs}
+                </p>
               )}
-            </div>
-            {errorMs && <div className={styles.errorBanner} role="alert">{errorMs}</div>}
-          </section>
-        )}
+            </Tarjeta>
+          )}
+        </aside>
       </div>
     </div>
   );
