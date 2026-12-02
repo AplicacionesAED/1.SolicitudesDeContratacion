@@ -453,3 +453,119 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Rediseno 2026-12-02 (mockups "Orden de servicio · …") ---------- */
+.pagina {
+  max-width: 1240px;
+}
+
+.subtitulo {
+  margin: -8px 0 0;
+  color: var(--color-ink-secondary);
+}
+
+/* Campos blancos dentro de la tarjeta, como los mockups. */
+.card input:not([type='checkbox']):not([type='radio']):not([type='file']),
+.card select,
+.card textarea {
+  background-color: #fff;
+}
+
+.card {
+  border-color: var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+/* Tarjeta + "Este paso" al lado. */
+.cuerpo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.cuerpo > :first-child {
+  flex: 999 1 560px;
+  min-width: 0;
+}
+
+.estePaso {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 360px;
+  padding: 18px 20px;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.estePaso h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.estePaso ul {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.estePaso li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.estePasoMarca {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--color-surface-sunken);
+  color: #98a2b3;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.estePasoOk .estePasoMarca {
+  background: var(--color-success-surface);
+  color: var(--color-success-ink);
+}
+
+.estePaso li:not(.estePasoOk) > span:last-child {
+  color: var(--color-ink-secondary);
+}
+
+.estePasoNota {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-ink-muted);
+  font-size: var(--text-data-size);
+}
+
+/* El pie es una tarjeta fija abajo. */
+.pie {
+  padding: 14px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  box-shadow: 0 -4px 12px rgba(16, 24, 40, 0.06);
+}
+
+.pagina > h1 {
+  margin: 0;
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.2;
+}

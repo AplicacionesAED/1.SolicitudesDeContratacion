@@ -665,10 +665,11 @@ export function SolicitudFormV2({ tipoSolicitud, categoria, isEdit = false, init
 
   return (
     <div className={`${f.root} ${v.pagina} ${pasoKey === 'valor' ? v.paginaAncha : ''}`}>
-      <BackLink to={`/solicitudes-${categoriaSlug(categoriaEfectiva)}`}>Solicitudes</BackLink>
+      <BackLink to={`/solicitudes-${categoriaSlug(categoriaEfectiva)}/nueva`}>Nueva solicitud</BackLink>
       <h1 className={styles.title}>
-        {esHistorico ? (isEdit ? 'Editar borrador histórico — ' : 'Importar ') : isEdit ? 'Editar ' : ''}{tipoSolicitud === 'ORDEN_SERVICIO' ? 'Orden de Servicio' : 'Solicitud de Contrato'} <small style={{ fontSize: '0.6em', color: 'var(--color-ink-muted)' }}>(prueba V2)</small>
+        {esHistorico ? (isEdit ? 'Editar borrador histórico — ' : 'Importar ') : isEdit ? 'Editar ' : ''}{tipoSolicitud === 'ORDEN_SERVICIO' ? 'Orden de servicio' : 'Contrato'} · {categoriaEfectiva === 'DIRECTA' ? 'Directa' : 'Indirecta'}
       </h1>
+      {!esHistorico && <p className={v.subtitulo}>{pasos.length} pasos. Puedes guardar el borrador en cualquier momento y seguir después.</p>}
       {esHistorico && (
         <p style={{ margin: '-8px 0 0', color: 'var(--color-ink-muted)' }}>
           {isEdit
@@ -697,8 +698,9 @@ export function SolicitudFormV2({ tipoSolicitud, categoria, isEdit = false, init
         })}
       </ol>
 
-      {pasos[pasoIdx].descripcion && <p className={v.apoyo}>{pasos[pasoIdx].descripcion}{pasos[pasoIdx].opcional ? ' (opcional)' : ''}</p>}
+      {(pasoKey === 'valor' || pasoKey === 'revisar') && pasos[pasoIdx].descripcion && <p className={v.apoyo}>{pasos[pasoIdx].descripcion}{pasos[pasoIdx].opcional ? ' (opcional)' : ''}</p>}
 
+      <div className={v.cuerpo}>
       <div className={v.contenido}>
       <div className={v.card} hidden={pasoKey === 'valor'}>
       <div className={f.panel} hidden={pasoKey !== 'quien'}>
@@ -1045,6 +1047,27 @@ export function SolicitudFormV2({ tipoSolicitud, categoria, isEdit = false, init
         )}
         </div>
       </div>
+      </div>
+      {pasoKey !== 'valor' && pasoKey !== 'revisar' && (
+        <aside className={v.estePaso} aria-label="Lo que pide este paso">
+          <h2>Este paso</h2>
+          {requisitosEnvio.some((r) => PASO_DE_ANCLA[r.ancla] === pasoKey) ? (
+            <ul>
+              {requisitosEnvio
+                .filter((r) => PASO_DE_ANCLA[r.ancla] === pasoKey)
+                .map((r) => (
+                  <li key={r.label} className={r.ok ? v.estePasoOk : undefined}>
+                    <span className={v.estePasoMarca}>{r.ok ? '✓' : '•'}</span>
+                    <span>{r.label}</span>
+                  </li>
+                ))}
+            </ul>
+          ) : (
+            <p className={v.estePasoNota}>Este paso no tiene campos obligatorios.</p>
+          )}
+          {pasos[pasoIdx].descripcion && <p className={v.estePasoNota}>{pasos[pasoIdx].descripcion}</p>}
+        </aside>
+      )}
       </div>
     </div>
   );
