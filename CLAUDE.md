@@ -137,6 +137,32 @@ migración; **no** va en producción.
 - Quirk portado (no corregir sin confirmar con el negocio): el selector de contratista exige `aprobadoDebidaDiligencia &&
   confidencialidad`. `contratanteNombre/Nit` son fijos (PROMOTORA BARLOVENTO DEL MAR S.A.S / 901307871).
 
+### Frentes
+
+- `frentes.codigo`: código de obra del SGC (`BE3-111`: letra del proyecto, E + etapa, 3 dígitos), único y opcional; lo usarán
+  las evaluaciones de contratistas (unificación con la app Evaluaciones, 2026-12-02). La migración `20261202120000` lo llena
+  solo si el nombre coincide sin duda con el catálogo `src/db/datos/codigos-obra.json`; el resto se completa en Configuración.
+
+### Evaluaciones de contratistas (unificación con la app Evaluaciones, 2026-12-02; en curso)
+
+- Backend `modules/evaluacion/` (migración `20261202130000`): evaluaciones EI/ES/EF sobre un **tercero** (`tercero_id`,
+  obligatorio) y, si aplica, la **solicitud** completada (Contrato u Orden de servicio) que es su contrato; formatos versionados
+  (`evaluacion_formato_versiones`, guardar = versión nueva), parámetros, áreas y consecutivo `TIPO-AÑO-NNNN` al finalizar.
+  Puntaje en `utils/evaluacionPuntaje.js` (copia en `frontend/src/features/evaluaciones/comunes/puntaje.js`, mantener iguales) y
+  cálculos del cuadro/alertas en `utils/evaluacionConsolidado.js`. Pruebas puras: `npm test` en `backend/`.
+- Permisos `ver_evaluaciones`, `registrar_evaluaciones`, `editar_evaluaciones`, `anular_evaluaciones`, `configurar_evaluaciones`
+  (grupo "Evaluaciones" en `NAV_GROUPS`). `GET /evaluaciones/opciones` da terceros, solicitudes, frentes, especialidades y áreas
+  para que quien evalúa no necesite los permisos de esos módulos.
+- Frontend en `features/evaluaciones/` (lista, detalle, formulario, `/:id/imprimir` fuera del AppShell) y Configuración →
+  Formatos, Parámetros y Áreas de evaluación.
+- `DesempenoEvaluaciones` (`GET /evaluaciones/desempeno`) va en la ficha del tercero y en el detalle de una solicitud completada
+  (Contrato u Orden de servicio), con el botón "Evaluar". `AvisoEvaluacionTercero` (`GET /evaluaciones/aviso`, cualquier
+  autenticado) avisa en los formularios si el contratista tiene la EI vencida o alerta crítica: **solo avisa, no bloquea**.
+- Cuadro maestro (`/evaluaciones/cuadro`, exporta el Excel de la base maestra), tablero (`/evaluaciones/tablero`; la dona del
+  semáforo usa ApexCharts) e importaciones (`/evaluaciones/importar`: informe mensual, PDF con `pdfjs-dist` y base
+  histórica; **una fila sin tercero no se importa**, la columna CONTRATO/SOLICITUD se cruza con el consecutivo). Permisos
+  `exportar_evaluaciones` e `importar_evaluaciones`. Ya no se importan contratos ni proveedores.
+
 ### Terceros y Especialidades
 
 - Datos de contacto los edita cualquier autenticado; el resto (`dd_*`, `tipoContrato`, `confidencialidad`) exige
