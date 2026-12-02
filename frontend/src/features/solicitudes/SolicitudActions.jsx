@@ -24,7 +24,7 @@ function detectPlatform(url) {
   return 'Enlace';
 }
 
-export function SolicitudActions({ solicitud, usuario, onChange }) {
+export function SolicitudActions({ solicitud, usuario, onChange, claseEnLinea }) {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -239,7 +239,7 @@ export function SolicitudActions({ solicitud, usuario, onChange }) {
   return (
     <>
       {showAnexosUpload && (
-        <div className={styles.section}>
+        <div className={styles.section} style={claseEnLinea ? { flexBasis: '100%' } : undefined}>
           <h3 className={styles.sectionTitle}>Anexos de la solicitud <span style={{ color: 'var(--color-danger-ink)', fontWeight: 400, fontSize: 'var(--text-data-size)' }}>* al menos 1 requerido</span></h3>
           {anexos.length > 0 && (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-sm)' }}>
@@ -265,10 +265,11 @@ export function SolicitudActions({ solicitud, usuario, onChange }) {
         </div>
       )}
 
-      <div className={styles.section}>
-        <h3 className={styles.sectionTitle}>Acciones disponibles</h3>
-        {error && !modalType && <p className={styles.errorBanner}>{error}</p>}
-        <div className={styles.actionsRow}>
+      {/* `claseEnLinea` (rediseno 2026-12-02): los botones van dentro de la franja de "Te toca" del detalle, sin tarjeta ni titulo. */}
+      <div className={claseEnLinea ?? styles.section}>
+        {!claseEnLinea && <h3 className={styles.sectionTitle}>Acciones disponibles</h3>}
+        {error && !modalType && <p className={styles.errorBanner} style={claseEnLinea ? { flexBasis: '100%' } : undefined}>{error}</p>}
+        <div className={claseEnLinea ? undefined : styles.actionsRow} style={claseEnLinea ? { display: 'contents' } : undefined}>
           {canEnviar && <Button onClick={() => abrirModal('enviar')}>Enviar solicitud</Button>}
           {canAprobarDirectorTecnico && <Button onClick={() => abrirModal('aprobar_tecnico')}>Aprobar — Director Técnico</Button>}
           {canAprobarResidenteAdministrativo && <Button onClick={() => abrirModal('aprobar_residente_administrativo')}>Aprobar</Button>}

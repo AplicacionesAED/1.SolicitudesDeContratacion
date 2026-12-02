@@ -8,7 +8,7 @@
 // usuario reportó como faltante.
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { Paperclip, Link2, ExternalLink, GitMerge, Clock, CheckCircle2, UserRound, Ban } from 'lucide-react';
+import { Paperclip, Link2, ExternalLink, GitMerge, Clock, CheckCircle2, UserRound, Ban, Download } from 'lucide-react';
 import { getSolicitud, descargarDocumento, descargarOrdenServicio, descargarCronogramaExport, anotarItemCuadro } from '../../api/solicitudes.js';
 import { API_BASE_URL } from '../../api/client.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
@@ -128,7 +128,15 @@ export function SolicitudDetallePage() {
   if (!solicitud) return null;
 
   // Misma regla que EditarSolicitudPage.jsx para elegir el formulario: Directa no histórica = formulario V2 (cuadrícula).
-  const usaCuadroGrid = solicitud.categoria === 'DIRECTA' && !solicitud.importadoHistorico;
+  // Rediseno 2026-12-02: el cuadro de Directas (cuadricula) es la base para las dos categorias; las historicas conservan su vista.
+  const usaCuadroGrid = !solicitud.importadoHistorico;
+  // En Indirectas puede haber varias cotizaciones: la cuadricula muestra la elegida (va primero) y arriba se listan las demas.
+  const cuadroOrdenado = (() => {
+    const cc = solicitud.cuadroComparativo;
+    if (!cc?.proveedores?.length) return cc;
+    const elegido = cc.proveedores.find((pv) => pv.seleccionado) ?? cc.proveedores[0];
+    return { ...cc, proveedores: [elegido, ...cc.proveedores.filter((pv) => pv !== elegido)] };
+  })();
 
   const SECCIONES = [
     { key: 'resumen', label: 'Resumen', visible: true },
@@ -169,9 +177,36 @@ export function SolicitudDetallePage() {
   else if (enFlujo) sigue = { tono: gravedad, icono: 'clock', titulo: `Esperando: ${estadoTexto}`, texto: solicitud.enPoderDe?.nombre ? `En poder de ${solicitud.enPoderDe.nombre}` : 'La resuelve quien esté asignado en el frente' };
   else sigue = null;
 
+  const fechaCorta = (f) => (f ? new Date(`${String(f).slice(0, 10)}T12:00:00`).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ de /g, ' ') : null);
+  const lineaMeta = [
+    TIPO_SOLICITUD_LABELS[solicitud.tipo] ?? solicitud.tipo,
+    solicitud.tipoContrato ? tipoContratoLabel(solicitud.tipoContrato) : null,
+  ].filter(Boolean);
+  const pedida = [solicitud.frentesNombres?.length ? solicitud.frentesNombres.join(', ') : null, solicitud.solicitante?.nombre ? `pedida por ${solicitud.solicitante.nombre} el ${fechaCorta(solicitud.fechaSolicitud)}` : null].filter(Boolean);
+  const datosResumen = [
+    ['Tipo de contrato', solicitud.tipoContrato ? tipoContratoLabel(solicitud.tipoContrato) : null],
+    ['Plazo de ejecución', solicitud.plazoEjecucion],
+    ['Forma de pago', solicitud.formaPago],
+    ['Asunto', solicitud.asunto],
+    ['Fecha de la solicitud', fechaCorta(solicitud.fechaSolicitud)],
+    ['Contratante', solicitud.contratanteNombre ? `${solicitud.contratanteNombre}${solicitud.contratanteNit ? ` · NIT ${solicitud.contratanteNit}` : ''}` : null],
+  ].filter(([, v]) => v);
+  const textosLargos = [
+    ['Objeto', solicitud.descripcionActividad],
+    ['Alcance', solicitud.alcance],
+    ['Términos de referencia', solicitud.terminosReferencia],
+    ['Condiciones especiales', solicitud.condicionesEspeciales],
+  ].filter(([, v]) => v);
+  const fechasAprobacion = [
+    ['Aprobación del director', solicitud.fechaAprobacionDirector],
+    ['Aprobación de Controles (proyección)', solicitud.fechaAprobacionControlesProyeccion],
+    ['Aprobación Residente Administrativo', solicitud.fechaAprobacionResidenteAdministrativo],
+    ['Firma Gerente de Compras', solicitud.fechaAprobacionGerenteCompras],
+  ].filter(([, v]) => v);
+
   return (
     <div className={d.page}>
-      <BackLink to={`/solicitudes-${categoriaSlug(solicitud.categoria)}`}>Solicitudes</BackLink>
+      <BackLink to={`/solicitudes-${categoriaSlug(solicitud.categoria)}`}>Solicitudes {categoriaSlug(solicitud.categoria)}</BackLink>
 
       {solicitud.solicitudPadre && (
         <p className={styles.infoBanner} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -194,13 +229,14 @@ export function SolicitudDetallePage() {
             </div>
             <h1 className={d.consecutivo}>{solicitud.consecutivo}</h1>
             <p className={d.heroLinea}>
-              {TIPO_SOLICITUD_LABELS[solicitud.tipo] ?? solicitud.tipo}
+              {lineaMeta.join(' · ')}
               {solicitud.tercero && (
                 <>
                   {' · '}
                   <Link to={`/terceros/${solicitud.tercero.id}`}>{solicitud.tercero.razonSocial}</Link>
                 </>
               )}
+              {pedida.length > 0 && ` · ${pedida.join(' · ')}`}
             </p>
           </div>
           <div className={d.heroDerecha}>
@@ -211,26 +247,28 @@ export function SolicitudDetallePage() {
               </div>
             )}
             <Button type="button" variant="secondary" onClick={handleDescargarDocumento} disabled={descargando != null}>
-              {descargando === 'documento' ? 'Generando…' : solicitud.categoria === 'DIRECTA' ? 'Generar orden de servicio' : 'Generar documento'}
+              <Download size={16} aria-hidden="true" />
+              {descargando === 'documento' ? 'Generando…' : solicitud.categoria === 'DIRECTA' ? 'Orden de servicio (PDF)' : 'Documento (Word)'}
             </Button>
           </div>
         </div>
 
-        {sigue && (
-          <div className={`${d.sigue} ${d[`sigue_${sigue.tono}`] ?? ''}`}>
-            <span className={d.sigueIcono}>{sigue.icono === 'check' ? <CheckCircle2 size={20} aria-hidden="true" /> : sigue.icono === 'ban' ? <Ban size={20} aria-hidden="true" /> : sigue.icono === 'user' ? <UserRound size={20} aria-hidden="true" /> : <Clock size={20} aria-hidden="true" />}</span>
-            <div className={d.sigueTexto}>
-              <p className={d.sigueTitulo}>
-                {sigue.titulo}
-                {solicitud.requiereMiAccion && <span className={b.tocaTi}>Te toca</span>}
-              </p>
-              <p className={d.sigueDetalle}>
-                {sigue.texto}
-                {enFlujo && <> · {dias === 0 ? 'se movió hoy' : `${dias} día${dias === 1 ? '' : 's'} en este paso`}</>}
-              </p>
-            </div>
-          </div>
-        )}
+        {/* Franja de "que sigue" con las acciones disponibles a la derecha (rediseno 2026-12-02: antes era una tarjeta aparte). */}
+        <div className={`${d.sigue} ${sigue ? d[`sigue_${sigue.tono}`] ?? '' : ''} ${solicitud.requiereMiAccion ? d.sigueMio : ''}`}>
+          {sigue && (
+            <>
+              <span className={d.sigueIcono}>{sigue.icono === 'check' ? <CheckCircle2 size={20} aria-hidden="true" /> : sigue.icono === 'ban' ? <Ban size={20} aria-hidden="true" /> : sigue.icono === 'user' ? <UserRound size={20} aria-hidden="true" /> : <Clock size={20} aria-hidden="true" />}</span>
+              <div className={d.sigueTexto}>
+                <p className={d.sigueTitulo}>{solicitud.requiereMiAccion ? `Te toca: ${estadoTexto}` : sigue.titulo}</p>
+                <p className={d.sigueDetalle}>
+                  {sigue.texto}
+                  {enFlujo && <> · {dias === 0 ? 'se movió hoy' : `${dias} día${dias === 1 ? '' : 's'} en este paso`}</>}
+                </p>
+              </div>
+            </>
+          )}
+          <SolicitudActions solicitud={solicitud} usuario={usuario} onChange={cargar} claseEnLinea={d.acciones} />
+        </div>
 
         {solicitud.notaContratacion && !ocultarNotaPorReenvio && (
           <div className={d.nota}>
@@ -249,8 +287,6 @@ export function SolicitudDetallePage() {
             </div>
           </div>
         )}
-
-        <SolicitudActions solicitud={solicitud} usuario={usuario} onChange={cargar} />
       </section>
 
       <EstadoTimeline estadoActual={solicitud.estado} historial={solicitud.historial} importadoHistorico={solicitud.importadoHistorico} numeroOtrosi={solicitud.numeroOtrosi} categoria={solicitud.categoria} concepto={{ valor: solicitud.conceptoCompras, por: solicitud.conceptoComprasPor, nota: solicitud.notaConceptoCompras }} />
@@ -265,125 +301,124 @@ export function SolicitudDetallePage() {
       </div>
 
       {seccionActual === 'resumen' && (
-        <>
-      <div className={styles.section}>
-        <h2 className={styles.sectionTitle}>Datos de la solicitud</h2>
-        <div className={styles.infoGrid}>
-          {solicitud.tercero && (
-            <div className={`${styles.infoItem} ${d.dato}`}>
-              <span className={styles.infoLabel}>Tercero</span>
-              <span className={styles.infoValue}><Link to={`/terceros/${solicitud.tercero.id}`}>{solicitud.tercero.razonSocial} — {solicitud.tercero.nit}</Link></span>
-            </div>
-          )}
-          {solicitud.tipoContrato && (
-            <div className={`${styles.infoItem} ${d.dato}`}><span className={styles.infoLabel}>Tipo de contrato</span><span className={styles.infoValue}>{tipoContratoLabel(solicitud.tipoContrato)}</span></div>
-          )}
-          {solicitud.plazoEjecucion && (
-            <div className={`${styles.infoItem} ${d.dato}`}><span className={styles.infoLabel}>Plazo de ejecución</span><span className={styles.infoValue}>{solicitud.plazoEjecucion}</span></div>
-          )}
-          {solicitud.valorFinal != null && (
-            <div className={`${styles.infoItem} ${d.dato}`}>
-              <span className={styles.infoLabel}>Valor final</span>
-              <span className={styles.infoValue}>{formatCurrency(solicitud.valorFinal)}<br /><em style={{ fontSize: 'var(--text-label-size)', color: 'var(--color-ink-muted)', fontStyle: 'italic' }}>{solicitud.valorEnLetras ?? numeroALetras(Number(solicitud.valorFinal))}</em></span>
-            </div>
-          )}
-          {solicitud.formaPago && (
-            <div className={`${styles.infoItem} ${d.dato}`}><span className={styles.infoLabel}>Forma de pago</span><span className={styles.infoValue}>{solicitud.formaPago}</span></div>
-          )}
-          {solicitud.asunto && (
-            <div className={`${styles.infoItem} ${d.dato}`}><span className={styles.infoLabel}>Asunto</span><span className={styles.infoValue}>{solicitud.asunto}</span></div>
-          )}
-        </div>
-
-        {solicitud.descripcionActividad && (
-          <div className={`${styles.infoItem} ${d.dato}`} style={{ marginTop: 'var(--space-md)', paddingTop: 'var(--space-md)', borderTop: '1px solid var(--color-border)' }}>
-            <span className={styles.infoLabel}>Objeto</span>
-            <span className={styles.infoValue}>{solicitud.descripcionActividad}</span>
-          </div>
-        )}
-        {solicitud.alcance && (
-          <div className={`${styles.infoItem} ${d.dato}`} style={{ marginTop: 'var(--space-md)', paddingTop: 'var(--space-md)', borderTop: '1px solid var(--color-border)' }}>
-            <span className={styles.infoLabel}>Alcance</span>
-            <span className={styles.infoValue}>{solicitud.alcance}</span>
-          </div>
-        )}
-        {solicitud.terminosReferencia && (
-          <div className={`${styles.infoItem} ${d.dato}`} style={{ marginTop: 'var(--space-md)', paddingTop: 'var(--space-md)', borderTop: '1px solid var(--color-border)' }}>
-            <span className={styles.infoLabel}>Términos de referencia</span>
-            <span className={styles.infoValue}>{solicitud.terminosReferencia}</span>
-          </div>
-        )}
-        {solicitud.condicionesEspeciales && (
-          <div className={`${styles.infoItem} ${d.dato}`} style={{ marginTop: 'var(--space-md)', paddingTop: 'var(--space-md)', borderTop: '1px solid var(--color-border)' }}>
-            <span className={styles.infoLabel}>Condiciones especiales</span>
-            <span className={styles.infoValue}>{solicitud.condicionesEspeciales}</span>
-          </div>
-        )}
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'var(--space-lg)' }}>
-        <div className={styles.section}>
-          <h2 className={styles.sectionTitle}>Información del solicitante</h2>
-          <div className={styles.infoGrid}>
-            <div className={`${styles.infoItem} ${d.dato}`}><span className={styles.infoLabel}>Solicitante</span><span className={styles.infoValue}>{solicitud.solicitante?.nombre ?? '—'}</span></div>
-            <div className={`${styles.infoItem} ${d.dato}`}><span className={styles.infoLabel}>Cargo</span><span className={styles.infoValue}>{solicitud.solicitante?.cargo ?? '—'}</span></div>
-            <div className={`${styles.infoItem} ${d.dato}`}><span className={styles.infoLabel}>Correo</span><span className={styles.infoValue}>{solicitud.solicitante?.email ?? '—'}</span></div>
-            <div className={`${styles.infoItem} ${d.dato}`}><span className={styles.infoLabel}>Fecha de solicitud</span><span className={styles.infoValue}>{new Date(solicitud.fechaSolicitud).toLocaleDateString('es-CO')}</span></div>
-            {solicitud.fechaAprobacionDirector && (
-              <div className={`${styles.infoItem} ${d.dato}`}><span className={styles.infoLabel}>Fecha aprobación director</span><span className={styles.infoValue}>{new Date(solicitud.fechaAprobacionDirector).toLocaleDateString('es-CO')}</span></div>
-            )}
-            {solicitud.fechaAprobacionControlesProyeccion && (
-              <div className={`${styles.infoItem} ${d.dato}`}><span className={styles.infoLabel}>Fecha aprobación Controles (Proyección)</span><span className={styles.infoValue}>{new Date(solicitud.fechaAprobacionControlesProyeccion).toLocaleDateString('es-CO')}</span></div>
-            )}
-            {solicitud.fechaAprobacionResidenteAdministrativo && (
-              <div className={`${styles.infoItem} ${d.dato}`}><span className={styles.infoLabel}>Fecha aprobación Residente Administrativo</span><span className={styles.infoValue}>{new Date(solicitud.fechaAprobacionResidenteAdministrativo).toLocaleDateString('es-CO')}</span></div>
-            )}
-            {solicitud.fechaAprobacionGerenteCompras && (
-              <div className={`${styles.infoItem} ${d.dato}`}><span className={styles.infoLabel}>Fecha de firma Gerente de Compras</span><span className={styles.infoValue}>{new Date(solicitud.fechaAprobacionGerenteCompras).toLocaleDateString('es-CO')}</span></div>
-            )}
-            {solicitud.aprobador && (
-              <div className={`${styles.infoItem} ${d.dato}`}><span className={styles.infoLabel}>Director aprobador</span><span className={styles.infoValue}>{solicitud.aprobador.nombre}</span></div>
-            )}
-          </div>
-        </div>
-
-        <div className={styles.section}>
-          <h2 className={styles.sectionTitle}>Proyecto y frentes</h2>
-          <div className={styles.infoGrid}>
-            <div className={`${styles.infoItem} ${d.dato}`}><span className={styles.infoLabel}>Proyecto</span><span className={styles.infoValue}>{solicitud.proyectoNombre ?? '—'}</span></div>
-            <div className={`${styles.infoItem} ${d.dato}`}><span className={styles.infoLabel}>Frentes</span><span className={styles.infoValue}>{solicitud.frentesNombres?.length > 0 ? solicitud.frentesNombres.join(', ') : '—'}</span></div>
-            {solicitud.etapasUnicas?.length > 0 && (
-              <div className={`${styles.infoItem} ${d.dato}`}>
-                <span className={styles.infoLabel}>Etapa</span>
-                <span className={styles.infoValue} style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                  {solicitud.etapasUnicas.map((e) => (
-                    <span key={e} style={{ display: 'inline-flex', padding: '2px 10px', borderRadius: 'var(--radius-full)', background: 'var(--color-surface-sunken)', fontSize: 'var(--text-label-size)' }}>Etapa {e}</span>
+        <div className={d.dosColumnas}>
+          <div className={d.columna}>
+            <section className={d.tarjeta}>
+              <h2 className={d.tarjetaTitulo}>Datos de la solicitud</h2>
+              {textosLargos.map(([etiqueta, valor]) => (
+                <div key={etiqueta} className={d.datoLargo}>
+                  <span>{etiqueta}</span>
+                  <p>{valor}</p>
+                </div>
+              ))}
+              {datosResumen.length > 0 && (
+                <div className={d.datosGrid}>
+                  {datosResumen.map(([etiqueta, valor]) => (
+                    <div key={etiqueta} className={d.datoLargo}>
+                      <span>{etiqueta}</span>
+                      <p>{valor}</p>
+                    </div>
                   ))}
-                </span>
-              </div>
+                </div>
+              )}
+            </section>
+
+            {solicitud.tercero && (
+              <section className={d.tarjeta}>
+                <h2 className={d.tarjetaTitulo}>Contratista</h2>
+                <div className={d.contratista}>
+                  <span className={d.iniciales} aria-hidden="true">
+                    {solicitud.tercero.razonSocial
+                      .split(/\s+/)
+                      .filter((w) => w.length > 2)
+                      .slice(0, 2)
+                      .map((w) => w[0])
+                      .join('')
+                      .toUpperCase()}
+                  </span>
+                  <span className={d.contratistaTexto}>
+                    <Link to={`/terceros/${solicitud.tercero.id}`}>{solicitud.tercero.razonSocial}</Link>
+                    <span>NIT {solicitud.tercero.nit}</span>
+                  </span>
+                </div>
+              </section>
             )}
-            {solicitud.numeroContratoAdpro && (
-              <div className={`${styles.infoItem} ${d.dato}`}><span className={styles.infoLabel}>Número Adpro</span><span className={styles.infoValue}>{solicitud.numeroContratoAdpro}</span></div>
+
+            {solicitud.otrosis?.length > 0 && (
+              <section className={d.tarjeta}>
+                <h2 className={d.tarjetaTitulo}>Otrosís</h2>
+                {solicitud.otrosis.map((o) => (
+                  <Link key={o.id} to={`/solicitudes/${o.id}`} className={d.filaOtrosi}>
+                    <span className={d.mono}>{o.consecutivo}</span>
+                    <SolicitudBadge estado={o.estado} />
+                    {o.importadoHistorico && <HistoricoBadge numeroOtrosi={o.numeroOtrosi} />}
+                  </Link>
+                ))}
+              </section>
             )}
           </div>
-        </div>
-      </div>
 
-      {solicitud.otrosis?.length > 0 && (
-        <div className={styles.section}>
-          <h2 className={styles.sectionTitle}>Otrosís</h2>
-          {solicitud.otrosis.map((o) => (
-            <div key={o.id} className={`${styles.infoItem} ${d.dato}`} style={{ cursor: 'pointer' }} onClick={() => navigate(`/solicitudes/${o.id}`)}>
-              <span className={styles.infoValue} style={{ fontFamily: 'monospace', display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                {o.consecutivo} — <SolicitudBadge estado={o.estado} />
-                {o.importadoHistorico && <HistoricoBadge numeroOtrosi={o.numeroOtrosi} />}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
+          <aside className={d.lateral}>
+            {solicitud.valorFinal != null && (
+              <section className={d.tarjeta}>
+                <span className={d.costoEtiqueta}>Valor final</span>
+                <span className={d.costoValor}>{formatCurrency(solicitud.valorFinal)}</span>
+                <span className={d.costoLetras}>{solicitud.valorEnLetras ?? numeroALetras(Number(solicitud.valorFinal))}</span>
+                {SECCIONES.some((x) => x.key === 'cuadro') && (
+                  <button type="button" className={d.enlace} onClick={() => setSeccion('cuadro')}>
+                    Ver cuadro comparativo
+                  </button>
+                )}
+              </section>
+            )}
 
-        </>
+            <section className={d.tarjeta}>
+              <h2 className={d.tarjetaTitulo}>Proyecto y solicitante</h2>
+              <dl className={d.lista}>
+                <div>
+                  <dt>Proyecto</dt>
+                  <dd>{solicitud.proyectoNombre ?? '—'}</dd>
+                </div>
+                <div>
+                  <dt>Frentes</dt>
+                  <dd>{solicitud.frentesNombres?.length > 0 ? solicitud.frentesNombres.join(', ') : '—'}</dd>
+                </div>
+                {solicitud.etapasUnicas?.length > 0 && (
+                  <div>
+                    <dt>Etapa</dt>
+                    <dd>{solicitud.etapasUnicas.map((e) => `Etapa ${e}`).join(', ')}</dd>
+                  </div>
+                )}
+                {solicitud.numeroContratoAdpro && (
+                  <div>
+                    <dt>Número Adpro</dt>
+                    <dd className={d.mono}>{solicitud.numeroContratoAdpro}</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Solicitante</dt>
+                  <dd>
+                    {solicitud.solicitante?.nombre ?? '—'}
+                    {solicitud.solicitante?.cargo && <span className={d.ddSub}>{solicitud.solicitante.cargo}</span>}
+                    {solicitud.solicitante?.email && <span className={d.ddSub}>{solicitud.solicitante.email}</span>}
+                  </dd>
+                </div>
+                {solicitud.aprobador && (
+                  <div>
+                    <dt>Director aprobador</dt>
+                    <dd>{solicitud.aprobador.nombre}</dd>
+                  </div>
+                )}
+                {fechasAprobacion.map(([etiqueta, f]) => (
+                  <div key={etiqueta}>
+                    <dt>{etiqueta}</dt>
+                    <dd>{fechaCorta(f)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          </aside>
+        </div>
       )}
 
       {seccionActual === 'cuadro' && (
@@ -392,11 +427,30 @@ export function SolicitudDetallePage() {
           exactamente igual. Indirecta y las históricas se llenan con SolicitudForm/CuadroComparativoBuilder: abajo su vista. */}
       {usaCuadroGrid && solicitud.cuadroComparativo?.items?.length > 0 && (
         <div className={styles.section}>
+          {cuadroOrdenado.proveedores?.length > 1 && (() => {
+            const norm = normalizarCuadroComparativo(cuadroOrdenado);
+            const totales = norm.proveedores.map((pv) => ({ pv, total: calcularTotalesProveedor(norm.items, pv).costoTotal }));
+            const minimo = Math.min(...totales.map((t) => t.total));
+            return (
+              <div className={d.cotizaciones}>
+                <span className={d.ayuda}>Cotizaciones recibidas · la tabla muestra la elegida</span>
+                <div className={d.cotizacionesLista}>
+                  {totales.map(({ pv, total }, i) => (
+                    <div key={pv.clientId ?? i} className={`${d.cotizacion} ${i === 0 ? d.cotizacionElegida : ''}`}>
+                      <strong>{pv.nombre}</strong>
+                      <span className={d.cotizacionValor}>{formatCurrency(total)}</span>
+                      <span className={d.ayuda}>{i === 0 ? 'Elegida' : ''}{total === minimo ? `${i === 0 ? ' · ' : ''}la más baja` : `${i === 0 ? ' · ' : ''}+${(((total - minimo) / minimo) * 100).toLocaleString('es-CO', { maximumFractionDigits: 1 })} % sobre la más baja`}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
           <CuadroComparativoGrid
             soloLectura
-            value={normalizarCuadroComparativo(solicitud.cuadroComparativo)}
+            value={normalizarCuadroComparativo(cuadroOrdenado)}
             onChange={() => {}}
-            nombreProveedor={solicitud.cuadroComparativo.proveedores?.[0]?.nombre ?? solicitud.tercero?.razonSocial ?? ''}
+            nombreProveedor={cuadroOrdenado.proveedores?.[0]?.nombre ?? solicitud.tercero?.razonSocial ?? ''}
             nitProveedor={solicitud.tercero?.nit ?? ''}
             contexto={{
               proyecto: solicitud.proyectoNombre ?? '',
@@ -667,17 +721,17 @@ export function SolicitudDetallePage() {
           backend). Abajo queda el render de las memorias viejas
           (columnas/filas), que ya no se pueden crear. */}
       {solicitud.categoria === 'DIRECTA' && (solicitud.memoria?.contenidoHtml || solicitud.memoria?.imagenes?.length > 0) && (
-        <div className={styles.section}>
-          <h2 className={styles.sectionTitle}>Memoria</h2>
+        <section className={d.tarjeta}>
+          <h2 className={d.tarjetaTitulo}>Memoria</h2>
           <MemoriaTablaVista html={solicitud.memoria.contenidoHtml} imagenes={solicitud.memoria.imagenes} />
-        </div>
+        </section>
       )}
       {solicitud.categoria === 'DIRECTA' && !solicitud.memoria?.contenidoHtml && !(solicitud.memoria?.imagenes?.length > 0) && solicitud.memoria?.filas?.length > 0 && (() => {
         const { titulo, columnas, filas } = normalizarMemoria(solicitud.memoria);
         const columnasConTotal = columnas.filter((c) => ['ENTERO', 'FLOAT', 'CALCULADA'].includes(c.tipo) && c.mostrarTotal);
         return (
-          <div className={styles.section}>
-            <h2 className={styles.sectionTitle}>Memoria</h2>
+          <section className={d.tarjeta}>
+            <h2 className={d.tarjetaTitulo}>Memoria</h2>
             {titulo && <p style={{ margin: 0, fontWeight: 600 }}>{titulo}</p>}
             <div className={styles.card} style={{ overflowX: 'auto' }}>
               <table className={styles.table}>
@@ -718,97 +772,130 @@ export function SolicitudDetallePage() {
                 )}
               </table>
             </div>
-          </div>
+          </section>
         );
       })()}
 
         </>
       )}
 
-      {seccionActual === 'cronograma' && (
-        <>
-      {solicitud.cronograma && (
-        <div className={styles.section}>
-          <div className={styles.header}>
-            <h2 className={styles.sectionTitle}>Cronograma</h2>
-            <Button type="button" variant="secondary" onClick={handleExportarCronograma} disabled={descargando != null}>
-              {descargando === 'cronograma' ? 'Generando…' : 'Exportar a Excel'}
-            </Button>
-          </div>
-          <div className={styles.infoGrid}>
-            <div className={`${styles.infoItem} ${d.dato}`}><span className={styles.infoLabel}>Fecha de inicio</span><span className={styles.infoValue}>{new Date(solicitud.cronograma.fechaInicio).toLocaleDateString('es-CO')}</span></div>
-            <div className={`${styles.infoItem} ${d.dato}`}><span className={styles.infoLabel}>Fecha de fin</span><span className={styles.infoValue}>{new Date(solicitud.cronograma.fechaFin).toLocaleDateString('es-CO')}</span></div>
-          </div>
-          <div className={styles.card}>
-            <table className={styles.table}>
-              <thead>
-                <tr><th>Actividad</th><th>Fecha inicio</th><th>Fecha fin</th></tr>
-              </thead>
-              <tbody>
-                {(solicitud.cronograma.tieneFases ? solicitud.cronograma.fases.flatMap((f) => f.actividades.map((a) => ({ ...a, fase: f.nombreFase }))) : solicitud.cronograma.actividades).map((a) => (
-                  <tr key={a.id}>
-                    <td>{a.fase ? `${a.fase} — ` : ''}{a.descripcion}</td>
-                    <td>{new Date(a.fechaInicio).toLocaleDateString('es-CO')}</td>
-                    <td>{new Date(a.fechaFin).toLocaleDateString('es-CO')}</td>
-                  </tr>
+      {seccionActual === 'cronograma' && solicitud.cronograma && (() => {
+        const crono = solicitud.cronograma;
+        const fases = crono.tieneFases ? crono.fases.map((f) => ({ nombre: f.nombreFase, actividades: f.actividades })) : [{ nombre: null, actividades: crono.actividades ?? [] }];
+        const todas = fases.flatMap((f) => f.actividades);
+        const t0 = new Date(crono.fechaInicio).getTime();
+        const t1 = Math.max(new Date(crono.fechaFin).getTime(), ...todas.map((a) => new Date(a.fechaFin).getTime()), t0 + 86400000);
+        const pct = (f) => ((new Date(f).getTime() - t0) / (t1 - t0)) * 100;
+        const dias = Math.round((t1 - t0) / 86400000) + 1;
+        return (
+          <>
+            <div className={d.cifras}>
+              <div className={d.cifra}><span>Inicio</span><strong>{fechaCorta(crono.fechaInicio)}</strong></div>
+              <div className={d.cifra}><span>Fin</span><strong>{fechaCorta(crono.fechaFin)}</strong><em>{dias} días calendario</em></div>
+              <div className={d.cifra}><span>Actividades</span><strong>{todas.length}</strong>{crono.tieneFases && <em>en {fases.length} fases</em>}</div>
+            </div>
+            <section className={d.tarjeta}>
+              <div className={d.tarjetaCabeza}>
+                <div>
+                  <h2 className={d.tarjetaTitulo}>Cronograma</h2>
+                  <p className={d.ayuda}>Cada barra es una actividad{crono.tieneFases ? '; las fases agrupan' : ''}.</p>
+                </div>
+                <Button type="button" variant="secondary" onClick={handleExportarCronograma} disabled={descargando != null}>
+                  <Download size={16} aria-hidden="true" />
+                  {descargando === 'cronograma' ? 'Generando…' : 'Exportar a Excel'}
+                </Button>
+              </div>
+              <div className={d.gantt}>
+                {fases.map((f, i) => (
+                  <div key={f.nombre ?? i} className={d.ganttFase}>
+                    {f.nombre && <strong className={d.ganttFaseNombre}>{f.nombre}</strong>}
+                    {f.actividades.map((a) => (
+                      <div key={a.id} className={d.ganttFila}>
+                        <span className={d.ganttTexto}>
+                          <span>{a.descripcion}</span>
+                          <span>
+                            {fechaCorta(a.fechaInicio)} – {fechaCorta(a.fechaFin)}
+                          </span>
+                        </span>
+                        <span className={d.ganttPista}>
+                          <span style={{ left: `${Math.max(0, pct(a.fechaInicio))}%`, width: `${Math.max(1.5, pct(a.fechaFin) - pct(a.fechaInicio))}%` }} />
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-        </>
-      )}
+              </div>
+            </section>
+          </>
+        );
+      })()}
 
       {seccionActual === 'documentos' && (
-        <>
-      {(archivos.length > 0 || anexos.length > 0) && (
-        <div className={styles.section}>
-          <h2 className={styles.sectionTitle}>Documentos adjuntos</h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)' }}>
-            {archivos.map(([campo, label]) => (
-              <div key={campo} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <Paperclip size={14} style={{ color: 'var(--color-ink-muted)', flexShrink: 0 }} />
-                <span style={{ fontSize: 'var(--text-body-size)', fontWeight: 500 }}>{label}</span>
-                <a href={urlArchivo(solicitud[campo])} target="_blank" rel="noreferrer" style={{ marginLeft: 'auto', fontSize: 'var(--text-label-size)', color: 'var(--color-primary)' }}>
-                  Descargar
-                </a>
+        <div className={d.dosColumnas}>
+          <section className={`${d.tarjeta} ${d.columna}`}>
+            <div className={d.tarjetaCabeza}>
+              <div>
+                <h2 className={d.tarjetaTitulo}>Documentos de la solicitud</h2>
+                <p className={d.ayuda}>Los archivos que pide el formulario.</p>
               </div>
-            ))}
-
-            {anexos.length > 0 && (
-              <>
-                {archivos.length > 0 && (
-                  <p style={{ margin: 'var(--space-sm) 0 0', paddingTop: 'var(--space-sm)', borderTop: '1px solid var(--color-border)', fontSize: 'var(--text-label-size)', fontWeight: 600, color: 'var(--color-ink-muted)', textTransform: 'uppercase' }}>
-                    Anexos de la solicitud
-                  </p>
-                )}
-                {anexos.map((a, i) => (
-                  <a
-                    key={i}
-                    href={a.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{ display: 'flex', alignItems: 'center', gap: 10, border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)', padding: '8px 12px', textDecoration: 'none', color: 'inherit' }}
-                  >
-                    <Link2 size={14} style={{ flexShrink: 0, color: 'var(--color-ink-muted)' }} />
-                    <span style={{ flex: 1, minWidth: 0 }}>
-                      <span style={{ display: 'block', fontSize: 'var(--text-body-size)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.nombre}</span>
-                      <span style={{ fontSize: 'var(--text-label-size)', color: 'var(--color-ink-muted)' }}>{detectarPlataforma(a.url)}</span>
-                    </span>
-                    <ExternalLink size={13} style={{ flexShrink: 0, color: 'var(--color-ink-muted)' }} />
+              <span className={d.ayuda}>
+                {archivos.length} de {ARCHIVOS_LABELS.length}
+              </span>
+            </div>
+            {ARCHIVOS_LABELS.map(([campo, label]) => {
+              const ruta = solicitud[campo];
+              const ext = ruta ? (String(ruta).split('?')[0].split('.').pop() || '').toUpperCase().slice(0, 4) : '';
+              return ruta ? (
+                <div key={campo} className={d.archivo}>
+                  <span className={`${d.archivoTipo} ${/XLS|CSV/.test(ext) ? d.archivoXls : ext === 'PDF' ? d.archivoPdf : d.archivoOtro}`}>{ext && ext.length <= 4 && /^[A-Z]+$/.test(ext) ? ext : <Paperclip size={14} aria-hidden="true" />}</span>
+                  <strong className={d.archivoNombre}>{label}</strong>
+                  <a href={urlArchivo(ruta)} target="_blank" rel="noreferrer" className={d.enlace}>
+                    Descargar
                   </a>
-                ))}
-              </>
-            )}
-          </div>
+                </div>
+              ) : (
+                <div key={campo} className={`${d.archivo} ${d.archivoFalta}`}>
+                  <span className={`${d.archivoTipo} ${d.archivoOtro}`}>—</span>
+                  <span className={d.archivoNombre}>
+                    {label}
+                    <span>No se adjuntó</span>
+                  </span>
+                </div>
+              );
+            })}
+          </section>
+
+          <aside className={d.lateral}>
+            <section className={d.tarjeta}>
+              <div>
+                <h2 className={d.tarjetaTitulo}>Anexos</h2>
+                <p className={d.ayuda}>Enlaces que agregó el solicitante.</p>
+              </div>
+              {anexos.length === 0 && <p className={d.ayuda}>Sin anexos.</p>}
+              {anexos.map((a, i) => (
+                <a key={i} href={a.url} target="_blank" rel="noreferrer" className={d.archivo}>
+                  <span className={`${d.archivoTipo} ${d.archivoOtro}`}>
+                    <Link2 size={14} aria-hidden="true" />
+                  </span>
+                  <span className={d.archivoNombre}>
+                    {a.nombre}
+                    <span>{detectarPlataforma(a.url)}</span>
+                  </span>
+                  <ExternalLink size={14} aria-hidden="true" className={d.externo} />
+                </a>
+              ))}
+            </section>
+            <section className={d.tarjeta}>
+              <h2 className={d.tarjetaTitulo}>Documento generado</h2>
+              <p className={d.ayuda}>{solicitud.categoria === 'DIRECTA' ? 'La orden de servicio en PDF' : 'El documento en Word'} se arma con los datos actuales de la solicitud cada vez que lo descargas.</p>
+              <Button type="button" variant="secondary" onClick={handleDescargarDocumento} disabled={descargando != null}>
+                <Download size={16} aria-hidden="true" />
+                {descargando === 'documento' ? 'Generando…' : solicitud.categoria === 'DIRECTA' ? 'Orden de servicio (PDF)' : 'Documento (Word)'}
+              </Button>
+            </section>
+          </aside>
         </div>
       )}
-
-        </>
-      )}
-
 
       {seccionActual === 'historial' && <HistorialSeguimiento historial={solicitud.historial} />}
     </div>

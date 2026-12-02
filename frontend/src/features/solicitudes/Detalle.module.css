@@ -204,21 +204,8 @@
 }
 
 /* Dato de solo lectura: celda plana sombreada con la etiqueta arriba y el valor en negro, para separar cada dato del resto. */
-.dato {
-  padding: 8px 12px;
-  background: var(--detalle-ro);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-}
 
-.dato > span:first-child {
-  color: var(--color-ink-secondary);
-}
 
-.dato > span:last-child {
-  color: var(--color-ink);
-  font-weight: 500;
-}
 
 /* Tablas de solo lectura (cuadro, memoria, cronograma): filas mas bajas, rayado suave y celdas con borde. */
 .page table th,
@@ -274,4 +261,426 @@
   margin: 4px 0 0;
   font-size: var(--text-label-size);
   color: var(--color-ink-muted);
+}
+
+/* ---------- Rediseno 2026-12-02 (mockups "Detalle · …") ---------- */
+.page {
+  max-width: 1240px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.sigue {
+  flex-wrap: wrap;
+}
+
+.sigueTexto {
+  flex: 1 1 260px;
+}
+
+/* La franja es "tuya": fondo ambar como en el mockup. */
+.sigueMio {
+  border: 1px solid #fedf89;
+  background: var(--color-warning-surface);
+}
+
+.sigueMio .sigueIcono {
+  background: #fef0c7;
+  color: var(--color-warning-ink);
+}
+
+/* Botones de SolicitudActions dentro de la franja. */
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.dosColumnas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.columna {
+  display: flex;
+  flex: 999 1 560px;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.lateral {
+  display: flex;
+  flex: 1 1 300px;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 380px;
+}
+
+@media (max-width: 900px) {
+  .lateral {
+    max-width: none;
+  }
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px 24px;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.tarjetaCabeza {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tarjetaTitulo {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.ayuda {
+  margin: 2px 0 0;
+  color: var(--color-ink-muted);
+  font-size: var(--text-data-size);
+}
+
+.datoLargo > span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.datoLargo p {
+  margin: 0;
+  font-weight: 500;
+  white-space: pre-line;
+}
+
+.datosGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.contratista {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.iniciales {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--color-info-surface);
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.contratistaTexto {
+  display: flex;
+  flex-direction: column;
+}
+
+.contratistaTexto a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.contratistaTexto > span {
+  color: var(--color-ink-muted);
+  font-size: var(--text-data-size);
+}
+
+.filaOtrosi {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--color-border);
+  color: inherit;
+  text-decoration: none;
+}
+
+.mono {
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+
+.costoEtiqueta {
+  color: var(--color-ink-secondary);
+}
+
+.costoValor {
+  margin-top: -10px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.costoLetras {
+  margin-top: -10px;
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+}
+
+.enlace {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.lista {
+  margin: 0;
+}
+
+.lista > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.lista dt {
+  color: var(--color-ink-secondary);
+}
+
+.lista dd {
+  margin: 0;
+  text-align: right;
+}
+
+.ddSub {
+  display: block;
+  color: var(--color-ink-muted);
+  font-size: var(--text-data-size);
+}
+
+/* Cronograma: cifras y linea de tiempo. */
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.cifra {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 18px;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.cifra > span {
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.cifra strong {
+  margin-top: 4px;
+  font-size: 1.375rem;
+}
+
+.cifra em {
+  color: var(--color-ink-muted);
+  font-size: var(--text-data-size);
+  font-style: normal;
+}
+
+.gantt {
+  display: flex;
+  flex-direction: column;
+}
+
+.ganttFase {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.ganttFaseNombre {
+  padding: 4px 0;
+  font-size: 0.8125rem;
+}
+
+.ganttFila {
+  display: grid;
+  grid-template-columns: minmax(200px, 280px) 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.ganttTexto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-left: 12px;
+}
+
+.ganttTexto > span:last-child {
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+}
+
+.ganttPista {
+  position: relative;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--color-surface-sunken);
+}
+
+.ganttPista > span {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  border-radius: 6px;
+  background: #6172f3;
+}
+
+/* Documentos. */
+.archivo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+}
+
+.archivoFalta {
+  border-style: dashed;
+  color: var(--color-ink-muted);
+}
+
+.archivoTipo {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  font-size: 0.625rem;
+  font-weight: 700;
+}
+
+.archivoPdf {
+  background: var(--color-danger-surface);
+  color: var(--color-danger-ink);
+}
+
+.archivoXls {
+  background: var(--color-success-surface);
+  color: var(--color-success-ink);
+}
+
+.archivoOtro {
+  background: var(--color-surface-sunken);
+  color: var(--color-ink-secondary);
+}
+
+.archivoNombre {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.archivoNombre > span {
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.archivoFalta .archivoNombre {
+  font-weight: 500;
+}
+
+.externo {
+  color: var(--color-ink-muted);
+}
+
+/* Cuadro de Indirectas con varias cotizaciones: la elegida y las demas. */
+.cotizaciones {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.cotizacionesLista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.cotizacion {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.cotizacionElegida {
+  border-color: #abefc6;
+  background: #f6fef9;
+}
+
+.cotizacionValor {
+  margin-top: 2px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Encabezado: el texto ocupa el espacio y el valor con el boton quedan a la derecha. */
+.heroInfo {
+  flex: 1 1 420px;
+}
+
+.heroDerecha {
+  flex-shrink: 0;
+}
+
+.archivo .enlace {
+  align-self: center;
 }
