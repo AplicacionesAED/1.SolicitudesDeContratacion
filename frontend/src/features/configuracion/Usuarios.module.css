@@ -19,22 +19,6 @@
   gap: var(--space-md);
 }
 
-/* El formulario (crear/editar) agrega un BackLink arriba, por eso necesita
-   layout en columna -- ver .headerRow para la fila titulo+acciones que va
-   debajo del BackLink en ese caso. */
-.header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-
-.headerRow {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-md);
-}
-
 .title {
   font-family: var(--font-display);
   font-size: var(--text-headline-size);
@@ -46,29 +30,6 @@
   color: var(--color-ink-muted);
   font-size: var(--text-data-size);
   margin-top: 2px;
-}
-
-.searchInput {
-  width: 100%;
-  box-sizing: border-box;
-  font-family: var(--font-body);
-  font-size: var(--text-body-size);
-  color: var(--color-ink);
-  background: var(--color-surface-sunken);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: 9px 12px;
-  transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
-}
-
-.searchInput:hover {
-  border-color: var(--color-border-strong);
-}
-
-.searchInput:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 25%, transparent);
 }
 
 /* --- tabla --- */
@@ -135,29 +96,6 @@
 
 /* --- formulario (crear/editar) --- */
 
-/* Sin max-width a proposito -- Full-Width Rule de DESIGN.md: un formulario
-   usa todo el ancho de contenido disponible, nunca una columna angosta
-   centrada. Un max-width acá era lo que forzaba filas como Nombre+Email a
-   cortarse en vertical en vez de quedar lado a lado. */
-.card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-xl);
-}
-
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xl);
-}
-
-.section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-}
-
 /* Sin align-items -- mismo criterio que WizardForm.module.css (el resto del
    producto). El stretch por defecto es lo que mantiene alineados los inputs
    de una fila (todos arrancan justo despues de su label) sin importar si
@@ -169,10 +107,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-md) var(--space-lg);
-}
-
-.fieldMd {
-  flex: 1 1 200px;
 }
 
 .actions {
@@ -214,17 +148,6 @@
   margin: 2px 0 0;
   font-size: var(--text-data-size);
   color: var(--color-ink-muted);
-}
-
-.vinculo {
-  margin: 0;
-  font-size: var(--text-data-size);
-  color: var(--color-ink-secondary);
-}
-
-.vinculo a {
-  color: var(--color-primary);
-  font-weight: 600;
 }
 
 .muted {

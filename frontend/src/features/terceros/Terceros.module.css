@@ -1,19 +1,5 @@
 /* Complementa Usuarios.module.css en Terceros (migracion de diseno 2026-10-09): lo especifico de esta seccion --
    vencimiento SAGRILAFT, datos de solo lectura (infoGrid) y chips de especialidades. */
-.rowUrgente {
-  background: color-mix(in srgb, var(--color-danger-ink) 7%, var(--color-surface));
-}
-
-.rowPorVencer {
-  background: color-mix(in srgb, var(--color-warning-ink) 8%, var(--color-surface));
-}
-
-.sectionHeadEnd {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-}
-
 .chips {
   display: flex;
   flex-wrap: wrap;

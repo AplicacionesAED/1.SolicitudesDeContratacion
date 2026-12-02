@@ -168,7 +168,7 @@ migración; **no** va en producción.
 - Al copiar CSS global de otro proyecto, revisar que no rompa librerías con SVG propio (React Flow, ApexCharts).
 - `AuthContext`/`ProtectedRoute`: el usuario solo se borra con un 401 real; cualquier otro fallo (503 en un deploy, red caída)
   conserva la sesión, muestra "No se pudo conectar con el servidor" y reintenta cada 5 s.
-- Inicio: `GET /dashboard/resumen?categoria=` (KPIs, gráficos con ApexCharts, "Requiere tu atención", por corregir). La bandeja
+- Inicio: `GET /dashboard/resumen?categoria=` (KPIs, "Requiere tu atención", por corregir). La bandeja
   de solicitudes usa `diasEnPaso`/`enPoderDe`/`requiereMiAccion` de `list()`.
 - El detalle de solicitud: tarjeta de situación + pestañas (Resumen/Cuadro/Memoria/Cronograma/Documentos); el **stepper de
   progreso y el historial son siempre visibles** (pedido explícito, no esconderlos). `EstadoTimeline` oculta el paso Director
