@@ -9,6 +9,8 @@ const Frente = sequelize.define(
     nombre: { type: DataTypes.STRING(200), allowNull: false },
     etapa: { type: DataTypes.INTEGER, allowNull: true },
     proyecto_id: { type: DataTypes.INTEGER, allowNull: false },
+    // Código de obra del SGC (`BE3-111`), lo usan las evaluaciones de contratistas (migración 20261202120000).
+    codigo: { type: DataTypes.STRING(20), allowNull: true },
   },
   { tableName: 'frentes', underscored: true, createdAt: 'creado_en', updatedAt: 'actualizado_en' }
 );

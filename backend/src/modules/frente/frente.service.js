@@ -37,13 +37,22 @@ async function getById(id) {
   return json;
 }
 
+// Un código de obra pertenece a un solo frente.
+async function validarCodigo(codigo, idActual = null) {
+  if (!codigo) return;
+  const otro = await Frente.findOne({ where: { codigo }, attributes: ['id', 'nombre'] });
+  if (otro && otro.id !== Number(idActual)) throw new ApiError(409, `El código ${codigo} ya lo tiene el frente ${otro.nombre}`);
+}
+
 async function create(data) {
+  await validarCodigo(data.codigo);
   return Frente.create(data);
 }
 
 async function update(id, data) {
   const frente = await Frente.findByPk(id);
   if (!frente) throw new ApiError(404, 'Frente no encontrado');
+  await validarCodigo(data.codigo, id);
   await frente.update(data);
   return frente;
 }

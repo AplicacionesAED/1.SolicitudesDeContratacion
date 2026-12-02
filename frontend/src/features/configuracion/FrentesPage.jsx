@@ -16,7 +16,7 @@ import r from '../../components/ui/Registro.module.css';
 import a from './AccesosLayout.module.css';
 
 const PAGE_SIZE = 20;
-const COLUMNAS = 5;
+const COLUMNAS = 6;
 
 export function FrentesPage() {
   const navigate = useNavigate();
@@ -58,12 +58,13 @@ export function FrentesPage() {
 
   const filtrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
-    return frentes.filter((f) => (!q || f.nombre.toLowerCase().includes(q)) && (!filtroProyecto || String(f.proyecto_id) === filtroProyecto));
+    return frentes.filter((f) => (!q || f.nombre.toLowerCase().includes(q) || (f.codigo ?? '').toLowerCase().includes(q)) && (!filtroProyecto || String(f.proyecto_id) === filtroProyecto));
   }, [frentes, busqueda, filtroProyecto]);
 
   const valueGetters = useMemo(
     () => ({
       nombre: (f) => f.nombre,
+      codigo: (f) => f.codigo ?? '',
       proyecto: (f) => f.proyecto?.nombre ?? '',
       etapa: (f) => (f.etapa == null ? null : Number(f.etapa)),
       personas: (f) => f.usuarioIds?.length ?? 0,
@@ -168,6 +169,9 @@ export function FrentesPage() {
               <th aria-sort={ariaSort(sort, 'nombre')}>
                 <SortHeader label="Frente" sortKey="nombre" sort={sort} onSort={toggleSort} />
               </th>
+              <th aria-sort={ariaSort(sort, 'codigo')}>
+                <SortHeader label="Código de obra" sortKey="codigo" sort={sort} onSort={toggleSort} />
+              </th>
               <th aria-sort={ariaSort(sort, 'proyecto')}>
                 <SortHeader label="Proyecto" sortKey="proyecto" sort={sort} onSort={toggleSort} />
               </th>
@@ -205,6 +209,7 @@ export function FrentesPage() {
                     <td>
                       <span className={p.strong}>{f.nombre}</span>
                     </td>
+                    <td className={p.nowrap}>{f.codigo ?? <span className={r.secundario}>Sin código</span>}</td>
                     <td>{f.proyecto?.nombre}</td>
                     <td>{f.etapa ?? <span className={r.secundario}>—</span>}</td>
                     <td className={p.nowrap}>{personas > 0 ? `${personas} ${personas === 1 ? 'persona' : 'personas'}` : <span className={r.secundario}>Sin personas</span>}</td>

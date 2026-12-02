@@ -1,0 +1,1214 @@
+[
+{
+"codigo": "BE0-000",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E0",
+"nombre": "General"
+},
+{
+"codigo": "BE1-001",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E1",
+"nombre": "Crystal Lagoons"
+},
+{
+"codigo": "BE1-002",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E1",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "BE2-002",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E2",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "BE3-002",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E3",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "BE4-002",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E4",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "BE5-002",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E5",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "BE6-002",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E6",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "BE7-002",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E7",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "BE8-002",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E8",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "BE9-002",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E9",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "BE1-020",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E1",
+"nombre": "Amenidades"
+},
+{
+"codigo": "BE1-051",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E1",
+"nombre": "Porteria"
+},
+{
+"codigo": "BE1-070",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E1",
+"nombre": "Senderos peatonales"
+},
+{
+"codigo": "BE1-041",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E1",
+"nombre": "Cicloruta"
+},
+{
+"codigo": "BE1-034",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E1",
+"nombre": "Area de descanso"
+},
+{
+"codigo": "BE1-053",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E1",
+"nombre": "Club de Playa"
+},
+{
+"codigo": "BE1-036",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E1",
+"nombre": "Cancha multiple"
+},
+{
+"codigo": "BE1-054",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E1",
+"nombre": "BBQ"
+},
+{
+"codigo": "BE1-066",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E1",
+"nombre": "Jardines"
+},
+{
+"codigo": "BE1-049",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E1",
+"nombre": "Muelle"
+},
+{
+"codigo": "BE2-086",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E2",
+"nombre": "Playa Privada"
+},
+{
+"codigo": "BE2-070",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E2",
+"nombre": "Senderos peatonales"
+},
+{
+"codigo": "BE2-032",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E2",
+"nombre": "Parque infantil con juegos interactivos"
+},
+{
+"codigo": "BE2-042",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E2",
+"nombre": "Zona de ejercicio"
+},
+{
+"codigo": "BE2-035",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E2",
+"nombre": "Cancha de tennis"
+},
+{
+"codigo": "BE2-037",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E2",
+"nombre": "Cancha de squash"
+},
+{
+"codigo": "BE2-066",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E2",
+"nombre": "Jardines"
+},
+{
+"codigo": "BE2-023",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E2",
+"nombre": "Splash park"
+},
+{
+"codigo": "BE2-030",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E2",
+"nombre": "Zona de entrenamiento funcional - trx"
+},
+{
+"codigo": "BE3-053",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E3",
+"nombre": "Club de Playa"
+},
+{
+"codigo": "BE3-021",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E3",
+"nombre": "Piscina adultos"
+},
+{
+"codigo": "BE3-031",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E3",
+"nombre": "Area de yoga y meditacion"
+},
+{
+"codigo": "BE3-049",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E3",
+"nombre": "Muelle"
+},
+{
+"codigo": "BE3-086",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E3",
+"nombre": "Playa Privada"
+},
+{
+"codigo": "BE4-021",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E4",
+"nombre": "Piscina adultos"
+},
+{
+"codigo": "BE4-023",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E4",
+"nombre": "Splash park"
+},
+{
+"codigo": "BE4-032",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E4",
+"nombre": "Parque infantil con juegos interactivos"
+},
+{
+"codigo": "BE4-034",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E4",
+"nombre": "Area de descanso"
+},
+{
+"codigo": "BE4-044",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E4",
+"nombre": "Putting green"
+},
+{
+"codigo": "BE4-054",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E4",
+"nombre": "BBQ"
+},
+{
+"codigo": "BE4-086",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E4",
+"nombre": "Playa Privada"
+},
+{
+"codigo": "BE5-038",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E5",
+"nombre": "Cancha de paddle"
+},
+{
+"codigo": "BE5-086",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E5",
+"nombre": "Playa Privada"
+},
+{
+"codigo": "BE6-086",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E6",
+"nombre": "Playa Privada"
+},
+{
+"codigo": "BE7-086",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E7",
+"nombre": "Playa Privada"
+},
+{
+"codigo": "BE8-045",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E8",
+"nombre": "Simulador de golf - trackman"
+},
+{
+"codigo": "BE8-068",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E8",
+"nombre": "Zona de reciclaje o compostaje"
+},
+{
+"codigo": "BE8-071",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E8",
+"nombre": "Parque pet-friendly"
+},
+{
+"codigo": "BE1-101",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E1",
+"nombre": "Privé 2"
+},
+{
+"codigo": "BE1-102",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E1",
+"nombre": "Privé 3"
+},
+{
+"codigo": "BE1-103",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E1",
+"nombre": "Kabo 1"
+},
+{
+"codigo": "BE1-104",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E1",
+"nombre": "Kabo 2"
+},
+{
+"codigo": "BE2-105",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E2",
+"nombre": "Privé 1"
+},
+{
+"codigo": "BE2-106",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E2",
+"nombre": "Privé 4"
+},
+{
+"codigo": "BE2-107",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E2",
+"nombre": "Kabo 3"
+},
+{
+"codigo": "BE2-108",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E2",
+"nombre": "Kabo 4"
+},
+{
+"codigo": "BE3-109",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E3",
+"nombre": "Kala 1"
+},
+{
+"codigo": "BE3-110",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E3",
+"nombre": "Kala 2"
+},
+{
+"codigo": "BE3-111",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E3",
+"nombre": "Kaliza 1"
+},
+{
+"codigo": "BE3-112",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E3",
+"nombre": "Kaliza 2"
+},
+{
+"codigo": "BE4-113",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E4",
+"nombre": "Kala 3"
+},
+{
+"codigo": "BE4-114",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E4",
+"nombre": "Kala 4"
+},
+{
+"codigo": "BE4-115",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E4",
+"nombre": "Kaliza 3"
+},
+{
+"codigo": "BE5-116",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E5",
+"nombre": "Isla Laguna"
+},
+{
+"codigo": "BE6-117",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E6",
+"nombre": "The Plaza"
+},
+{
+"codigo": "BE7-118",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E7",
+"nombre": "Vela Village"
+},
+{
+"codigo": "BE8-119",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E8",
+"nombre": "Zona de servicios + varios"
+},
+{
+"codigo": "BE9-120",
+"proyecto": "BAIA KRISTAL",
+"etapa": "E9",
+"nombre": "Futuro desarrollo"
+},
+{
+"codigo": "CE0-000",
+"proyecto": "MATIMBA CLUB",
+"etapa": "E0",
+"nombre": "General"
+},
+{
+"codigo": "CE2-002",
+"proyecto": "MATIMBA CLUB",
+"etapa": "E2",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "CE0-020",
+"proyecto": "MATIMBA CLUB",
+"etapa": "E0",
+"nombre": "Amenidades"
+},
+{
+"codigo": "CE1-023",
+"proyecto": "MATIMBA CLUB",
+"etapa": "E1",
+"nombre": "Splash park"
+},
+{
+"codigo": "CE1-038",
+"proyecto": "MATIMBA CLUB",
+"etapa": "E1",
+"nombre": "Cancha de paddle"
+},
+{
+"codigo": "CE1-058",
+"proyecto": "MATIMBA CLUB",
+"etapa": "E1",
+"nombre": "Kids Club"
+},
+{
+"codigo": "CE2-063",
+"proyecto": "MATIMBA CLUB",
+"etapa": "E2",
+"nombre": "Sala de reuniones"
+},
+{
+"codigo": "CE2-028",
+"proyecto": "MATIMBA CLUB",
+"etapa": "E2",
+"nombre": "Gimnasio dotado"
+},
+{
+"codigo": "CE2-065",
+"proyecto": "MATIMBA CLUB",
+"etapa": "E2",
+"nombre": "Zona lounge con bar"
+},
+{
+"codigo": "CE2-024",
+"proyecto": "MATIMBA CLUB",
+"etapa": "E2",
+"nombre": "Zona de jacuzzi"
+},
+{
+"codigo": "CE2-086",
+"proyecto": "MATIMBA CLUB",
+"etapa": "E2",
+"nombre": "Playa Privada"
+},
+{
+"codigo": "CE2-101",
+"proyecto": "MATIMBA CLUB",
+"etapa": "E2",
+"nombre": "Suites 101-202"
+},
+{
+"codigo": "CE2-102",
+"proyecto": "MATIMBA CLUB",
+"etapa": "E2",
+"nombre": "Suites 103-204"
+},
+{
+"codigo": "CE2-103",
+"proyecto": "MATIMBA CLUB",
+"etapa": "E2",
+"nombre": "Suites 105-206"
+},
+{
+"codigo": "CE2-104",
+"proyecto": "MATIMBA CLUB",
+"etapa": "E2",
+"nombre": "Suites 107-208"
+},
+{
+"codigo": "CE2-105",
+"proyecto": "MATIMBA CLUB",
+"etapa": "E2",
+"nombre": "Suites 109-210"
+},
+{
+"codigo": "CE2-106",
+"proyecto": "MATIMBA CLUB",
+"etapa": "E2",
+"nombre": "Suites 111-212"
+},
+{
+"codigo": "CE2-107",
+"proyecto": "MATIMBA CLUB",
+"etapa": "E2",
+"nombre": "Suites 113-214"
+},
+{
+"codigo": "CE2-108",
+"proyecto": "MATIMBA CLUB",
+"etapa": "E2",
+"nombre": "Suites 115-216"
+},
+{
+"codigo": "CE2-109",
+"proyecto": "MATIMBA CLUB",
+"etapa": "E2",
+"nombre": "Suites 117-218"
+},
+{
+"codigo": "CE2-110",
+"proyecto": "MATIMBA CLUB",
+"etapa": "E2",
+"nombre": "Suites 119-220"
+},
+{
+"codigo": "CE2-111",
+"proyecto": "MATIMBA CLUB",
+"etapa": "E2",
+"nombre": "Suites VIP"
+},
+{
+"codigo": "DE0-000",
+"proyecto": "MATIMBA LOTES",
+"etapa": "E0",
+"nombre": "General"
+},
+{
+"codigo": "DE2-002",
+"proyecto": "MATIMBA LOTES",
+"etapa": "E2",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "DE0-020",
+"proyecto": "MATIMBA LOTES",
+"etapa": "E0",
+"nombre": "Amenidades"
+},
+{
+"codigo": "DE1-051",
+"proyecto": "MATIMBA LOTES",
+"etapa": "E1",
+"nombre": "Porteria"
+},
+{
+"codigo": "EE0-000",
+"proyecto": "ALEGRA",
+"etapa": "E0",
+"nombre": "General"
+},
+{
+"codigo": "EE1-002",
+"proyecto": "ALEGRA",
+"etapa": "E1",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "EE2-002",
+"proyecto": "ALEGRA",
+"etapa": "E2",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "EE3-002",
+"proyecto": "ALEGRA",
+"etapa": "E3",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "EE4-002",
+"proyecto": "ALEGRA",
+"etapa": "E4",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "EE0-020",
+"proyecto": "ALEGRA",
+"etapa": "E0",
+"nombre": "Amenidades"
+},
+{
+"codigo": "EE1-050",
+"proyecto": "ALEGRA",
+"etapa": "E1",
+"nombre": "Salon social"
+},
+{
+"codigo": "EE1-054",
+"proyecto": "ALEGRA",
+"etapa": "E1",
+"nombre": "BBQ"
+},
+{
+"codigo": "EE1-070",
+"proyecto": "ALEGRA",
+"etapa": "E1",
+"nombre": "Senderos peatonales"
+},
+{
+"codigo": "EE1-051",
+"proyecto": "ALEGRA",
+"etapa": "E1",
+"nombre": "Porteria"
+},
+{
+"codigo": "EE2-087",
+"proyecto": "ALEGRA",
+"etapa": "E2",
+"nombre": "Cuartos técnicos y basuras"
+},
+{
+"codigo": "EE2-033",
+"proyecto": "ALEGRA",
+"etapa": "E2",
+"nombre": "Parque Biosaludable"
+},
+{
+"codigo": "EE2-021",
+"proyecto": "ALEGRA",
+"etapa": "E2",
+"nombre": "Piscina adultos"
+},
+{
+"codigo": "EE2-023",
+"proyecto": "ALEGRA",
+"etapa": "E2",
+"nombre": "Splash park"
+},
+{
+"codigo": "EE2-070",
+"proyecto": "ALEGRA",
+"etapa": "E2",
+"nombre": "Senderos peatonales"
+},
+{
+"codigo": "EE3-036",
+"proyecto": "ALEGRA",
+"etapa": "E3",
+"nombre": "Cancha multiple"
+},
+{
+"codigo": "EE3-070",
+"proyecto": "ALEGRA",
+"etapa": "E3",
+"nombre": "Senderos peatonales"
+},
+{
+"codigo": "EE3-067",
+"proyecto": "ALEGRA",
+"etapa": "E3",
+"nombre": "Zona Forestal"
+},
+{
+"codigo": "EE3-039",
+"proyecto": "ALEGRA",
+"etapa": "E3",
+"nombre": "Cancha de Volley playa"
+},
+{
+"codigo": "EE4-071",
+"proyecto": "ALEGRA",
+"etapa": "E4",
+"nombre": "Parque pet-friendly"
+},
+{
+"codigo": "EE4-028",
+"proyecto": "ALEGRA",
+"etapa": "E4",
+"nombre": "Gimnasio dotado"
+},
+{
+"codigo": "EE4-035",
+"proyecto": "ALEGRA",
+"etapa": "E4",
+"nombre": "Cancha de tennis"
+},
+{
+"codigo": "EE4-050",
+"proyecto": "ALEGRA",
+"etapa": "E4",
+"nombre": "Salon social"
+},
+{
+"codigo": "EE4-054",
+"proyecto": "ALEGRA",
+"etapa": "E4",
+"nombre": "BBQ"
+},
+{
+"codigo": "EE4-057",
+"proyecto": "ALEGRA",
+"etapa": "E4",
+"nombre": "Coworking"
+},
+{
+"codigo": "EE4-070",
+"proyecto": "ALEGRA",
+"etapa": "E4",
+"nombre": "Senderos peatonales"
+},
+{
+"codigo": "EE4-032",
+"proyecto": "ALEGRA",
+"etapa": "E4",
+"nombre": "Parque infantil con juegos interactivos"
+},
+{
+"codigo": "EE4-067",
+"proyecto": "ALEGRA",
+"etapa": "E4",
+"nombre": "Zona Forestal"
+},
+{
+"codigo": "EE1-101",
+"proyecto": "ALEGRA",
+"etapa": "E1",
+"nombre": "Torre 1"
+},
+{
+"codigo": "EE1-102",
+"proyecto": "ALEGRA",
+"etapa": "E1",
+"nombre": "Torre 2"
+},
+{
+"codigo": "EE2-103",
+"proyecto": "ALEGRA",
+"etapa": "E2",
+"nombre": "Torre 3"
+},
+{
+"codigo": "EE3-104",
+"proyecto": "ALEGRA",
+"etapa": "E3",
+"nombre": "Torre 4"
+},
+{
+"codigo": "EE4-105",
+"proyecto": "ALEGRA",
+"etapa": "E4",
+"nombre": "Torre 5"
+},
+{
+"codigo": "FE0-000",
+"proyecto": "KRISTAL BLU",
+"etapa": "E0",
+"nombre": "General"
+},
+{
+"codigo": "FE1-001",
+"proyecto": "KRISTAL BLU",
+"etapa": "E1",
+"nombre": "Crystal Lagoons"
+},
+{
+"codigo": "FE1-002",
+"proyecto": "KRISTAL BLU",
+"etapa": "E1",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "FE1-020",
+"proyecto": "KRISTAL BLU",
+"etapa": "E1",
+"nombre": "Amenidades"
+},
+{
+"codigo": "FE3-002",
+"proyecto": "KRISTAL BLU",
+"etapa": "E3",
+"nombre": "Disponible"
+},
+{
+"codigo": "FE4-002",
+"proyecto": "KRISTAL BLU",
+"etapa": "E4",
+"nombre": "Disponible"
+},
+{
+"codigo": "FE1-003",
+"proyecto": "KRISTAL BLU",
+"etapa": "E1",
+"nombre": "Disponible"
+},
+{
+"codigo": "FE1-101",
+"proyecto": "KRISTAL BLU",
+"etapa": "E1",
+"nombre": "Kalia 1"
+},
+{
+"codigo": "FE1-102",
+"proyecto": "KRISTAL BLU",
+"etapa": "E1",
+"nombre": "Kalia 2"
+},
+{
+"codigo": "FE1-103",
+"proyecto": "KRISTAL BLU",
+"etapa": "E1",
+"nombre": "Kalia 3"
+},
+{
+"codigo": "FE1-104",
+"proyecto": "KRISTAL BLU",
+"etapa": "E1",
+"nombre": "Kaan 1"
+},
+{
+"codigo": "FE1-105",
+"proyecto": "KRISTAL BLU",
+"etapa": "E1",
+"nombre": "Kaan 2"
+},
+{
+"codigo": "FE1-106",
+"proyecto": "KRISTAL BLU",
+"etapa": "E1",
+"nombre": "Kaan 3"
+},
+{
+"codigo": "FE2-107",
+"proyecto": "KRISTAL BLU",
+"etapa": "E2",
+"nombre": "Kaluna 1"
+},
+{
+"codigo": "FE2-108",
+"proyecto": "KRISTAL BLU",
+"etapa": "E2",
+"nombre": "Kaluna 2"
+},
+{
+"codigo": "FE2-109",
+"proyecto": "KRISTAL BLU",
+"etapa": "E2",
+"nombre": "Kaluna 3"
+},
+{
+"codigo": "FE3-110",
+"proyecto": "KRISTAL BLU",
+"etapa": "E3",
+"nombre": "Kyan 1"
+},
+{
+"codigo": "FE3-111",
+"proyecto": "KRISTAL BLU",
+"etapa": "E3",
+"nombre": "Kyan 2"
+},
+{
+"codigo": "FE3-112",
+"proyecto": "KRISTAL BLU",
+"etapa": "E3",
+"nombre": "Kyan 3"
+},
+{
+"codigo": "FE4-113",
+"proyecto": "KRISTAL BLU",
+"etapa": "E4",
+"nombre": "Kalm 1"
+},
+{
+"codigo": "GE0-000",
+"proyecto": "ALMAR",
+"etapa": "E0",
+"nombre": "General"
+},
+{
+"codigo": "GE1-001",
+"proyecto": "ALMAR",
+"etapa": "E1",
+"nombre": "Crystal Lagoons"
+},
+{
+"codigo": "GE1-002",
+"proyecto": "ALMAR",
+"etapa": "E1",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "GE2-002",
+"proyecto": "ALMAR",
+"etapa": "E2",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "GE1-020",
+"proyecto": "ALMAR",
+"etapa": "E1",
+"nombre": "Amenidades"
+},
+{
+"codigo": "GE1-101",
+"proyecto": "ALMAR",
+"etapa": "E1",
+"nombre": "Lote 16"
+},
+{
+"codigo": "GE1-102",
+"proyecto": "ALMAR",
+"etapa": "E1",
+"nombre": "Lote 21"
+},
+{
+"codigo": "GE2-103",
+"proyecto": "ALMAR",
+"etapa": "E2",
+"nombre": "Lote 50-51"
+},
+{
+"codigo": "HE0-000",
+"proyecto": "OLIV",
+"etapa": "E0",
+"nombre": "General"
+},
+{
+"codigo": "HE1-002",
+"proyecto": "OLIV",
+"etapa": "E1",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "HE2-002",
+"proyecto": "OLIV",
+"etapa": "E2",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "HE3-002",
+"proyecto": "OLIV",
+"etapa": "E3",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "HE4-002",
+"proyecto": "OLIV",
+"etapa": "E4",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "HE5-002",
+"proyecto": "OLIV",
+"etapa": "E5",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "HE6-002",
+"proyecto": "OLIV",
+"etapa": "E6",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "HE7-002",
+"proyecto": "OLIV",
+"etapa": "E7",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "HE8-002",
+"proyecto": "OLIV",
+"etapa": "E8",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "HE9-002",
+"proyecto": "OLIV",
+"etapa": "E9",
+"nombre": "Urbanismo"
+},
+{
+"codigo": "HE1-020",
+"proyecto": "OLIV",
+"etapa": "E1",
+"nombre": "Amenidades"
+},
+{
+"codigo": "HE1-032",
+"proyecto": "OLIV",
+"etapa": "E1",
+"nombre": "Parque infantil con juegos interactivos"
+},
+{
+"codigo": "HE1-036",
+"proyecto": "OLIV",
+"etapa": "E1",
+"nombre": "Cancha multiple"
+},
+{
+"codigo": "HE1-051",
+"proyecto": "OLIV",
+"etapa": "E1",
+"nombre": "Porteria"
+},
+{
+"codigo": "HE2-028",
+"proyecto": "OLIV",
+"etapa": "E2",
+"nombre": "Gimnasio dotado"
+},
+{
+"codigo": "HE2-031",
+"proyecto": "OLIV",
+"etapa": "E2",
+"nombre": "Area de yoga y meditacion"
+},
+{
+"codigo": "HE2-038",
+"proyecto": "OLIV",
+"etapa": "E2",
+"nombre": "Cancha de paddle"
+},
+{
+"codigo": "HE2-050",
+"proyecto": "OLIV",
+"etapa": "E2",
+"nombre": "Salon social"
+},
+{
+"codigo": "HE2-023",
+"proyecto": "OLIV",
+"etapa": "E2",
+"nombre": "Splash park"
+},
+{
+"codigo": "HE2-021",
+"proyecto": "OLIV",
+"etapa": "E2",
+"nombre": "Piscina adultos"
+},
+{
+"codigo": "HE4-032",
+"proyecto": "OLIV",
+"etapa": "E4",
+"nombre": "Parque infantil con juegos interactivos"
+},
+{
+"codigo": "HE4-047",
+"proyecto": "OLIV",
+"etapa": "E4",
+"nombre": "Skate park"
+},
+{
+"codigo": "HE4-050",
+"proyecto": "OLIV",
+"etapa": "E4",
+"nombre": "Salon social"
+},
+{
+"codigo": "HE5-031",
+"proyecto": "OLIV",
+"etapa": "E5",
+"nombre": "Area de yoga y meditacion"
+},
+{
+"codigo": "HE5-083",
+"proyecto": "OLIV",
+"etapa": "E5",
+"nombre": "Chef Kitchen"
+},
+{
+"codigo": "HE5-061",
+"proyecto": "OLIV",
+"etapa": "E5",
+"nombre": "Sala de Videojuegos"
+},
+{
+"codigo": "HE6-021",
+"proyecto": "OLIV",
+"etapa": "E6",
+"nombre": "Piscina adultos"
+},
+{
+"codigo": "HE6-050",
+"proyecto": "OLIV",
+"etapa": "E6",
+"nombre": "Salon social"
+},
+{
+"codigo": "HE6-023",
+"proyecto": "OLIV",
+"etapa": "E6",
+"nombre": "Splash park"
+},
+{
+"codigo": "HE7-071",
+"proyecto": "OLIV",
+"etapa": "E7",
+"nombre": "Parque pet-friendly"
+},
+{
+"codigo": "HE7-080",
+"proyecto": "OLIV",
+"etapa": "E7",
+"nombre": "Car wash"
+},
+{
+"codigo": "HE8-055",
+"proyecto": "OLIV",
+"etapa": "E8",
+"nombre": "Zona de picnic"
+},
+{
+"codigo": "HE8-054",
+"proyecto": "OLIV",
+"etapa": "E8",
+"nombre": "BBQ"
+},
+{
+"codigo": "HE8-057",
+"proyecto": "OLIV",
+"etapa": "E8",
+"nombre": "Coworking"
+},
+{
+"codigo": "HE9-073",
+"proyecto": "OLIV",
+"etapa": "E9",
+"nombre": "Zona de avistamiento de aves"
+},
+{
+"codigo": "HE9-077",
+"proyecto": "OLIV",
+"etapa": "E9",
+"nombre": "Parqueaderos con cargadores electricos"
+},
+{
+"codigo": "HE0-100",
+"proyecto": "OLIV",
+"etapa": "E0",
+"nombre": "Torres/Unidades/Edificios"
+},
+{
+"codigo": "HE1-101",
+"proyecto": "OLIV",
+"etapa": "E1",
+"nombre": "Liva 1"
+},
+{
+"codigo": "HE2-102",
+"proyecto": "OLIV",
+"etapa": "E2",
+"nombre": "Seiva 3"
+},
+{
+"codigo": "HE3-103",
+"proyecto": "OLIV",
+"etapa": "E3",
+"nombre": "Liva 2"
+},
+{
+"codigo": "HE4-104",
+"proyecto": "OLIV",
+"etapa": "E4",
+"nombre": "Seiva 2"
+},
+{
+"codigo": "HE5-105",
+"proyecto": "OLIV",
+"etapa": "E5",
+"nombre": "Liva 3"
+},
+{
+"codigo": "HE6-106",
+"proyecto": "OLIV",
+"etapa": "E6",
+"nombre": "Seiva 4"
+},
+{
+"codigo": "HE7-107",
+"proyecto": "OLIV",
+"etapa": "E7",
+"nombre": "Liva 4"
+},
+{
+"codigo": "HE8-108",
+"proyecto": "OLIV",
+"etapa": "E8",
+"nombre": "Seiva 1"
+},
+{
+"codigo": "HE9-109",
+"proyecto": "OLIV",
+"etapa": "E9",
+"nombre": "Liva 5"
+}
+]

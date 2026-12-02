@@ -110,7 +110,7 @@ export function FrenteDetallePage() {
   // y se edita/guarda una a la vez según la pestaña activa (categoriaTab).
   const [aprobadores, setAprobadores] = useState({ DIRECTA: null, INDIRECTA: null });
   const [categoriaTab, setCategoriaTab] = useState('INDIRECTA');
-  const [datosForm, setDatosForm] = useState({ nombre: '', etapa: '', proyecto_id: '' });
+  const [datosForm, setDatosForm] = useState({ nombre: '', etapa: '', proyecto_id: '', codigo: '' });
   // Las personas de cada frente son independientes entre Directa e Indirecta (2026-11-20): se edita la de la pestaña activa.
   const [usuariosPorCategoria, setUsuariosPorCategoria] = useState({ DIRECTA: [], INDIRECTA: [] });
   const usuarioIds = usuariosPorCategoria[categoriaTab];
@@ -123,7 +123,7 @@ export function FrenteDetallePage() {
     Promise.all([getFrente(id), listUsuarios(), listProyectos(), getAprobadorFrente(id, 'DIRECTA'), getAprobadorFrente(id, 'INDIRECTA'), listDesvios(), listRoles()])
       .then(([frenteRes, usuariosRes, proyectosRes, aprobadorDirectaRes, aprobadorIndirectaRes, desviosRes, rolesRes]) => {
         setFrente(frenteRes.data);
-        setDatosForm({ nombre: frenteRes.data.nombre, etapa: frenteRes.data.etapa ?? '', proyecto_id: frenteRes.data.proyecto_id });
+        setDatosForm({ nombre: frenteRes.data.nombre, etapa: frenteRes.data.etapa ?? '', proyecto_id: frenteRes.data.proyecto_id, codigo: frenteRes.data.codigo ?? '' });
         const asignadas = (cat) => frenteRes.data.asignaciones.filter((a) => a.categoria === cat).map((a) => a.usuario_id);
         setUsuariosPorCategoria({ DIRECTA: asignadas('DIRECTA'), INDIRECTA: asignadas('INDIRECTA') });
         setUsuarios(usuariosRes.data);
@@ -153,10 +153,15 @@ export function FrenteDetallePage() {
 
   async function guardarDatos(e) {
     e.preventDefault();
+    // Misma regla que frente.schema.js (el 422 del backend solo diría "Datos inválidos").
+    if (datosForm.codigo.trim() && !/^[A-Z]E\d-\d{3}$/.test(datosForm.codigo.trim())) {
+      setError('El código de obra va como BE3-111: letra del proyecto, E y etapa, guion y 3 dígitos.');
+      return;
+    }
     setGuardando('datos');
     setError(null);
     try {
-      await updateFrente(id, { nombre: datosForm.nombre, etapa: datosForm.etapa ? Number(datosForm.etapa) : null, proyecto_id: Number(datosForm.proyecto_id) });
+      await updateFrente(id, { nombre: datosForm.nombre, etapa: datosForm.etapa ? Number(datosForm.etapa) : null, proyecto_id: Number(datosForm.proyecto_id), codigo: datosForm.codigo.trim() || null });
       cargar();
     } catch (err) {
       setError(err.message);
@@ -228,7 +233,7 @@ export function FrenteDetallePage() {
         iniciales={iniciales(frente.nombre)}
         titulo={frente.nombre}
         pildora={<Pildora>{personas === 1 ? '1 persona' : `${personas} personas`}</Pildora>}
-        meta={[proyectoNombre, frente.etapa != null ? `Etapa ${frente.etapa}` : null].filter(Boolean).join(' · ')}
+        meta={[frente.codigo, proyectoNombre, frente.etapa != null ? `Etapa ${frente.etapa}` : null].filter(Boolean).join(' · ')}
       />
 
       {error && (
@@ -255,6 +260,9 @@ export function FrenteDetallePage() {
           </Field>
           <Field label="Etapa">
             {(fp) => <TextInput {...fp} className={campoFicha} type="number" placeholder="Ej.: 1" value={datosForm.etapa} onChange={(e) => setDatosForm({ ...datosForm, etapa: e.target.value })} />}
+          </Field>
+          <Field label="Código de obra">
+            {(fp) => <TextInput {...fp} className={campoFicha} placeholder="Ej.: BE3-111" title="Código de obra del SGC; lo usan las evaluaciones de contratistas" maxLength={7} value={datosForm.codigo} onChange={(e) => setDatosForm({ ...datosForm, codigo: e.target.value.toUpperCase() })} />}
           </Field>
           <Button type="submit" variant="secondary" disabled={guardando === 'datos'}>
             {guardando === 'datos' ? 'Guardando…' : 'Guardar'}
