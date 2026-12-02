@@ -269,7 +269,7 @@ export function FrenteDetallePage() {
           </div>
           <div className={styles.row}>
             <Field className="fieldMd" label="Nombre" required>
-              {(p) => <TextInput {...p} value={datosForm.nombre} onChange={(e) => setDatosForm({ ...datosForm, nombre: e.target.value })} required />}
+              {(p) => <TextInput {...p} placeholder="Ej.: KALIZA 1" value={datosForm.nombre} onChange={(e) => setDatosForm({ ...datosForm, nombre: e.target.value })} required />}
             </Field>
             <Field className="fieldMd" label="Proyecto" required>
               {(p) => (
@@ -283,7 +283,7 @@ export function FrenteDetallePage() {
               )}
             </Field>
             <Field className="fieldMd" label="Etapa">
-              {(p) => <TextInput {...p} type="number" value={datosForm.etapa} onChange={(e) => setDatosForm({ ...datosForm, etapa: e.target.value })} />}
+              {(p) => <TextInput {...p} type="number" placeholder="Ej.: 1" value={datosForm.etapa} onChange={(e) => setDatosForm({ ...datosForm, etapa: e.target.value })} />}
             </Field>
           </div>
           <div className={styles.actions}>

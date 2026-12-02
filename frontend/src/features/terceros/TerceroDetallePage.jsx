@@ -31,15 +31,15 @@ const DATOS_REQUERIDOS = [
 const CONTACT_FIELDS = ['nit', 'representanteLegal', 'cedulaRepresentante', 'correoFirma', 'direccionRepresentante', 'telefonoRepresentante', 'nombreContacto', 'telefonoContacto', 'correoContacto'];
 
 const CAMPOS_FORM = [
-  ['nit', 'NIT'],
-  ['representanteLegal', 'Representante legal'],
-  ['cedulaRepresentante', 'Cédula del RL'],
-  ['correoFirma', 'Correo de firma', 'email'],
-  ['direccionRepresentante', 'Dirección del RL'],
-  ['telefonoRepresentante', 'Teléfono del RL'],
-  ['nombreContacto', 'Nombre de contacto'],
-  ['telefonoContacto', 'Teléfono de contacto'],
-  ['correoContacto', 'Correo de contacto', 'email'],
+  ['nit', 'NIT', 'text', '900123456-7'],
+  ['representanteLegal', 'Representante legal', 'text', 'Nombre completo'],
+  ['cedulaRepresentante', 'Cédula del RL', 'text', 'Ej.: 1047123456'],
+  ['correoFirma', 'Correo de firma', 'email', 'firma@empresa.com'],
+  ['direccionRepresentante', 'Dirección del RL', 'text', 'Calle, número y ciudad'],
+  ['telefonoRepresentante', 'Teléfono del RL', 'text', 'Ej.: 300 123 4567'],
+  ['nombreContacto', 'Nombre de contacto', 'text', 'Persona de contacto comercial'],
+  ['telefonoContacto', 'Teléfono de contacto', 'text', 'Ej.: 300 123 4567'],
+  ['correoContacto', 'Correo de contacto', 'email', 'contacto@empresa.com'],
 ];
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -255,9 +255,9 @@ export function TerceroDetallePage() {
             <form className={p.card} onSubmit={guardarContacto}>
               <h2 className={p.cardTitle}>Representante legal y contacto</h2>
               <div className={extra.formGrid}>
-                {CAMPOS_FORM.map(([campo, label, tipo]) => (
+                {CAMPOS_FORM.map(([campo, label, tipo, ejemplo]) => (
                   <Field key={campo} label={label}>
-                    {(a) => <TextInput {...a} type={tipo ?? 'text'} value={contactoForm[campo] ?? ''} onChange={(e) => setContactoForm({ ...contactoForm, [campo]: e.target.value })} />}
+                    {(a) => <TextInput {...a} type={tipo} placeholder={ejemplo} value={contactoForm[campo] ?? ''} onChange={(e) => setContactoForm({ ...contactoForm, [campo]: e.target.value })} />}
                   </Field>
                 ))}
               </div>

@@ -119,10 +119,10 @@ export function NuevoTerceroPage() {
           </div>
           <div className={styles.row}>
             <Field className="fieldMd" label="Razón social" required error={errores.razonSocial}>
-              {(p) => <TextInput {...p} value={form.razonSocial} onChange={(e) => handleChange('razonSocial', e.target.value)} />}
+              {(p) => <TextInput {...p} placeholder="Ej.: Construcciones del Caribe S.A.S" value={form.razonSocial} onChange={(e) => handleChange('razonSocial', e.target.value)} />}
             </Field>
             <Field className="fieldMd" label="NIT" required error={errores.nit} helper="Formato: 900123456-7">
-              {(p) => <TextInput {...p} value={form.nit} onChange={(e) => handleChange('nit', e.target.value)} />}
+              {(p) => <TextInput {...p} placeholder="900123456-7" value={form.nit} onChange={(e) => handleChange('nit', e.target.value)} />}
             </Field>
             <Field className="fieldMd" label="Tipo de contrato" required error={errores.tipoContrato}>
               {(p) => (
@@ -145,19 +145,19 @@ export function NuevoTerceroPage() {
           </div>
           <div className={styles.row}>
             <Field className="fieldMd" label="Nombre del representante legal" required error={errores.representanteLegal}>
-              {(p) => <TextInput {...p} value={form.representanteLegal} onChange={(e) => handleChange('representanteLegal', e.target.value)} />}
+              {(p) => <TextInput {...p} placeholder="Nombre completo" value={form.representanteLegal} onChange={(e) => handleChange('representanteLegal', e.target.value)} />}
             </Field>
             <Field className="fieldMd" label="Cédula del RL" required error={errores.cedulaRepresentante}>
-              {(p) => <TextInput {...p} value={form.cedulaRepresentante} onChange={(e) => handleChange('cedulaRepresentante', e.target.value)} />}
+              {(p) => <TextInput {...p} placeholder="Ej.: 1047123456" value={form.cedulaRepresentante} onChange={(e) => handleChange('cedulaRepresentante', e.target.value)} />}
             </Field>
             <Field className="fieldMd" label="Correo para firma" required error={errores.correoFirma}>
-              {(p) => <TextInput {...p} type="email" value={form.correoFirma} onChange={(e) => handleChange('correoFirma', e.target.value)} />}
+              {(p) => <TextInput {...p} type="email" placeholder="firma@empresa.com" value={form.correoFirma} onChange={(e) => handleChange('correoFirma', e.target.value)} />}
             </Field>
             <Field className="fieldMd" label="Dirección del RL" required error={errores.direccionRepresentante}>
-              {(p) => <TextInput {...p} value={form.direccionRepresentante} onChange={(e) => handleChange('direccionRepresentante', e.target.value)} />}
+              {(p) => <TextInput {...p} placeholder="Calle, número y ciudad" value={form.direccionRepresentante} onChange={(e) => handleChange('direccionRepresentante', e.target.value)} />}
             </Field>
             <Field className="fieldMd" label="Teléfono del RL" required error={errores.telefonoRepresentante}>
-              {(p) => <TextInput {...p} value={form.telefonoRepresentante} onChange={(e) => handleChange('telefonoRepresentante', e.target.value)} />}
+              {(p) => <TextInput {...p} placeholder="Ej.: 300 123 4567" value={form.telefonoRepresentante} onChange={(e) => handleChange('telefonoRepresentante', e.target.value)} />}
             </Field>
           </div>
         </section>
@@ -169,13 +169,13 @@ export function NuevoTerceroPage() {
           </div>
           <div className={styles.row}>
             <Field className="fieldMd" label="Nombre del contacto">
-              {(p) => <TextInput {...p} value={form.nombreContacto} onChange={(e) => handleChange('nombreContacto', e.target.value)} />}
+              {(p) => <TextInput {...p} placeholder="Persona de contacto comercial" value={form.nombreContacto} onChange={(e) => handleChange('nombreContacto', e.target.value)} />}
             </Field>
             <Field className="fieldMd" label="Teléfono del contacto">
-              {(p) => <TextInput {...p} value={form.telefonoContacto} onChange={(e) => handleChange('telefonoContacto', e.target.value)} />}
+              {(p) => <TextInput {...p} placeholder="Ej.: 300 123 4567" value={form.telefonoContacto} onChange={(e) => handleChange('telefonoContacto', e.target.value)} />}
             </Field>
             <Field className="fieldMd" label="Correo del contacto">
-              {(p) => <TextInput {...p} type="email" value={form.correoContacto} onChange={(e) => handleChange('correoContacto', e.target.value)} />}
+              {(p) => <TextInput {...p} type="email" placeholder="contacto@empresa.com" value={form.correoContacto} onChange={(e) => handleChange('correoContacto', e.target.value)} />}
             </Field>
           </div>
         </section>

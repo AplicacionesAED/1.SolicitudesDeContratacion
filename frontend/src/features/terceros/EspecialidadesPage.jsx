@@ -210,7 +210,7 @@ export function EspecialidadesPage() {
             {(p) => <TextInput {...p} placeholder="Nombre" value={nuevo.nombre} onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })} required />}
           </Field>
           <Field className="fieldMd" label="Descripción (opcional)">
-            {(p) => <TextInput {...p} value={nuevo.descripcion} onChange={(e) => setNuevo({ ...nuevo, descripcion: e.target.value })} />}
+            {(p) => <TextInput {...p} placeholder="Para qué sirve esta especialidad" value={nuevo.descripcion} onChange={(e) => setNuevo({ ...nuevo, descripcion: e.target.value })} />}
           </Field>
           <Button type="submit" variant="primary" disabled={procesando || !nuevo.nombre.trim()}>
             Agregar
@@ -258,8 +258,8 @@ export function EspecialidadesPage() {
                   <tr key={e.id}>
                     <td>
                       <div className={extra.agregar}>
-                        <Field className="fieldMd" label="Nombre">{(p) => <TextInput {...p} value={form.nombre} onChange={(ev) => setForm({ ...form, nombre: ev.target.value })} />}</Field>
-                        <Field className="fieldMd" label="Descripción">{(p) => <TextInput {...p} value={form.descripcion} onChange={(ev) => setForm({ ...form, descripcion: ev.target.value })} />}</Field>
+                        <Field className="fieldMd" label="Nombre">{(p) => <TextInput {...p} placeholder="Nombre de la especialidad" value={form.nombre} onChange={(ev) => setForm({ ...form, nombre: ev.target.value })} />}</Field>
+                        <Field className="fieldMd" label="Descripción">{(p) => <TextInput {...p} placeholder="Para qué sirve esta especialidad" value={form.descripcion} onChange={(ev) => setForm({ ...form, descripcion: ev.target.value })} />}</Field>
                       </div>
                     </td>
                     <td />

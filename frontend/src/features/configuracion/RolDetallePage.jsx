@@ -123,7 +123,7 @@ export function RolDetallePage() {
           </div>
           <div className={styles.row}>
             <Field className={styles.fieldMd} label="Nombre del rol" required>
-              {(fp) => <TextInput {...fp} value={nombreEditado} onChange={(e) => setNombreEditado(e.target.value)} />}
+              {(fp) => <TextInput {...fp} placeholder="Ej.: Director de Obra" value={nombreEditado} onChange={(e) => setNombreEditado(e.target.value)} />}
             </Field>
             <Field className={styles.fieldMd} label="Solicitudes que ve" helper="Dentro de una sección de Solicitudes a la que ya tiene acceso, cuáles filas puede ver.">
               {(fp) => (

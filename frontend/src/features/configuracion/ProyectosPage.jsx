@@ -154,10 +154,10 @@ export function ProyectosPage() {
                 editandoId === p.id ? (
                   <tr key={p.id}>
                     <td>
-                      <Field label="Nombre">{(fp) => <TextInput {...fp} value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} />}</Field>
+                      <Field label="Nombre">{(fp) => <TextInput {...fp} placeholder="Nombre del proyecto" value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} />}</Field>
                     </td>
                     <td>
-                      <Field label="Código">{(fp) => <TextInput {...fp} value={form.codigo_consecutivo} onChange={(e) => setForm({ ...form, codigo_consecutivo: e.target.value })} />}</Field>
+                      <Field label="Código">{(fp) => <TextInput {...fp} placeholder="Ej.: BK" value={form.codigo_consecutivo} onChange={(e) => setForm({ ...form, codigo_consecutivo: e.target.value })} />}</Field>
                     </td>
                     <td>{estadoBadge(p.activo)}</td>
                     <td>
@@ -199,10 +199,10 @@ export function ProyectosPage() {
         </div>
         <div className={styles.row}>
           <Field className="fieldMd" label="Nombre" required>
-            {(p) => <TextInput {...p} value={nuevo.nombre} onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })} required />}
+            {(p) => <TextInput {...p} placeholder="Ej.: Baia Kristal" value={nuevo.nombre} onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })} required />}
           </Field>
           <Field className="fieldMd" label="Código consecutivo">
-            {(p) => <TextInput {...p} value={nuevo.codigo_consecutivo} onChange={(e) => setNuevo({ ...nuevo, codigo_consecutivo: e.target.value })} />}
+            {(p) => <TextInput {...p} placeholder="Ej.: BK" value={nuevo.codigo_consecutivo} onChange={(e) => setNuevo({ ...nuevo, codigo_consecutivo: e.target.value })} />}
           </Field>
         </div>
         <div className={styles.actions}>

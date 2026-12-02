@@ -67,7 +67,7 @@ export function RolFormPage() {
           </div>
           <div className={styles.row}>
             <Field className={styles.fieldMd} label="Nombre del rol" required error={fieldErrors.nombre?.[0]}>
-              {(fp) => <TextInput {...fp} value={nombre} onChange={(e) => setNombre(e.target.value)} />}
+              {(fp) => <TextInput {...fp} placeholder="Ej.: Director de Obra" value={nombre} onChange={(e) => setNombre(e.target.value)} />}
             </Field>
             <Field className={styles.fieldMd} label="Solicitudes que ve" helper="Dentro de una sección de Solicitudes a la que ya tiene acceso, cuáles filas puede ver.">
               {(fp) => (

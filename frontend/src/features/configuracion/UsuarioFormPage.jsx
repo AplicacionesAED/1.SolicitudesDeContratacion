@@ -161,18 +161,18 @@ export function UsuarioFormPage() {
           </div>
           <div className={styles.row}>
             <Field className={styles.fieldLg} label="Nombre" required error={fieldErrors.nombre?.[0]}>
-              {(fp) => <TextInput {...fp} value={form.nombre} onChange={(e) => setField('nombre', e.target.value)} required />}
+              {(fp) => <TextInput {...fp} placeholder="Nombre y apellido" value={form.nombre} onChange={(e) => setField('nombre', e.target.value)} required />}
             </Field>
             <Field className={styles.fieldLg} label="Correo" required={esNuevo} error={fieldErrors.email?.[0]}>
-              {(fp) => <TextInput {...fp} type="email" value={form.email} onChange={(e) => setField('email', e.target.value)} required={esNuevo} disabled={!esNuevo} />}
+              {(fp) => <TextInput {...fp} type="email" placeholder="nombre@aed.com.co" value={form.email} onChange={(e) => setField('email', e.target.value)} required={esNuevo} disabled={!esNuevo} />}
             </Field>
           </div>
           <div className={styles.row}>
             <Field className={styles.fieldLg} label="Cargo">
-              {(fp) => <TextInput {...fp} value={form.cargo} onChange={(e) => setField('cargo', e.target.value)} />}
+              {(fp) => <TextInput {...fp} placeholder="Ej.: Residente de Obra" value={form.cargo} onChange={(e) => setField('cargo', e.target.value)} />}
             </Field>
             <Field className={styles.fieldLg} label="Teléfono">
-              {(fp) => <TextInput {...fp} value={form.telefono} onChange={(e) => setField('telefono', e.target.value)} />}
+              {(fp) => <TextInput {...fp} placeholder="Ej.: 300 123 4567" value={form.telefono} onChange={(e) => setField('telefono', e.target.value)} />}
             </Field>
           </div>
         </section>

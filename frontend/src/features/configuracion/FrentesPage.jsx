@@ -202,7 +202,7 @@ export function FrentesPage() {
         </div>
         <div className={styles.row}>
           <Field className="fieldMd" label="Nombre" required>
-            {(p) => <TextInput {...p} value={nuevo.nombre} onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })} required />}
+            {(p) => <TextInput {...p} placeholder="Ej.: KALIZA 1" value={nuevo.nombre} onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })} required />}
           </Field>
           <Field className="fieldMd" label="Proyecto" required>
             {(p) => (
@@ -217,7 +217,7 @@ export function FrentesPage() {
             )}
           </Field>
           <Field className="fieldMd" label="Etapa">
-            {(p) => <TextInput {...p} type="number" value={nuevo.etapa} onChange={(e) => setNuevo({ ...nuevo, etapa: e.target.value })} />}
+            {(p) => <TextInput {...p} type="number" placeholder="Ej.: 1" value={nuevo.etapa} onChange={(e) => setNuevo({ ...nuevo, etapa: e.target.value })} />}
           </Field>
         </div>
         <div className={styles.actions}>
