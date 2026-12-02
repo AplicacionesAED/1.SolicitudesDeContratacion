@@ -15,10 +15,11 @@ import { NotificacionesBell } from './NotificacionesBell.jsx';
 import { Buscador } from './Buscador.jsx';
 import styles from './AppShell.module.css';
 
-// Pantallas de trabajo denso: el menu se oculta para ganar ancho (detalle, formularios e importes de solicitudes, diagrama y
+// Pantallas de trabajo denso: el menu se oculta para ganar ancho (detalle, formularios -- no el selector de tipo -- e importes de
+// solicitudes, diagrama y
 // detalle de un workflow; la lista de workflows lo conserva).
 const RUTAS_SIN_SIDEBAR = [
-  /^\/solicitudes-(directas|indirectas)\/nueva(\/[^/]+)?$/,
+  /^\/solicitudes-(directas|indirectas)\/nueva\/[^/]+$/,
   /^\/solicitudes-(directas|indirectas)\/importar-historico$/,
   /^\/solicitudes\/importar-historico$/,
   /^\/solicitudes\/[^/]+\/editar$/,
