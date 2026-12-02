@@ -8,9 +8,10 @@ import { Send, CheckCircle, FileText, PenLine, ClipboardCheck, ThumbsUp, Star, R
 import { ESTADO_LABELS } from '../../utils/solicitudes.js';
 import styles from './Solicitudes.module.css';
 
+// "18 nov 2026" (rediseno 2026-12-02, mockup del detalle; antes 18/11/2026).
 function formatDate(date) {
   if (!date) return '';
-  return new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(date));
+  return new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(date)).replace(/ de /g, ' ').replace('.', '');
 }
 
 // Cada paso: qué acción del historial lo marca completado (null = se deriva
@@ -67,9 +68,17 @@ const WORKFLOW_STEPS_DIRECTA = [
 
 const SIDE_STATES = ['DEVUELTA', 'EN_REVISION', 'BORRADOR'];
 
+// Paso que sigue al estado actual en el flujo de la categoría (para el "Después pasa a …" de la franja del detalle).
+export function siguientePasoFlujo(categoria, estado) {
+  const pasos = categoria === 'DIRECTA' ? WORKFLOW_STEPS_DIRECTA : WORKFLOW_STEPS;
+  const idx = pasos.findIndex((p) => p.activeStates.includes(estado));
+  if (idx < 0) return null;
+  return pasos.slice(idx + 1).find((p) => !p.optional)?.label ?? null;
+}
+
 // `concepto`: { valor: 'OK' | null, por, nota } -- el OK del revisor de Compras (solo informativo). Se marca sobre el círculo del
 // paso "Compras y Contrataciones" con un check.
-export function EstadoTimeline({ estadoActual, historial = [], importadoHistorico = false, numeroOtrosi, categoria, concepto = null }) {
+export function EstadoTimeline({ estadoActual, historial = [], importadoHistorico = false, numeroOtrosi, categoria, concepto = null, diasEnPaso = null, enPoderDe = null }) {
   if (importadoHistorico) {
     return (
       <div className={styles.stepperCard}>
@@ -115,10 +124,21 @@ export function EstadoTimeline({ estadoActual, historial = [], importadoHistoric
   // WORKFLOW_STEPS_DIRECTA más arriba) -- ya no alcanza con filtrar
   // "Director Técnico" del de Indirecta, la secuencia real difiere.
   const pasos = categoria === 'DIRECTA' ? WORKFLOW_STEPS_DIRECTA : WORKFLOW_STEPS;
+  // Pasos que se muestran en el conteo "Paso N de M" (Director Técnico solo cuenta si aplica) y hasta dónde va la línea azul.
+  const idxActual = pasos.findIndex((p) => p.activeStates.includes(estadoActual));
+  const visibles = pasos.filter((p, i) => !p.optional || i === idxActual || historial.some((h) => h.accion === p.completionAction));
+  const numeroPaso = idxActual >= 0 ? visibles.indexOf(pasos[idxActual]) + 1 : 0;
+  const n = pasos.length;
+  const avance = idxActual > 0 ? idxActual / (n - 1) : 0;
 
   return (
     <div className={styles.stepperCard}>
-      <h3 className={styles.stepperTitle}>Progreso del flujo</h3>
+      <div className={styles.stepperHead}>
+        <h3 className={styles.stepperTitle}>Progreso del flujo</h3>
+        {numeroPaso > 0 && !isSideState && (
+          <span className={styles.stepperPasoN}>Paso {numeroPaso} de {visibles.length} · flujo de {categoria === 'DIRECTA' ? 'Directas' : 'Indirectas'}</span>
+        )}
+      </div>
 
       {isSideState && (
         <div
@@ -135,7 +155,8 @@ export function EstadoTimeline({ estadoActual, historial = [], importadoHistoric
       )}
 
       <div className={styles.stepperWrap}>
-        <div className={styles.stepperConnector} aria-hidden="true" />
+        <div className={styles.stepperConnector} style={{ left: `${50 / n}%`, right: `${50 / n}%` }} aria-hidden="true" />
+        {avance > 0 && !isSideState && <div className={styles.stepperConnectorAvance} style={{ left: `${50 / n}%`, width: `${avance * (100 - 100 / n)}%` }} aria-hidden="true" />}
         <ol className={styles.stepperList}>
           {pasos.map((step, idx) => {
             const Icon = step.icon;
@@ -193,6 +214,8 @@ export function EstadoTimeline({ estadoActual, historial = [], importadoHistoric
                 <span className={`${styles.stepperLabel} ${labelClass}`}>{step.label}</span>
                 {date && <span className={styles.stepperDate}>{date}</span>}
                 {userName && <span className={styles.stepperUser}>{userName}</span>}
+                {isCurrent && diasEnPaso != null && <span className={styles.stepperDate}>{diasEnPaso === 0 ? 'desde hoy' : `hace ${diasEnPaso} día${diasEnPaso === 1 ? '' : 's'}`}</span>}
+                {isCurrent && enPoderDe && <span className={styles.stepperDate}>en poder de {enPoderDe}</span>}
                 {mostrarConcepto && <span className={`${styles.stepperConcepto} ${styles.stepperConceptoTextoOk}`}>Revisión: OK</span>}
               </li>
             );

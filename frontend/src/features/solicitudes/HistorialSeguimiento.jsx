@@ -106,7 +106,7 @@ export function HistorialSeguimiento({ historial = [] }) {
                       <strong>{accionLabel(entry)}</strong>
                       <span className={h.hora}>{horaDe(entry.fecha)}</span>
                     </div>
-                    {entry.usuario?.nombre && <p className={h.quien}>{entry.usuario.nombre}</p>}
+                    {entry.usuario?.nombre && <p className={h.quien}>{[entry.usuario.nombre, entry.usuario.cargo].filter(Boolean).join(' · ')}</p>}
                     {entry.nota && <p className={`${h.nota} ${h[`nota_${tipo}`]}`}>“{entry.nota}”</p>}
                     {estadoDestino && (
                       <p className={h.estado}>

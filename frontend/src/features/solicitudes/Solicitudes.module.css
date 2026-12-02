@@ -453,10 +453,29 @@ select.celdaInput.celdaSelect:not([size]) {
   color: var(--color-ink-secondary);
   text-align: center;
   line-height: 1.25;
-  max-width: 100px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* El nombre completo, en dos líneas si hace falta (rediseno 2026-12-02; antes se cortaba con "…"). */
+  max-width: 130px;
+}
+
+/* Encabezado del progreso: titulo + "Paso N de M · flujo de …", y la linea azul hasta el paso actual. */
+.stepperHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.stepperPasoN {
+  color: var(--color-ink-muted);
+  font-size: var(--text-data-size);
+}
+
+.stepperConnectorAvance {
+  position: absolute;
+  top: 20px;
+  height: 2px;
+  background: var(--color-primary);
 }
 
 /* Barra de filtros de SolicitudesPage.jsx -- puerto del filtro del original

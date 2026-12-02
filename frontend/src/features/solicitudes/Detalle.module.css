@@ -292,9 +292,11 @@
 /* Botones de SolicitudActions dentro de la franja. */
 .acciones {
   display: flex;
-  flex-wrap: wrap;
+  /* Orden del mockup: Anular, Editar, Comentar, Devolver y la acción principal a la derecha (SolicitudActions las pinta al revés). */
+  flex-direction: row-reverse;
+  flex-wrap: wrap-reverse;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 8px;
   margin-left: auto;
 }
@@ -683,4 +685,39 @@
 
 .archivo .enlace {
   align-self: center;
+}
+
+/* Tarjeta de costo: requerido a precio de presupuesto y diferencia (mockup del detalle). */
+.costoFilas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.costoFilas > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--text-data-size);
+}
+
+.costoFilas dt {
+  color: var(--color-ink-secondary);
+}
+
+.costoFilas dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.costoSube {
+  color: var(--color-danger-ink);
+}
+
+.costoBaja {
+  color: var(--color-success-ink);
 }

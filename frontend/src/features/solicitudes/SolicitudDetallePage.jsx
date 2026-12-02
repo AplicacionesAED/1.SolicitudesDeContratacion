@@ -16,7 +16,7 @@ import { TIPO_SOLICITUD_LABELS, ESTADO_LABELS, CATEGORIA_LABELS, CATEGORIA_BADGE
 import { Badge } from '../../components/ui/Badge.jsx';
 import { SolicitudBadge } from './SolicitudBadge.jsx';
 import { HistoricoBadge } from './HistoricoBadge.jsx';
-import { EstadoTimeline } from './EstadoTimeline.jsx';
+import { EstadoTimeline, siguientePasoFlujo } from './EstadoTimeline.jsx';
 import { HistorialSeguimiento } from './HistorialSeguimiento.jsx';
 import { SolicitudActions } from './SolicitudActions.jsx';
 import {
@@ -174,7 +174,20 @@ export function SolicitudDetallePage() {
   if (solicitud.estado === 'COMPLETADA') sigue = { tono: 'ok', icono: 'check', titulo: 'Solicitud completada', texto: 'Terminó todo el flujo de aprobación.' };
   else if (solicitud.estado === 'ANULADA') sigue = { tono: 'neutro', icono: 'ban', titulo: 'Solicitud anulada', texto: 'Ya no sigue en el flujo.' };
   else if (porCorregir) sigue = { tono: 'atencion', icono: 'user', titulo: solicitud.estado === 'BORRADOR' ? 'Pendiente de enviar' : 'Pendiente de corrección', texto: `${solicitud.solicitante?.nombre ?? 'El solicitante'} ${solicitud.estado === 'BORRADOR' ? 'todavía no la ha enviado.' : 'debe corregirla y reenviarla.'}` };
-  else if (enFlujo) sigue = { tono: gravedad, icono: 'clock', titulo: `Esperando: ${estadoTexto}`, texto: solicitud.enPoderDe?.nombre ? `En poder de ${solicitud.enPoderDe.nombre}` : 'La resuelve quien esté asignado en el frente' };
+  else if (enFlujo) {
+    // Rediseno 2026-12-02 (mockup del detalle): "Lleva N días en este paso. Después pasa a …".
+    const despues = siguientePasoFlujo(solicitud.categoria, solicitud.estado);
+    sigue = {
+      tono: gravedad,
+      icono: 'clock',
+      titulo: `Esperando: ${estadoTexto}`,
+      texto: [
+        solicitud.enPoderDe?.nombre ? `En poder de ${solicitud.enPoderDe.nombre}.` : solicitud.requiereMiAccion ? null : 'La resuelve quien esté asignado en el frente.',
+        dias === 0 ? 'Llegó hoy a este paso.' : `Lleva ${dias} día${dias === 1 ? '' : 's'} en este paso.`,
+        despues ? `Después pasa a ${despues}.` : null,
+      ].filter(Boolean).join(' '),
+    };
+  }
   else sigue = null;
 
   const fechaCorta = (f) => (f ? new Date(`${String(f).slice(0, 10)}T12:00:00`).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ de /g, ' ') : null);
@@ -197,6 +210,9 @@ export function SolicitudDetallePage() {
     ['Términos de referencia', solicitud.terminosReferencia],
     ['Condiciones especiales', solicitud.condicionesEspeciales],
   ].filter(([, v]) => v);
+  // Tarjeta de costo (mockup del detalle): lo requerido a precio de presupuesto y cuánto se aleja la oferta.
+  const requeridoPpto = solicitud.cuadroComparativo?.items?.length ? calcularTotalValorSegunPpto(solicitud.cuadroComparativo.items) : 0;
+  const difPpto = requeridoPpto > 0 ? Number(solicitud.valorFinal ?? 0) - requeridoPpto : 0;
   const fechasAprobacion = [
     ['Aprobación del director', solicitud.fechaAprobacionDirector],
     ['Aprobación de Controles (proyección)', solicitud.fechaAprobacionControlesProyeccion],
@@ -262,7 +278,6 @@ export function SolicitudDetallePage() {
                 <p className={d.sigueTitulo}>{solicitud.requiereMiAccion ? `Te toca: ${estadoTexto}` : sigue.titulo}</p>
                 <p className={d.sigueDetalle}>
                   {sigue.texto}
-                  {enFlujo && <> · {dias === 0 ? 'se movió hoy' : `${dias} día${dias === 1 ? '' : 's'} en este paso`}</>}
                 </p>
               </div>
             </>
@@ -289,7 +304,7 @@ export function SolicitudDetallePage() {
         )}
       </section>
 
-      <EstadoTimeline estadoActual={solicitud.estado} historial={solicitud.historial} importadoHistorico={solicitud.importadoHistorico} numeroOtrosi={solicitud.numeroOtrosi} categoria={solicitud.categoria} concepto={{ valor: solicitud.conceptoCompras, por: solicitud.conceptoComprasPor, nota: solicitud.notaConceptoCompras }} />
+      <EstadoTimeline estadoActual={solicitud.estado} historial={solicitud.historial} importadoHistorico={solicitud.importadoHistorico} numeroOtrosi={solicitud.numeroOtrosi} categoria={solicitud.categoria} concepto={{ valor: solicitud.conceptoCompras, por: solicitud.conceptoComprasPor, nota: solicitud.notaConceptoCompras }} diasEnPaso={solicitud.diasEnPaso} enPoderDe={solicitud.requiereMiAccion ? 'ti' : solicitud.enPoderDe?.nombre} />
 
       <div className={d.tabs} role="tablist" aria-label="Secciones de la solicitud">
         {SECCIONES.map((x) => (
@@ -361,9 +376,23 @@ export function SolicitudDetallePage() {
           <aside className={d.lateral}>
             {solicitud.valorFinal != null && (
               <section className={d.tarjeta}>
-                <span className={d.costoEtiqueta}>Valor final</span>
+                <span className={d.costoEtiqueta}>{requeridoPpto > 0 ? 'Costo total de la oferta' : 'Valor final'}</span>
                 <span className={d.costoValor}>{formatCurrency(solicitud.valorFinal)}</span>
                 <span className={d.costoLetras}>{solicitud.valorEnLetras ?? numeroALetras(Number(solicitud.valorFinal))}</span>
+                {requeridoPpto > 0 && (
+                  <dl className={d.costoFilas}>
+                    <div>
+                      <dt>Requerido a precio ppto.</dt>
+                      <dd>{formatCurrency(requeridoPpto)}</dd>
+                    </div>
+                    <div>
+                      <dt>Diferencia</dt>
+                      <dd className={difPpto > 0 ? d.costoSube : difPpto < 0 ? d.costoBaja : undefined}>
+                        {difPpto > 0 ? '+' : difPpto < 0 ? '−' : ''}{formatCurrency(Math.abs(difPpto))} ({difPpto > 0 ? '+' : difPpto < 0 ? '−' : ''}{Math.abs((difPpto / requeridoPpto) * 100).toLocaleString('es-CO', { maximumFractionDigits: 1 })} %)
+                      </dd>
+                    </div>
+                  </dl>
+                )}
                 {SECCIONES.some((x) => x.key === 'cuadro') && (
                   <button type="button" className={d.enlace} onClick={() => setSeccion('cuadro')}>
                     Ver cuadro comparativo
@@ -722,7 +751,10 @@ export function SolicitudDetallePage() {
           (columnas/filas), que ya no se pueden crear. */}
       {solicitud.categoria === 'DIRECTA' && (solicitud.memoria?.contenidoHtml || solicitud.memoria?.imagenes?.length > 0) && (
         <section className={d.tarjeta}>
-          <h2 className={d.tarjetaTitulo}>Memoria</h2>
+          <div>
+            <h2 className={d.tarjetaTitulo}>Memoria de cantidades</h2>
+            <p className={d.ayuda}>La tabla que pegó el solicitante desde Excel, tal cual. Solo Directas.</p>
+          </div>
           <MemoriaTablaVista html={solicitud.memoria.contenidoHtml} imagenes={solicitud.memoria.imagenes} />
         </section>
       )}
@@ -848,7 +880,11 @@ export function SolicitudDetallePage() {
               return ruta ? (
                 <div key={campo} className={d.archivo}>
                   <span className={`${d.archivoTipo} ${/XLS|CSV/.test(ext) ? d.archivoXls : ext === 'PDF' ? d.archivoPdf : d.archivoOtro}`}>{ext && ext.length <= 4 && /^[A-Z]+$/.test(ext) ? ext : <Paperclip size={14} aria-hidden="true" />}</span>
-                  <strong className={d.archivoNombre}>{label}</strong>
+                  <span className={d.archivoNombre}>
+                    <strong>{label}</strong>
+                    {/* Nombre del archivo cuando la ruta lo trae (los de Drive solo traen el id). */}
+                    {!String(ruta).includes('/files/drive/') && <span>{decodeURIComponent(String(ruta).split('?')[0].split('/').pop())}</span>}
+                  </span>
                   <a href={urlArchivo(ruta)} target="_blank" rel="noreferrer" className={d.enlace}>
                     Descargar
                   </a>

@@ -279,7 +279,7 @@ export function SolicitudActions({ solicitud, usuario, onChange, claseEnLinea })
           {canDevolver && <Button variant="danger" onClick={() => abrirModal('devolver')}>Devolver</Button>}
           {canAprobarProyeccion && <Button onClick={() => abrirModal('aprobar_proyeccion')}>Aprobar proyección</Button>}
           {canDevolverProyeccion && <Button variant="danger" onClick={() => abrirModal('devolver_proyeccion')}>Devolver</Button>}
-          {canComentarProyeccion && <Button variant="secondary" onClick={() => abrirModal('comentar_proyeccion')}>Agregar comentario</Button>}
+          {canComentarProyeccion && <Button variant="secondary" onClick={() => abrirModal('comentar_proyeccion')}>Comentar</Button>}
           {canContratosAction && <Button onClick={() => abrirModal('contratos')}>Revisar documentación</Button>}
           {showAnexosUpload && <Button onClick={() => ejecutar('AVANZAR_CONTRATOS')} disabled={anexos.length === 0 || loading}>Pasar a Controles</Button>}
           {canAvanzarContratos && esDirecta && <Button onClick={() => ejecutar('AVANZAR_CONTRATOS')} disabled={loading}>Confirmar elaboración de orden</Button>}
@@ -289,8 +289,8 @@ export function SolicitudActions({ solicitud, usuario, onChange, claseEnLinea })
           {canDevolverGerenteCompras && <Button variant="danger" onClick={() => abrirModal('devolver_residente_administrativo')}>Devolver</Button>}
           {canConceptoCompras && <Button variant="secondary" onClick={() => abrirModal('concepto_ok')}>Dar OK</Button>}
           {canReenviar && <Button onClick={() => abrirModal('reenviar')}>Reenviar</Button>}
-          {canEdit && <Button variant="secondary" onClick={() => navigate(`/solicitudes/${solicitud.id}/editar`)}>Editar solicitud</Button>}
-          {canAnular && <Button variant="danger" onClick={() => abrirModal('anular')}>Anular solicitud</Button>}
+          {canEdit && <Button variant="secondary" onClick={() => navigate(`/solicitudes/${solicitud.id}/editar`)}>Editar</Button>}
+          {canAnular && <Button variant="danger" onClick={() => abrirModal('anular')}>Anular</Button>}
           {isAdmin && <Button variant="danger" onClick={() => abrirModal('eliminar')}>Eliminar</Button>}
         </div>
       </div>

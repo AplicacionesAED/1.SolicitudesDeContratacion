@@ -416,7 +416,7 @@ async function getById(id, usuario) {
       { model: Usuario, as: 'solicitante', attributes: SOLICITANTE_ATTRS },
       { model: Tercero, as: 'tercero' },
       { model: Usuario, as: 'aprobador', attributes: APROBADOR_ATTRS },
-      { model: HistorialSolicitud, as: 'historial', include: [{ model: Usuario, as: 'usuario', attributes: ['id', 'nombre'] }] },
+      { model: HistorialSolicitud, as: 'historial', include: [{ model: Usuario, as: 'usuario', attributes: ['id', 'nombre', 'cargo'] }] },
       { model: Solicitud, as: 'solicitudPadre', attributes: ['id', 'consecutivo', 'tipo'] },
       { model: Solicitud, as: 'otrosis', attributes: ['id', 'consecutivo', 'tipo', 'estado', 'creado_en', 'valor_final', 'numero_otrosi'], include: [cronogramaInclude()] },
       cronogramaInclude(),
@@ -452,7 +452,7 @@ async function getById(id, usuario) {
       }
     : null;
   enriched.historial = (d.historial ?? [])
-    .map((h) => ({ id: h.id, accion: h.accion, nota: h.nota, fecha: h.fecha, estadoResultante: h.estado_resultante, usuario: h.usuario ? { id: h.usuario.id, nombre: h.usuario.nombre } : null }))
+    .map((h) => ({ id: h.id, accion: h.accion, nota: h.nota, fecha: h.fecha, estadoResultante: h.estado_resultante, usuario: h.usuario ? { id: h.usuario.id, nombre: h.usuario.nombre, cargo: h.usuario.cargo ?? null } : null }))
     .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
   enriched.solicitudPadre = d.solicitudPadre ? { id: d.solicitudPadre.id, consecutivo: d.solicitudPadre.consecutivo, tipo: d.solicitudPadre.tipo } : null;
   enriched.otrosis = (d.otrosis ?? []).map((o) => ({
