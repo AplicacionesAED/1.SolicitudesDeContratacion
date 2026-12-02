@@ -1,154 +1,85 @@
-/* `.body` propio (no el de WizardLayout.module.css) -- mismas propiedades de
-   layout que ahi (flex, gap), pero align-items vuelve a `flex-start`: los
-   intentos anteriores (padding-top a ojo, luego `align-items: baseline`
-   para alinear texto contra texto) resultaron innecesarios una vez que
-   ninguno de los dos lados tiene margen/padding extra ANTES de su primer
-   elemento -- `.nav` (WizardLayout.module.css) no tiene padding-top propio
-   (solo cada `.navItem` conserva su padding interno de siempre, 9px 12px,
-   que es el area de click, no espacio vacio previo al primer item), y
-   `.header`/`.title` tampoco. Con los dos arrancando en flex-start y sin
-   espacio extra antes de su contenido, sus bordes superiores ya coinciden
-   -- pedido explicito del usuario (2026-09-05): "que empiece justo arriba
-   del contenedor, sin margen superior extra... pero sin quitar el padding
-   interno de cada item". El gap es exactamente 32px (`--space-xl`) --
-   ancho del sidebar fijo (`.nav` width:224px), el contenido gana el resto
-   del ancho disponible (`.content` flex:1) a partir de ese gap.*/
+/* Menu lateral de Configuracion (rediseño 2026-12-02, mockup): tarjeta blanca con las secciones, cada una con nombre y
+   descripcion; la activa con fondo gris. A la derecha, el contenido de la seccion. */
 .body {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-xl);
+  gap: 20px;
 }
 
-/* Menu lateral propio (ya no reutiliza el .nav del perfil del empleado):
-   tarjeta fija a la izquierda con titulo, grupos y un item por seccion con
-   icono, nombre y una linea de descripcion. */
 .nav {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
-  width: 248px;
+  gap: 2px;
+  width: 258px;
   flex-shrink: 0;
   position: sticky;
   top: 0;
   align-self: flex-start;
-  padding: 16px 12px;
+  padding: 8px;
   background: #fff;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  max-height: calc(100dvh - 120px);
-  overflow-y: auto;
-}
-
-.navHeading {
-  margin: 0;
-  padding: 0 8px 12px;
-  border-bottom: 1px solid var(--color-border);
-  font-family: var(--font-display);
-  font-size: var(--text-title-size);
-  font-weight: 600;
-  color: var(--color-ink);
-}
-
-.navGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.navGroupTitle {
-  padding: 4px 8px 6px;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-ink-muted);
 }
 
 .navLink {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 10px;
+  flex-direction: column;
+  padding: 10px 12px;
   border-radius: var(--radius-md);
-  color: var(--color-ink-secondary);
+  color: var(--color-ink);
   text-decoration: none;
-  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+  transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
 .navLink:hover {
-  background: var(--color-surface-sunken);
-  color: var(--color-ink);
+  background: var(--color-surface);
 }
 
 .navLinkActive,
 .navLinkActive:hover {
-  background: var(--color-info-surface);
-  color: var(--color-primary);
-}
-
-.navIcon {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-sunken);
-}
-
-.navLinkActive .navIcon {
-  background: #fff;
-}
-
-.navText {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+  background: var(--color-surface-hover);
 }
 
 .navLabel {
   font-weight: 600;
   font-size: var(--text-body-size);
-  line-height: 1.25;
-}
-
-.navHint {
-  font-size: var(--text-label-size);
-  font-weight: 400;
-  color: var(--color-ink-muted);
   line-height: 1.3;
 }
 
-/* `.content` en WizardLayout.module.css (compartido con el perfil del
-   empleado) es un bloque simple -- ahi siempre envuelve un solo `.card`, asi
-   que nunca necesito espaciado entre hijos. Aca cada pantalla de Accesos
-   mete varios hermanos directos (toolbar, banner de error, tabla/card), asi
-   que este wrapper local les da el mismo espaciado vertical que cualquier
-   `.page` del resto del producto, sin tocar el CSS compartido del perfil. */
-.contentInner {
+.navHint {
+  font-size: var(--text-data-size);
+  color: var(--color-ink-muted);
+  line-height: 1.35;
+}
+
+/* Contenido: mismo espaciado vertical que .page; min-width 0 para que una tabla ancha no empuje el layout. El titulo de cada
+   seccion es de tarjeta (el titulo de pagina es "Configuracion", arriba). */
+.content {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--accesos-content-gap, var(--space-lg));
+  gap: 20px;
 }
 
-/* Item de nav sin pantalla real todavia -- mismo lugar en el arbol que el
-   link real ocuparia, pero sin interaccion (no es boton ni link a ningun
-   lado). Mismo patron que .navItemDisabled en AppShell.module.css. */
-.navItemDisabled {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
-  font-family: var(--font-body);
-  font-weight: 500;
-  font-size: var(--text-body-size);
-  color: var(--color-ink-muted);
-  padding: 10px 14px;
-  cursor: default;
+.content > :first-child h1 {
+  font-size: 1.125rem;
+  font-weight: 600;
 }
 
-/* Sin esto, una tabla ancha empuja el contenido mas alla del ancho disponible
-   (un hijo flex no se encoge por debajo de su contenido minimo). */
-.content {
-  min-width: 0;
+/* Pantallas angostas: el menu pasa arriba del contenido. */
+@media (max-width: 900px) {
+  .body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .nav {
+    width: auto;
+    position: static;
+  }
+}
+
+/* Contratacion: el diagrama de un workflow usa todo el ancho disponible (no se limita a 1240 px). */
+.paginaAncha {
+  max-width: none;
 }
