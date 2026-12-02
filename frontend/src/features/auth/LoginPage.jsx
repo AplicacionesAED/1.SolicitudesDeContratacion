@@ -73,9 +73,9 @@ export function LoginPage() {
     return (
       <div role="alert" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24, textAlign: 'center' }}>
         <div style={{ maxWidth: 440 }}>
-          <h1 style={{ fontSize: 20, margin: '0 0 8px' }}>Solicitudes no pudo validar tu sesión</h1>
+          <h1 style={{ fontSize: 20, margin: '0 0 8px' }}>Contrataciones no pudo validar tu sesión</h1>
           <p style={{ margin: '0 0 16px', color: 'var(--color-ink-secondary)' }}>
-            Tu sesión del portal es válida, pero Solicitudes no pudo verificarla. Intenta de nuevo en unos minutos; si sigue igual, avisa a TI.
+            Tu sesión del portal es válida, pero Contrataciones no pudo verificarla. Intenta de nuevo en unos minutos; si sigue igual, avisa a TI.
           </p>
           <a href="/">Volver al portal</a>
         </div>
@@ -86,7 +86,7 @@ export function LoginPage() {
     return (
       <div role="alert" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24, textAlign: 'center' }}>
         <p>
-          Solicitudes se abre desde el portal: <a href="https://portal.aed-it.com">portal.aed-it.com</a>
+          Contrataciones se abre desde el portal: <a href="https://portal.aed-it.com">portal.aed-it.com</a>
         </p>
       </div>
     );

@@ -7,7 +7,7 @@ historial, manda este archivo.
 
 ## Proyecto
 
-Solicitudes de Contratación AED (antes "Solicitudes Indirectos"): gestión de solicitudes de contratación **directa e
+Contrataciones AED (antes "Solicitudes de Contratación" y "Solicitudes Indirectos"; en el portal se llama "Contrataciones" desde 2026-12-02): gestión de solicitudes de contratación **directa e
 indirecta** de Baía Kristal. Express + Sequelize + PostgreSQL (`solicitudes_indirectos_v2`, servidor remoto) y React + Vite
 (JavaScript plano, CSS Modules, sin Tailwind). Un solo contenedor: Express sirve también el build del frontend.
 

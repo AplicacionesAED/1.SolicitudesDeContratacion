@@ -92,7 +92,7 @@ export function AppShell() {
       <aside className={`${styles.sidebar} ${menuAbierto ? styles.sidebarAbierto : ''}`}>
         <div className={styles.brand}>
           <img className={styles.brandLogo} src={`${import.meta.env.BASE_URL}aed-logo.png`} alt="aed" />
-          <span className={styles.brandName}>Contratación</span>
+          <span className={styles.brandName}>Contrataciones</span>
         </div>
         <nav className={styles.nav} aria-label="Menú principal">
           {bloques.map((bloque, i) => (

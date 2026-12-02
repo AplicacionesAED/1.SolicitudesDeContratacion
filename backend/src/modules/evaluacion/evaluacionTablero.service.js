@@ -120,7 +120,7 @@ const aFechaExcel = (iso) => {
 async function exportarCuadro(f) {
   const filas = await filasCuadro(f);
   const libro = new ExcelJS.Workbook();
-  libro.creator = 'Contratación AED · Evaluaciones de contratistas';
+  libro.creator = 'Contrataciones AED · Evaluaciones de contratistas';
   const hoja = libro.addWorksheet('BASE DATOS EVALUACIONES', { views: [{ state: 'frozen', ySplit: 1 }] });
   hoja.columns = COLUMNAS_BASE.map(([titulo]) => ({ header: titulo, key: titulo, width: Math.max(12, Math.min(40, titulo.length + 4)) }));
   for (const r of filas) {

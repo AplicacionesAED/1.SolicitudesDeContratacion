@@ -28,7 +28,7 @@ const exportarCronograma = asyncHandler(async (req, res) => {
   if (!body.fechaInicio || !body.fechaFin) throw new ApiError(400, 'fechaInicio y fechaFin son requeridos');
 
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'Solicitudes de Contratación';
+  workbook.creator = 'Contrataciones AED';
   workbook.created = new Date();
 
   const sheet = workbook.addWorksheet('Cronograma', { pageSetup: { fitToPage: true, fitToWidth: 1 } });

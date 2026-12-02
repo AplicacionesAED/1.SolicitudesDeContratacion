@@ -38,7 +38,7 @@ export function ProtectedRoute({ soloAdmin = false, permiso = null }) {
     return (
       <div role="alert" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24, textAlign: 'center' }}>
         <div style={{ maxWidth: 440 }}>
-          <h1 style={{ fontSize: 20, margin: '0 0 8px' }}>No puedes entrar a Solicitudes de Contratación</h1>
+          <h1 style={{ fontSize: 20, margin: '0 0 8px' }}>No puedes entrar a Contrataciones</h1>
           <p style={{ margin: '0 0 16px', color: 'var(--color-ink-secondary)' }}>{bloqueo}</p>
           <a href="/" style={{ padding: '8px 16px', marginRight: 8 }}>
             Volver al portal

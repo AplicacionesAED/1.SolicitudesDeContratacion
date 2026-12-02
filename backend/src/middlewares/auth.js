@@ -50,7 +50,7 @@ async function requireAuth(req, res, next) {
     const conSesionPropia = modo === 'optional' && Boolean(req.cookies?.[ACCESS_COOKIE_NAME]);
     if (!conSesionPropia) {
       if (sesion.estado === 'cambiar-password') return next(new ApiError(403, 'Debes cambiar tu contraseña en el portal antes de continuar'));
-      if (sesion.estado === 'sin-acceso') return next(new ApiError(403, 'El portal no te da acceso a Solicitudes de Contratación. Pide acceso a TI.'));
+      if (sesion.estado === 'sin-acceso') return next(new ApiError(403, 'El portal no te da acceso a Contrataciones. Pide acceso a TI.'));
       if (sesion.estado === 'ok') return next(new ApiError(403, 'Tienes acceso en el portal, pero aún no existe un usuario de Solicitudes para tu correo. Pide a un administrador que lo cree.'));
       return next(new ApiError(401, 'No autenticado'));
     }

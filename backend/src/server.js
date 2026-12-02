@@ -4,7 +4,7 @@ const app = require('./app');
 const PORT = process.env.PORT || 3021;
 
 const server = app.listen(PORT, () => {
-  console.log(`Backend Solicitudes de Contratación escuchando en http://localhost:${PORT}`);
+  console.log(`Backend Contrataciones escuchando en http://localhost:${PORT}`);
 });
 
 // Sin esto, un puerto ocupado revienta con un stack trace confuso -- ver el
