@@ -1,33 +1,32 @@
-// Proyectos con el diseno del HRMS y Cartera (migracion de diseno 2026-10-09): tarjetas de resumen, tabla con edicion
-// inline por fila (3 campos caben en una fila) y una tarjeta para crear. Sin delete fisico: se activa / desactiva.
+// Proyectos con el diseno del HRMS y Cartera (migracion de diseno 2026-10-09): tabla con edicion inline por fila y un formulario
+// para crear. Sin delete fisico: se activa / desactiva.
+// Rediseno 2026-12-02 (mockup "Configuración"): una sola tarjeta con titulo, ayuda y "Nuevo proyecto" (abre la fila para crear),
+// buscador y la tabla con el codigo, cuantos frentes tiene cada proyecto y las acciones de texto.
 import { useEffect, useMemo, useState } from 'react';
+import { FolderKanban, Plus, Search } from 'lucide-react';
 import { createProyecto, listProyectos, updateProyecto } from '../../api/proyectos.js';
+import { listFrentes } from '../../api/frentes.js';
 import { Button } from '../../components/ui/Button.jsx';
-import { Field, TextInput } from '../../components/ui/Field.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
-import { EditIconButton, ToggleActivoIconButton } from '../../components/ui/RowIconButtons.jsx';
 import { SortHeader } from '../../components/ui/SortHeader.jsx';
+import { FilasEsqueleto, EstadoVacio } from '../../components/ui/Estados.jsx';
 import { useSortableTable, ariaSort } from '../../hooks/useSortableTable.js';
-import styles from './Usuarios.module.css';
-import extra from './Estructura.module.css';
+import { iniciales } from './usuarioUtils.js';
+import p from '../../components/ui/Pagina.module.css';
+import r from '../../components/ui/Registro.module.css';
+import a from './AccesosLayout.module.css';
 
-const estadoBadge = (activo) =>
-  activo ? (
-    <Badge variant="success" dot>
-      Activo
-    </Badge>
-  ) : (
-    <Badge variant="neutral" dot>
-      Inactivo
-    </Badge>
-  );
+const COLUMNAS = 5;
 
 export function ProyectosPage() {
   const [proyectos, setProyectos] = useState([]);
+  const [frentesPorProyecto, setFrentesPorProyecto] = useState({});
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
+  const [busqueda, setBusqueda] = useState('');
   const [editandoId, setEditandoId] = useState(null);
   const [form, setForm] = useState({ nombre: '', codigo_consecutivo: '' });
+  const [creando, setCreando] = useState(false);
   const [nuevo, setNuevo] = useState({ nombre: '', codigo_consecutivo: '' });
 
   function cargar() {
@@ -39,16 +38,29 @@ export function ProyectosPage() {
   }
 
   useEffect(cargar, []);
+  useEffect(() => {
+    listFrentes()
+      .then((res) => {
+        const conteo = {};
+        res.data.forEach((f) => {
+          conteo[f.proyecto_id] = (conteo[f.proyecto_id] ?? 0) + 1;
+        });
+        setFrentesPorProyecto(conteo);
+      })
+      .catch(() => {});
+  }, []);
 
   const valueGetters = useMemo(
     () => ({
-      nombre: (p) => p.nombre,
-      codigo_consecutivo: (p) => p.codigo_consecutivo ?? '',
-      activo: (p) => (p.activo ? 1 : 0),
+      nombre: (pr) => pr.nombre,
+      codigo_consecutivo: (pr) => pr.codigo_consecutivo ?? '',
+      frentes: (pr) => frentesPorProyecto[pr.id] ?? 0,
     }),
-    []
+    [frentesPorProyecto]
   );
-  const { sortedRows, sort, toggleSort } = useSortableTable(proyectos, valueGetters);
+  const q = busqueda.trim().toLowerCase();
+  const filtrados = useMemo(() => proyectos.filter((pr) => !q || `${pr.nombre} ${pr.codigo_consecutivo ?? ''}`.toLowerCase().includes(q)), [proyectos, q]);
+  const { sortedRows, sort, toggleSort } = useSortableTable(filtrados, valueGetters);
 
   async function handleCrear(e) {
     e.preventDefault();
@@ -56,15 +68,16 @@ export function ProyectosPage() {
     try {
       await createProyecto({ nombre: nuevo.nombre, codigo_consecutivo: nuevo.codigo_consecutivo || null });
       setNuevo({ nombre: '', codigo_consecutivo: '' });
+      setCreando(false);
       cargar();
     } catch (err) {
       setError(err.message);
     }
   }
 
-  function empezarEdicion(p) {
-    setEditandoId(p.id);
-    setForm({ nombre: p.nombre, codigo_consecutivo: p.codigo_consecutivo ?? '' });
+  function empezarEdicion(pr) {
+    setEditandoId(pr.id);
+    setForm({ nombre: pr.nombre, codigo_consecutivo: pr.codigo_consecutivo ?? '' });
   }
 
   async function guardarEdicion(id) {
@@ -78,140 +91,147 @@ export function ProyectosPage() {
     }
   }
 
-  async function toggleActivo(p) {
+  async function toggleActivo(pr) {
     setError(null);
     try {
-      await updateProyecto(p.id, { activo: !p.activo });
+      await updateProyecto(pr.id, { activo: !pr.activo });
       cargar();
     } catch (err) {
       setError(err.message);
     }
   }
 
-  const tarjetas = [
-    { valor: proyectos.length, label: 'Proyectos' },
-    { valor: proyectos.filter((p) => p.activo).length, label: 'Activos' },
-    { valor: proyectos.filter((p) => !p.activo).length, label: 'Inactivos' },
-  ];
-
   return (
-    <div className={styles.page}>
-      <div className={styles.listHeader}>
-        <div>
-          <h1 className={styles.title}>Proyectos</h1>
-          <p className={styles.subtitle}>Proyectos de obra. El código consecutivo es el prefijo de los consecutivos de sus solicitudes.</p>
+    <section className={p.lista} aria-label="Proyectos">
+      <div className={p.listaCabeza}>
+        <div className={`${p.headerText} ${a.cabeceraTexto}`}>
+          <h2 className={a.seccionTitulo}>Proyectos</h2>
+          <span className={a.seccionAyuda}>El código va en el consecutivo de cada solicitud (SOL-ODS-BK-…). Un proyecto no se borra: se desactiva.</span>
         </div>
+        {!creando && (
+          <Button variant="primary" onClick={() => setCreando(true)}>
+            <Plus size={16} aria-hidden="true" /> Nuevo proyecto
+          </Button>
+        )}
       </div>
 
-      {!cargando && (
-        <div className={styles.kpiRow}>
-          {tarjetas.map((t) => (
-            <div key={t.label} className={styles.kpiCard}>
-              <span className={styles.kpiValor}>{t.valor}</span>
-              <span className={styles.kpiLabel}>{t.label}</span>
-            </div>
-          ))}
-        </div>
+      {creando && (
+        <form className={a.filaCrear} onSubmit={handleCrear}>
+          <input type="text" className={a.campo} aria-label="Nombre del proyecto" placeholder="Nombre, ej.: Baia Kristal" value={nuevo.nombre} onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })} required />
+          <input type="text" className={`${a.campo} ${a.campoCorto}`} aria-label="Código consecutivo" placeholder="Código, ej.: BK" value={nuevo.codigo_consecutivo} onChange={(e) => setNuevo({ ...nuevo, codigo_consecutivo: e.target.value })} />
+          <Button type="submit" variant="primary" disabled={!nuevo.nombre.trim()}>
+            Crear proyecto
+          </Button>
+          <Button type="button" variant="secondary" onClick={() => setCreando(false)}>
+            Cancelar
+          </Button>
+        </form>
       )}
+
+      <div className={r.herramientas}>
+        <label className={r.buscador}>
+          <Search size={16} aria-hidden="true" />
+          <input type="search" placeholder="Buscar proyecto…" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} aria-label="Buscar proyecto" />
+        </label>
+      </div>
 
       {error && (
-        <div className={styles.errorBanner} role="alert">
+        <p className={`${p.error} ${a.avisoEnTarjeta}`} role="alert">
           {error}
-        </div>
+        </p>
       )}
 
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
+      <div className={p.tableWrap} data-lenis-prevent aria-busy={cargando}>
+        <table className={p.table}>
           <thead>
             <tr>
               <th aria-sort={ariaSort(sort, 'nombre')}>
-                <SortHeader label="Nombre" sortKey="nombre" sort={sort} onSort={toggleSort} />
+                <SortHeader label="Proyecto" sortKey="nombre" sort={sort} onSort={toggleSort} />
               </th>
               <th aria-sort={ariaSort(sort, 'codigo_consecutivo')}>
-                <SortHeader label="Código consecutivo" sortKey="codigo_consecutivo" sort={sort} onSort={toggleSort} />
+                <SortHeader label="Código" sortKey="codigo_consecutivo" sort={sort} onSort={toggleSort} />
               </th>
-              <th aria-sort={ariaSort(sort, 'activo')}>
-                <SortHeader label="Estado" sortKey="activo" sort={sort} onSort={toggleSort} />
+              <th aria-sort={ariaSort(sort, 'frentes')}>
+                <SortHeader label="Frentes" sortKey="frentes" sort={sort} onSort={toggleSort} />
               </th>
-              <th></th>
+              <th>Estado</th>
+              <th>
+                <span className={a.soloLector}>Acciones</span>
+              </th>
             </tr>
           </thead>
           <tbody>
-            {cargando ? (
+            {cargando && <FilasEsqueleto columnas={COLUMNAS} filas={3} />}
+            {!cargando && sortedRows.length === 0 && (
               <tr>
-                <td colSpan={4} className={styles.emptyState}>
-                  Cargando...
+                <td colSpan={COLUMNAS}>
+                  <EstadoVacio icono={FolderKanban} titulo={q ? 'Ningún proyecto coincide' : 'Sin proyectos todavía'} texto={q ? 'Prueba con otro nombre.' : 'Crea el primero con "Nuevo proyecto".'} />
                 </td>
               </tr>
-            ) : sortedRows.length === 0 ? (
-              <tr>
-                <td colSpan={4} className={styles.emptyState}>
-                  Sin proyectos todavía.
-                </td>
-              </tr>
-            ) : (
-              sortedRows.map((p) =>
-                editandoId === p.id ? (
-                  <tr key={p.id}>
+            )}
+            {!cargando &&
+              sortedRows.map((pr) =>
+                editandoId === pr.id ? (
+                  <tr key={pr.id}>
                     <td>
-                      <Field label="Nombre">{(fp) => <TextInput {...fp} placeholder="Nombre del proyecto" value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} />}</Field>
+                      <input type="text" className={a.campo} aria-label="Nombre del proyecto" placeholder="Nombre del proyecto" value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} />
                     </td>
                     <td>
-                      <Field label="Código">{(fp) => <TextInput {...fp} placeholder="Ej.: BK" value={form.codigo_consecutivo} onChange={(e) => setForm({ ...form, codigo_consecutivo: e.target.value })} />}</Field>
+                      <input type="text" className={`${a.campo} ${a.campoCorto}`} aria-label="Código consecutivo" placeholder="Ej.: BK" value={form.codigo_consecutivo} onChange={(e) => setForm({ ...form, codigo_consecutivo: e.target.value })} />
                     </td>
-                    <td>{estadoBadge(p.activo)}</td>
-                    <td>
-                      <div className={extra.inlineEdit}>
-                        <Button type="button" variant="primary" onClick={() => guardarEdicion(p.id)}>
+                    <td />
+                    <td />
+                    <td className={p.num}>
+                      <span className={a.accionesFila}>
+                        <Button type="button" variant="primary" onClick={() => guardarEdicion(pr.id)}>
                           Guardar
                         </Button>
                         <Button type="button" variant="secondary" onClick={() => setEditandoId(null)}>
                           Cancelar
                         </Button>
-                      </div>
+                      </span>
                     </td>
                   </tr>
                 ) : (
-                  <tr key={p.id}>
+                  <tr key={pr.id}>
                     <td>
-                      <span className={styles.personaNombre}>{p.nombre}</span>
-                    </td>
-                    <td>{p.codigo_consecutivo ?? <span className={styles.muted}>—</span>}</td>
-                    <td>{estadoBadge(p.activo)}</td>
-                    <td>
-                      <div className={extra.actionsCell}>
-                        <EditIconButton label={`Editar ${p.nombre}`} onClick={() => empezarEdicion(p)} />
-                        <ToggleActivoIconButton activo={p.activo} labelActivar={`Activar ${p.nombre}`} labelInactivar={`Desactivar ${p.nombre}`} onClick={() => toggleActivo(p)} />
+                      <div className={p.celda}>
+                        <span className={a.cuadro} aria-hidden="true">
+                          {iniciales(pr.nombre)}
+                        </span>
+                        <span className={p.strong}>{pr.nombre}</span>
                       </div>
+                    </td>
+                    <td>{pr.codigo_consecutivo ?? <span className={r.secundario}>Sin código</span>}</td>
+                    <td className={p.nowrap}>{frentesPorProyecto[pr.id] ? `${frentesPorProyecto[pr.id]} ${frentesPorProyecto[pr.id] === 1 ? 'frente' : 'frentes'}` : <span className={r.secundario}>Sin frentes</span>}</td>
+                    <td>
+                      <Badge variant={pr.activo ? 'success' : 'neutral'} dot>
+                        {pr.activo ? 'Activo' : 'Inactivo'}
+                      </Badge>
+                    </td>
+                    <td className={p.num}>
+                      <span className={a.accionesFila}>
+                        <button type="button" className={a.accionTexto} onClick={() => empezarEdicion(pr)}>
+                          Editar
+                        </button>
+                        <button type="button" className={`${a.accionTexto} ${pr.activo ? a.accionPeligro : ''}`} onClick={() => toggleActivo(pr)}>
+                          {pr.activo ? 'Desactivar' : 'Activar'}
+                        </button>
+                      </span>
                     </td>
                   </tr>
                 )
-              )
-            )}
+              )}
           </tbody>
         </table>
       </div>
-
-      <form className={styles.sectionCard} onSubmit={handleCrear}>
-        <div>
-          <h2 className={styles.sectionTitle}>Nuevo proyecto</h2>
-          <p className={styles.sectionHint}>El código consecutivo es opcional (ej. BAI).</p>
+      {!cargando && (
+        <div className={p.listaPie}>
+          <span>
+            {sortedRows.length === 1 ? '1 proyecto' : `${sortedRows.length} proyectos`} · {proyectos.filter((pr) => pr.activo).length} activos
+          </span>
         </div>
-        <div className={styles.row}>
-          <Field className="fieldMd" label="Nombre" required>
-            {(p) => <TextInput {...p} placeholder="Ej.: Baia Kristal" value={nuevo.nombre} onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })} required />}
-          </Field>
-          <Field className="fieldMd" label="Código consecutivo">
-            {(p) => <TextInput {...p} placeholder="Ej.: BK" value={nuevo.codigo_consecutivo} onChange={(e) => setNuevo({ ...nuevo, codigo_consecutivo: e.target.value })} />}
-          </Field>
-        </div>
-        <div className={styles.actions}>
-          <span />
-          <Button type="submit" variant="primary">
-            Crear proyecto
-          </Button>
-        </div>
-      </form>
-    </div>
+      )}
+    </section>
   );
 }

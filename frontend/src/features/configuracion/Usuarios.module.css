@@ -118,10 +118,6 @@
   background: var(--color-surface-sunken);
 }
 
-.clickableRow {
-  cursor: pointer;
-}
-
 .emptyState {
   padding: var(--space-lg);
   color: var(--color-ink-muted);
@@ -208,17 +204,6 @@
   padding-left: 1.1em;
 }
 
-.passwordBanner {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  background: var(--color-success-surface);
-  color: var(--color-success-ink);
-  border-radius: var(--radius-sm);
-  padding: var(--space-sm) var(--space-md);
-  font-size: var(--text-data-size);
-}
-
 .actions {
   display: flex;
   justify-content: space-between;
@@ -231,166 +216,6 @@
 .actionsEnd {
   display: flex;
   gap: var(--space-sm);
-}
-
-/* --- lista: resumen, filtros y celdas --- */
-
-.kpiRow {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: var(--space-md);
-}
-
-.kpiCard {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 16px 20px;
-  background: #fff;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-}
-
-.kpiValor {
-  font-family: var(--font-display);
-  font-size: 1.75rem;
-  font-weight: 600;
-  line-height: 1.1;
-  color: var(--color-ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.kpiLabel {
-  font-size: var(--text-data-size);
-  color: var(--color-ink-muted);
-}
-
-.filters {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: var(--space-md);
-  align-items: end;
-}
-
-.filterField {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.filterField > span {
-  font-size: var(--text-label-size);
-  font-weight: 600;
-  color: var(--color-ink-muted);
-}
-
-.filterSearch {
-  grid-column: span 2;
-}
-
-.control {
-  width: 100%;
-  min-height: 44px;
-  box-sizing: border-box;
-  font-family: var(--font-body);
-  font-size: var(--text-body-size);
-  color: var(--color-ink);
-  background: var(--color-surface-sunken);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: 9px 12px;
-}
-
-.control:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 25%, transparent);
-}
-
-.clearBtn {
-  min-height: 44px;
-  border: 1px dashed var(--color-border-strong);
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-ink-secondary);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.clearBtn:hover {
-  background: var(--color-surface-sunken);
-  color: var(--color-ink);
-}
-
-.personaCell {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-}
-
-.avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-full);
-  background: var(--color-info-surface);
-  color: var(--color-primary);
-  font-size: 0.75rem;
-  font-weight: 600;
-  flex-shrink: 0;
-}
-
-.personaTexto {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 220px;
-}
-
-.personaNombre {
-  font-weight: 600;
-  color: var(--color-ink);
-}
-
-.personaDoc {
-  font-size: var(--text-label-size);
-  color: var(--color-ink-muted);
-}
-
-.rolesCell {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-/* Un rol largo ("Residente administrativo") se parte en dos lineas en vez de ensanchar la tabla. */
-.rolesCell > * {
-  max-width: 140px;
-  white-space: normal;
-  line-height: 1.25;
-}
-
-/* Columna Roles de la tabla de usuarios: todas las etiquetas en una sola linea, sin partir ningun rol. */
-.rolesUnaLinea {
-  flex-wrap: nowrap;
-}
-
-.rolesUnaLinea > * {
-  max-width: none;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.dateCell {
-  font-variant-numeric: tabular-nums;
-  /* Se deja partir en dos lineas (fecha / hora): con 1440px de pantalla la tabla
-     no cabia y la columna Estado quedaba oculta tras el scroll horizontal. */
-  min-width: 92px;
-  max-width: 120px;
 }
 
 /* --- ficha: secciones en tarjeta --- */
@@ -457,41 +282,7 @@
   font-weight: 600;
 }
 
-/* --- acciones masivas --- */
-
-.checkCell {
-  width: 36px;
-  padding-right: 0 !important;
-}
-
 .muted {
   color: var(--color-ink-muted);
 }
 
-.bulkBar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: 10px 14px;
-  background: var(--color-info-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-}
-
-.bulkCount {
-  margin-right: var(--space-sm);
-  font-weight: 700;
-  color: var(--color-primary);
-}
-
-.bulkClear {
-  margin-left: auto;
-  border: none;
-  background: none;
-  color: var(--color-ink-secondary);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: underline;
-}

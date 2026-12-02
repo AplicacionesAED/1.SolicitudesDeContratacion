@@ -1,16 +1,21 @@
 // Lista de roles con el mismo diseno que la del HRMS y Cartera (migracion de diseno 2026-10-09): una fila por rol
 // con su tipo (sistema / personalizado), a que pantallas da acceso, el alcance de solicitudes y cuantas cuentas lo
 // tienen (enlaza a esas cuentas). La edicion vive en su propia ruta (RolDetallePage.jsx).
+// Rediseno 2026-12-02 (mockup "Configuración"): una sola tarjeta con titulo, ayuda y "Nuevo rol", buscador y la tabla con "Ver".
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ShieldCheck } from 'lucide-react';
+import { Plus, Search, ShieldCheck } from 'lucide-react';
 import { Button } from '../../components/ui/Button.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { SortHeader } from '../../components/ui/SortHeader.jsx';
+import { FilasEsqueleto, EstadoVacio } from '../../components/ui/Estados.jsx';
 import { useSortableTable, ariaSort } from '../../hooks/useSortableTable.js';
 import { listRoles, listFuncionalidadesDisponibles } from '../../api/roles.js';
 import { ROL_LABELS, ALCANCE_SOLICITUDES_LABELS } from '../../utils/permisos.js';
-import styles from './Roles.module.css';
+import { iniciales } from './usuarioUtils.js';
+import p from '../../components/ui/Pagina.module.css';
+import r from '../../components/ui/Registro.module.css';
+import a from './AccesosLayout.module.css';
 
 const MAX_VISIBLES = 4;
 
@@ -43,6 +48,7 @@ export function RolesPage() {
   const [funcionalidades, setFuncionalidades] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [busqueda, setBusqueda] = useState('');
 
   useEffect(() => {
     Promise.all([listRoles(), listFuncionalidadesDisponibles()])
@@ -64,30 +70,37 @@ export function RolesPage() {
   );
   const { sortedRows, sort, toggleSort } = useSortableTable(roles, valueGetters);
 
+  const q = busqueda.trim().toLowerCase();
+  const filas = sortedRows.filter((rol) => !q || etiquetaRol(rol).toLowerCase().includes(q));
+  const COLUMNAS = 5;
+
   return (
-    <div className={styles.page}>
-      <div className={styles.header}>
-        <div className={styles.headerRow}>
-          <div>
-            <h1 className={styles.title}>Roles y permisos</h1>
-            <p className={styles.subtitle}>Un rol define a qué pantallas entra una cuenta y cuántas solicitudes ve. Aprobar depende de los aprobadores de cada frente.</p>
-          </div>
-          <div className={styles.headerActions}>
-            <Button variant="primary" onClick={() => navigate('/configuracion/roles/nuevo')}>
-              Crear rol
-            </Button>
-          </div>
+    <section className={p.lista} aria-label="Roles y permisos">
+      <div className={p.listaCabeza}>
+        <div className={`${p.headerText} ${a.cabeceraTexto}`}>
+          <h2 className={a.seccionTitulo}>Roles y permisos</h2>
+          <span className={a.seccionAyuda}>Cada rol define a qué pantallas entra una cuenta y qué solicitudes alcanza. Aprobar depende de los aprobadores de cada frente.</span>
         </div>
+        <Button variant="primary" onClick={() => navigate('/configuracion/roles/nuevo')}>
+          <Plus size={16} aria-hidden="true" /> Nuevo rol
+        </Button>
+      </div>
+
+      <div className={r.herramientas}>
+        <label className={r.buscador}>
+          <Search size={16} aria-hidden="true" />
+          <input type="search" placeholder="Buscar rol…" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} aria-label="Buscar rol" />
+        </label>
       </div>
 
       {error && (
-        <div className={styles.errorBanner} role="alert">
+        <p className={`${p.error} ${a.avisoEnTarjeta}`} role="alert">
           No se pudo completar la operación: {error}
-        </div>
+        </p>
       )}
 
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
+      <div className={p.tableWrap} data-lenis-prevent aria-busy={loading}>
+        <table className={p.table}>
           <thead>
             <tr>
               <th aria-sort={ariaSort(sort, 'nombre')}>
@@ -100,44 +113,44 @@ export function RolesPage() {
               <th aria-sort={ariaSort(sort, 'usuarios')}>
                 <SortHeader label="Cuentas" sortKey="usuarios" sort={sort} onSort={toggleSort} />
               </th>
+              <th>
+                <span className={a.soloLector}>Acciones</span>
+              </th>
             </tr>
           </thead>
           <tbody>
-            {loading ? (
+            {loading && <FilasEsqueleto columnas={COLUMNAS} />}
+            {!loading && filas.length === 0 && (
               <tr>
-                <td colSpan={4} className={styles.emptyState}>
-                  Cargando...
+                <td colSpan={COLUMNAS}>
+                  <EstadoVacio icono={ShieldCheck} titulo={q ? 'Ningún rol coincide' : 'Todavía no hay roles creados'} texto={q ? 'Prueba con otro nombre.' : 'Crea el primero con "Nuevo rol".'} />
                 </td>
               </tr>
-            ) : roles.length === 0 ? (
-              <tr>
-                <td colSpan={4} className={styles.emptyState}>
-                  Todavía no hay roles creados.
-                </td>
-              </tr>
-            ) : (
-              sortedRows.map((rol) => {
+            )}
+            {!loading &&
+              filas.map((rol) => {
                 const permisos = ordenarPermisos(rol.permisos);
                 const visibles = permisos.slice(0, MAX_VISIBLES);
+                const ruta = `/configuracion/roles/${encodeURIComponent(rol.nombre)}`;
                 return (
-                  <tr key={rol.nombre} className={styles.clickableRow} onClick={() => navigate(`/configuracion/roles/${encodeURIComponent(rol.nombre)}`)}>
+                  <tr key={rol.nombre} className={p.rowLink} onClick={() => navigate(ruta)}>
                     <td>
-                      <div className={styles.rolCell}>
-                        <span className={styles.rolIcon}>
-                          <ShieldCheck size={18} strokeWidth={1.75} aria-hidden="true" />
+                      <div className={p.celda}>
+                        <span className={a.cuadro} aria-hidden="true">
+                          {iniciales(etiquetaRol(rol))}
                         </span>
-                        <span className={styles.rolTexto}>
-                          <span className={styles.nameText}>{etiquetaRol(rol)}</span>
-                          <span className={styles.rolTipo}>{rol.es_admin ? 'Rol del sistema' : 'Personalizado'}</span>
+                        <span className={p.dosLineas}>
+                          <span className={p.strong}>{etiquetaRol(rol)}</span>
+                          <span>{rol.es_admin ? 'Acceso total · rol del sistema' : 'Personalizado'}</span>
                         </span>
                       </div>
                     </td>
                     <td>
-                      <div className={styles.permisosCell}>
+                      <span className={a.insignias}>
                         {rol.es_admin ? (
                           <Badge variant="info">Acceso total</Badge>
                         ) : permisos.length === 0 ? (
-                          <span className={styles.muted}>Sin pantallas</span>
+                          <span className={r.secundario}>Sin pantallas</span>
                         ) : (
                           <>
                             {visibles.map((slug) => (
@@ -148,25 +161,36 @@ export function RolesPage() {
                             {permisos.length > visibles.length && <Badge variant="info">+{permisos.length - visibles.length}</Badge>}
                           </>
                         )}
-                      </div>
+                      </span>
                     </td>
-                    <td>{rol.es_admin ? <span className={styles.muted}>Todas</span> : ALCANCE_SOLICITUDES_LABELS[rol.alcance_solicitudes] ?? rol.alcance_solicitudes}</td>
-                    <td onClick={(event) => event.stopPropagation()}>
+                    <td>{rol.es_admin ? 'Todas' : ALCANCE_SOLICITUDES_LABELS[rol.alcance_solicitudes] ?? rol.alcance_solicitudes}</td>
+                    <td className={p.nowrap} onClick={(event) => event.stopPropagation()}>
                       {rol.total_usuarios > 0 ? (
-                        <Link to={`/configuracion/usuarios?rol=${encodeURIComponent(rol.nombre)}`} className={styles.cuentasLink}>
-                          {rol.total_usuarios}
+                        <Link to={`/configuracion/usuarios?rol=${encodeURIComponent(rol.nombre)}`} className={a.enlaceFila}>
+                          {rol.total_usuarios === 1 ? '1 cuenta' : `${rol.total_usuarios} cuentas`}
                         </Link>
                       ) : (
-                        <span className={styles.muted}>0</span>
+                        <span className={r.secundario}>Sin cuentas</span>
                       )}
+                    </td>
+                    <td className={p.num}>
+                      <Link to={ruta} className={a.enlaceFila} onClick={(e) => e.stopPropagation()}>
+                        Ver
+                      </Link>
                     </td>
                   </tr>
                 );
-              })
-            )}
+              })}
           </tbody>
         </table>
       </div>
-    </div>
+      {!loading && (
+        <div className={p.listaPie}>
+          <span>
+            {filas.length === 1 ? '1 rol' : `${filas.length} roles`} · {roles.reduce((suma, rol) => suma + (rol.total_usuarios ?? 0), 0)} cuentas con rol
+          </span>
+        </div>
+      )}
+    </section>
   );
 }

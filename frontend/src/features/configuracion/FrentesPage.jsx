@@ -1,17 +1,22 @@
-// Frentes con el diseno del HRMS y Cartera (migracion de diseno 2026-10-09): tarjetas, filtros (busqueda y proyecto),
-// tabla clickeable y una tarjeta para crear. Usuarios asignados y aprobadores viven en FrenteDetallePage.jsx.
+// Frentes con el diseno del HRMS y Cartera (migracion de diseno 2026-10-09): filtros (busqueda y proyecto), tabla clickeable y un
+// formulario para crear. Usuarios asignados y aprobadores viven en FrenteDetallePage.jsx.
+// Rediseno 2026-12-02 (mockup "Configuración"): una sola tarjeta con titulo, ayuda y "Nuevo frente" (abre la fila para crear),
+// buscador, filtro por proyecto, la tabla con "Aprobadores" por fila y el pie con el paginador.
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { Layers, Plus, Search } from 'lucide-react';
 import { listFrentes, createFrente } from '../../api/frentes.js';
 import { listProyectos } from '../../api/proyectos.js';
 import { Button } from '../../components/ui/Button.jsx';
-import { Field, TextInput, Select } from '../../components/ui/Field.jsx';
 import { SortHeader } from '../../components/ui/SortHeader.jsx';
-import { Pagination } from '../../components/ui/Pagination.jsx';
+import { FilasEsqueleto, EstadoVacio } from '../../components/ui/Estados.jsx';
 import { useSortableTable, ariaSort } from '../../hooks/useSortableTable.js';
-import styles from './Usuarios.module.css';
+import p from '../../components/ui/Pagina.module.css';
+import r from '../../components/ui/Registro.module.css';
+import a from './AccesosLayout.module.css';
 
 const PAGE_SIZE = 20;
+const COLUMNAS = 5;
 
 export function FrentesPage() {
   const navigate = useNavigate();
@@ -22,6 +27,7 @@ export function FrentesPage() {
   const [busqueda, setBusqueda] = useState('');
   const [filtroProyecto, setFiltroProyecto] = useState('');
   const [page, setPage] = useState(1);
+  const [creando, setCreando] = useState(false);
   const [nuevo, setNuevo] = useState({ nombre: '', proyecto_id: '', etapa: '' });
 
   function cargar() {
@@ -43,6 +49,7 @@ export function FrentesPage() {
     try {
       await createFrente({ nombre: nuevo.nombre, proyecto_id: Number(nuevo.proyecto_id), etapa: nuevo.etapa ? Number(nuevo.etapa) : null });
       setNuevo({ nombre: '', proyecto_id: '', etapa: '' });
+      setCreando(false);
       cargar();
     } catch (err) {
       setError(err.message);
@@ -65,47 +72,58 @@ export function FrentesPage() {
   );
   const { sortedRows, sort, toggleSort } = useSortableTable(filtrados, valueGetters);
   const pagina = sortedRows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const paginas = Math.max(1, Math.ceil(sortedRows.length / PAGE_SIZE));
 
   const hayFiltros = busqueda !== '' || filtroProyecto !== '';
-  const tarjetas = [
-    { valor: frentes.length, label: 'Frentes' },
-    { valor: new Set(frentes.map((f) => f.proyecto_id)).size, label: 'Proyectos con frentes' },
-    { valor: frentes.filter((f) => (f.usuarioIds?.length ?? 0) === 0).length, label: 'Sin personas asignadas' },
-  ];
+  const limpiar = () => {
+    setBusqueda('');
+    setFiltroProyecto('');
+    setPage(1);
+  };
+  const sinPersonas = frentes.filter((f) => (f.usuarioIds?.length ?? 0) === 0).length;
 
   return (
-    <div className={styles.page}>
-      <div className={styles.listHeader}>
-        <div>
-          <h1 className={styles.title}>Frentes</h1>
-          <p className={styles.subtitle}>Un frente agrupa a las personas de una obra y define quién aprueba cada paso de sus solicitudes.</p>
+    <section className={p.lista} aria-label="Frentes y aprobadores">
+      <div className={p.listaCabeza}>
+        <div className={`${p.headerText} ${a.cabeceraTexto}`}>
+          <h2 className={a.seccionTitulo}>Frentes y aprobadores</h2>
+          <span className={a.seccionAyuda}>Por frente y categoría: quién aprueba cada paso. Controles, Contratos y Compras actúan en todos los frentes.</span>
         </div>
+        {!creando && (
+          <Button variant="primary" onClick={() => setCreando(true)}>
+            <Plus size={16} aria-hidden="true" /> Nuevo frente
+          </Button>
+        )}
       </div>
 
-      {!cargando && (
-        <div className={styles.kpiRow}>
-          {tarjetas.map((t) => (
-            <div key={t.label} className={styles.kpiCard}>
-              <span className={styles.kpiValor}>{t.valor}</span>
-              <span className={styles.kpiLabel}>{t.label}</span>
-            </div>
-          ))}
-        </div>
+      {creando && (
+        <form className={a.filaCrear} onSubmit={handleCrear}>
+          <input type="text" className={a.campo} aria-label="Nombre del frente" placeholder="Nombre, ej.: KALIZA 1" value={nuevo.nombre} onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })} required />
+          <select className={`${r.selector} ${a.campoCorto}`} aria-label="Proyecto" value={nuevo.proyecto_id} onChange={(e) => setNuevo({ ...nuevo, proyecto_id: e.target.value })} required>
+            <option value="">Proyecto…</option>
+            {proyectos.map((pr) => (
+              <option key={pr.id} value={pr.id}>
+                {pr.nombre}
+              </option>
+            ))}
+          </select>
+          <input type="number" className={`${a.campo} ${a.campoCorto}`} aria-label="Etapa" placeholder="Etapa, ej.: 1" value={nuevo.etapa} onChange={(e) => setNuevo({ ...nuevo, etapa: e.target.value })} />
+          <Button type="submit" variant="primary" disabled={!nuevo.nombre.trim() || !nuevo.proyecto_id}>
+            Crear frente
+          </Button>
+          <Button type="button" variant="secondary" onClick={() => setCreando(false)}>
+            Cancelar
+          </Button>
+          <span className={a.seccionAyuda}>Después de crearlo, ábrelo para asignar personas y aprobadores.</span>
+        </form>
       )}
 
-      {error && (
-        <div className={styles.errorBanner} role="alert">
-          {error}
-        </div>
-      )}
-
-      <div className={styles.filters}>
-        <label className={`${styles.filterField} ${styles.filterSearch}`}>
-          <span>Buscar</span>
+      <div className={r.herramientas}>
+        <label className={r.buscador}>
+          <Search size={16} aria-hidden="true" />
           <input
-            type="text"
-            className={styles.control}
-            placeholder="Nombre del frente..."
+            type="search"
+            placeholder="Buscar frente…"
             value={busqueda}
             onChange={(e) => {
               setBusqueda(e.target.value);
@@ -114,41 +132,37 @@ export function FrentesPage() {
             aria-label="Buscar frentes"
           />
         </label>
-        <label className={styles.filterField}>
-          <span>Proyecto</span>
-          <select
-            className={styles.control}
-            value={filtroProyecto}
-            onChange={(e) => {
-              setFiltroProyecto(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">Todos</option>
-            {proyectos.map((pr) => (
-              <option key={pr.id} value={pr.id}>
-                {pr.nombre}
-              </option>
-            ))}
-          </select>
-        </label>
+        <select
+          className={r.selector}
+          aria-label="Proyecto"
+          value={filtroProyecto}
+          onChange={(e) => {
+            setFiltroProyecto(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">Proyecto: Todos</option>
+          {proyectos.map((pr) => (
+            <option key={pr.id} value={pr.id}>
+              Proyecto: {pr.nombre}
+            </option>
+          ))}
+        </select>
         {hayFiltros && (
-          <button
-            type="button"
-            className={styles.clearBtn}
-            onClick={() => {
-              setBusqueda('');
-              setFiltroProyecto('');
-              setPage(1);
-            }}
-          >
+          <button type="button" className={r.limpiar} onClick={limpiar}>
             Limpiar filtros
           </button>
         )}
       </div>
 
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
+      {error && (
+        <p className={`${p.error} ${a.avisoEnTarjeta}`} role="alert">
+          {error}
+        </p>
+      )}
+
+      <div className={p.tableWrap} data-lenis-prevent aria-busy={cargando}>
+        <table className={p.table}>
           <thead>
             <tr>
               <th aria-sort={ariaSort(sort, 'nombre')}>
@@ -163,70 +177,67 @@ export function FrentesPage() {
               <th aria-sort={ariaSort(sort, 'personas')}>
                 <SortHeader label="Personas" sortKey="personas" sort={sort} onSort={toggleSort} />
               </th>
+              <th>
+                <span className={a.soloLector}>Acciones</span>
+              </th>
             </tr>
           </thead>
           <tbody>
-            {cargando ? (
+            {cargando && <FilasEsqueleto columnas={COLUMNAS} />}
+            {!cargando && pagina.length === 0 && (
               <tr>
-                <td colSpan={4} className={styles.emptyState}>
-                  Cargando...
+                <td colSpan={COLUMNAS}>
+                  <EstadoVacio
+                    icono={Layers}
+                    titulo={hayFiltros ? 'Ningún frente coincide' : 'Sin frentes todavía'}
+                    texto={hayFiltros ? 'Prueba con otro nombre o quita el filtro.' : 'Crea el primero con "Nuevo frente".'}
+                    accion={hayFiltros ? <Button variant="secondary" onClick={limpiar}>Limpiar filtros</Button> : null}
+                  />
                 </td>
               </tr>
-            ) : pagina.length === 0 ? (
-              <tr>
-                <td colSpan={4} className={styles.emptyState}>
-                  Sin frentes que coincidan.
-                </td>
-              </tr>
-            ) : (
-              pagina.map((f) => (
-                <tr key={f.id} className={styles.clickableRow} onClick={() => navigate(`/configuracion/frentes/${f.id}`)}>
-                  <td>
-                    <span className={styles.personaNombre}>{f.nombre}</span>
-                  </td>
-                  <td>{f.proyecto?.nombre}</td>
-                  <td>{f.etapa ?? <span className={styles.muted}>—</span>}</td>
-                  <td>{f.usuarioIds?.length ? f.usuarioIds.length : <span className={styles.muted}>0</span>}</td>
-                </tr>
-              ))
             )}
+            {!cargando &&
+              pagina.map((f) => {
+                const ruta = `/configuracion/frentes/${f.id}`;
+                const personas = f.usuarioIds?.length ?? 0;
+                return (
+                  <tr key={f.id} className={p.rowLink} onClick={() => navigate(ruta)}>
+                    <td>
+                      <span className={p.strong}>{f.nombre}</span>
+                    </td>
+                    <td>{f.proyecto?.nombre}</td>
+                    <td>{f.etapa ?? <span className={r.secundario}>—</span>}</td>
+                    <td className={p.nowrap}>{personas > 0 ? `${personas} ${personas === 1 ? 'persona' : 'personas'}` : <span className={r.secundario}>Sin personas</span>}</td>
+                    <td className={p.num}>
+                      <Link to={ruta} className={a.enlaceFila} onClick={(e) => e.stopPropagation()}>
+                        Aprobadores
+                      </Link>
+                    </td>
+                  </tr>
+                );
+              })}
           </tbody>
         </table>
-        {!cargando && <Pagination page={page} pageSize={PAGE_SIZE} total={filtrados.length} onPageChange={setPage} />}
       </div>
-
-      <form className={styles.sectionCard} onSubmit={handleCrear}>
-        <div>
-          <h2 className={styles.sectionTitle}>Nuevo frente</h2>
-          <p className={styles.sectionHint}>Después de crearlo, abre el frente para asignar personas y aprobadores.</p>
+      {!cargando && (
+        <div className={p.listaPie}>
+          <span>
+            Mostrando {pagina.length} de {sortedRows.length} {sortedRows.length === 1 ? 'frente' : 'frentes'}
+            {sinPersonas > 0 && ` · ${sinPersonas} sin personas asignadas`}
+          </span>
+          {paginas > 1 && (
+            <span className={r.paginas}>
+              <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+                ‹ Anterior
+              </button>
+              Página {page} de {paginas}
+              <button type="button" disabled={page >= paginas} onClick={() => setPage(page + 1)}>
+                Siguiente ›
+              </button>
+            </span>
+          )}
         </div>
-        <div className={styles.row}>
-          <Field className="fieldMd" label="Nombre" required>
-            {(p) => <TextInput {...p} placeholder="Ej.: KALIZA 1" value={nuevo.nombre} onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })} required />}
-          </Field>
-          <Field className="fieldMd" label="Proyecto" required>
-            {(p) => (
-              <Select {...p} value={nuevo.proyecto_id} onChange={(e) => setNuevo({ ...nuevo, proyecto_id: e.target.value })} required>
-                <option value="">Selecciona...</option>
-                {proyectos.map((pr) => (
-                  <option key={pr.id} value={pr.id}>
-                    {pr.nombre}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-          <Field className="fieldMd" label="Etapa">
-            {(p) => <TextInput {...p} type="number" placeholder="Ej.: 1" value={nuevo.etapa} onChange={(e) => setNuevo({ ...nuevo, etapa: e.target.value })} />}
-          </Field>
-        </div>
-        <div className={styles.actions}>
-          <span />
-          <Button type="submit" variant="primary">
-            Crear frente
-          </Button>
-        </div>
-      </form>
-    </div>
+      )}
+    </section>
   );
 }

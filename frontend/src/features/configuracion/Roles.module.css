@@ -12,21 +12,8 @@
   --accesos-content-gap: calc(var(--space-lg) - 8px);
 }
 
-.header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-
 .detailHeader {
   gap: 24px;
-}
-
-.headerRow {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-md);
 }
 
 .title {
@@ -42,73 +29,6 @@
   margin-top: 2px;
 }
 
-.headerActions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  flex-shrink: 0;
-}
-
-.tableWrap {
-  background: #fff;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  overflow: auto;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-/* Borde inferior en Azul Vibrante (2px) en vez del neutro -- pedido
-   explicito del usuario (2026-09-17): "acentos de color en
-   encabezados/secciones" tambien para las tablas. */
-.table thead th {
-  text-align: left;
-  font-family: var(--font-body);
-  font-size: var(--text-label-size);
-  font-weight: var(--text-label-weight);
-  letter-spacing: var(--text-label-tracking);
-  text-transform: uppercase;
-  color: var(--color-ink-muted);
-  background: var(--color-surface);
-  padding: 12px var(--space-md);
-  border-bottom: 1px solid var(--color-border);
-  white-space: nowrap;
-}
-
-.table tbody td {
-  padding: 12px var(--space-md);
-  font-size: var(--text-data-size);
-  color: var(--color-ink);
-  border-bottom: 1px solid var(--color-border);
-  vertical-align: middle;
-}
-
-.table tbody tr:last-child td {
-  border-bottom: none;
-}
-
-.table tbody tr:hover {
-  background: var(--color-surface-sunken);
-}
-
-.clickableRow {
-  cursor: pointer;
-}
-
-.nameText {
-  font-weight: 500;
-  color: var(--color-ink);
-}
-
-.permisosCell {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
 .errorBanner {
   display: flex;
   align-items: center;
@@ -118,17 +38,6 @@
   border-radius: var(--radius-sm);
   padding: var(--space-sm) var(--space-md);
   font-size: var(--text-data-size);
-}
-
-.emptyState {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-sm);
-  padding: var(--space-2xl) var(--space-lg);
-  text-align: center;
-  color: var(--color-ink-muted);
 }
 
 /* --- formulario (crear/editar) --- */
@@ -206,46 +115,7 @@
   gap: var(--space-sm);
 }
 
-/* --- rediseno 2026-10-03: lista, ficha y formulario --- */
-
-.rolCell {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-}
-
-.rolIcon {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  border-radius: var(--radius-full);
-  background: var(--color-info-surface);
-  color: var(--color-primary);
-}
-
-.rolTexto {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.rolTipo {
-  font-size: var(--text-label-size);
-  color: var(--color-ink-muted);
-}
-
-.muted {
-  color: var(--color-ink-muted);
-}
-
-.cuentasLink {
-  font-weight: 700;
-  color: var(--color-primary);
-  font-variant-numeric: tabular-nums;
-}
-
+/* --- rediseno 2026-10-03: ficha y formulario --- */
 .heroLink {
   color: #fff;
   font-weight: 600;

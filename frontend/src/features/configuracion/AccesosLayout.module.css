@@ -83,3 +83,141 @@
 .paginaAncha {
   max-width: none;
 }
+
+/* Secciones de Configuracion (rediseno 2026-12-02, mockup): cada seccion es una tarjeta con titulo, ayuda y la accion principal;
+   debajo, buscador y filtros, la tabla con un enlace por fila ("Editar", "Ver"...) y el pie. */
+.seccionTitulo {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.seccionAyuda {
+  color: var(--color-ink-muted);
+  font-size: var(--text-data-size);
+}
+
+.avisoEnTarjeta {
+  margin: 0 22px 12px;
+}
+
+.barraMasiva {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 22px 12px;
+  padding: 10px 14px;
+  border: 1px solid #c7ccff;
+  border-radius: var(--radius-md);
+  background: var(--color-info-surface);
+}
+
+.colCheck {
+  width: 44px;
+}
+
+.soloLector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.avatar {
+  background: var(--color-info-surface);
+  color: var(--color-primary);
+}
+
+.insignias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.enlaceFila {
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Cuadro de color con las iniciales (roles, proyectos). */
+.cuadro {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  color: var(--color-ink-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* Fila para crear dentro de la tarjeta (proyectos, frentes) y campos de edicion en linea. */
+.filaCrear {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 22px 12px;
+  padding: 12px;
+  border: 1px dashed var(--color-border-input);
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+.campo {
+  flex: 1 1 220px;
+  height: 40px;
+  min-width: 0;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  background: #fff;
+  font: inherit;
+  color: var(--color-ink);
+}
+
+.campoCorto {
+  flex: 0 1 160px;
+}
+
+.accionesFila {
+  display: inline-flex;
+  justify-content: flex-end;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.accionTexto {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.accionTexto:hover {
+  background: var(--color-info-surface);
+}
+
+.accionPeligro {
+  color: var(--color-danger-ink);
+}
+
+.accionPeligro:hover {
+  background: var(--color-danger-surface);
+}
+
+/* Titulo y ayuda de la seccion: ocupan el espacio y dejan la accion principal a la derecha. */
+.cabeceraTexto {
+  flex: 1 1 360px;
+  min-width: 0;
+}
