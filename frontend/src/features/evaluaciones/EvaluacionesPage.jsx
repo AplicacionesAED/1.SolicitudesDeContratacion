@@ -57,7 +57,7 @@ function Resumen({ datos, bandas }) {
   const ultimoBorr = borr?.items?.[0];
   const cargando = !datos;
   return (
-    <section className={p.kpis} aria-label="Resumen">
+    <section className={`${p.kpis} ${l.kpisConTooltip}`} aria-label="Resumen">
       <div className={p.kpi}>
         <span className={p.kpiLabel}>Finalizadas</span>
         <span className={l.cifra}>{cargando ? '—' : fin.length}</span>

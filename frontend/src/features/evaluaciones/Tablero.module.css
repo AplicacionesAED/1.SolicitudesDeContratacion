@@ -70,7 +70,14 @@
   background: #fff;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  overflow: hidden;
+  /* visible, no hidden: el tooltip del promedio sale por encima de la franja. */
+  overflow: visible;
+}
+
+/* La franja está pegada a la barra superior: el tooltip del promedio abre hacia abajo para no quedar tapado. */
+.resumen [role='tooltip'] {
+  bottom: auto;
+  top: calc(100% + 8px);
 }
 
 .resumen > div {

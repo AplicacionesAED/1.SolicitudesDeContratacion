@@ -25,7 +25,7 @@ export function ResumenEvaluacionesInicio() {
           Ver tablero
         </Link>
       </div>
-      <div className={p.kpis}>
+      <div className={`${p.kpis} ${l.kpisConTooltip}`}>
         <div className={p.kpi}>
           <span className={p.kpiLabel}>Finalizadas</span>
           <Link to="/evaluaciones" style={cifra}>

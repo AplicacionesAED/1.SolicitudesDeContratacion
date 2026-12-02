@@ -236,3 +236,8 @@
   opacity: 0.45;
   cursor: default;
 }
+
+/* La franja de cifras (Pagina.module.css .kpis) recorta lo que se sale; con un InfoTooltip adentro hay que dejarlo ver. */
+.kpisConTooltip {
+  overflow: visible;
+}
