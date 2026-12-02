@@ -14,6 +14,8 @@
 //      sola vez, sin importar cuántos proveedores se comparen.
 //   2. Tarjetas de comparación (una por proveedor, en fila/wrap) con el
 //      Costo Total de cada uno lado a lado -- la vista rápida para decidir.
+//      Desde 2026-12-02 van ARRIBA de la tabla de ítems, como "Cotizaciones",
+//      con "Elegir" y el % sobre la más baja (mockup de Indirectas).
 //   3. Pestañas por proveedor (mismo patrón "horizontal underline tabs"
 //      que FrenteDetallePage.jsx#categoriaTab) -- cada pestaña edita SOLO
 //      el precio unitario de ESE proveedor por ítem + su AIU/IVA, sin
@@ -286,6 +288,78 @@ export function CuadroComparativoBuilder({ value, onChange, proveedorUnico = fal
 
   return (
     <div className={styles.cuadro}>
+      {/* 2. Cotizaciones (rediseno 2026-12-02, mockup "Contrato Indirecta · Valor y soporte"): arriba de todo, una tarjeta por
+          proveedor con su costo total, cuanto sube sobre la mas baja y "Elegir". Clic en la tarjeta abre su pestaña de precios.
+          Antes era el bloque "Comparación" debajo de los ítems; en `proveedorUnico` se ve igual, sin "Elegir" ni "Agregar". */}
+      {(proveedores.length > 0 || !proveedorUnico) && (() => {
+        const costos = proveedores.map((p) => calcularTotalesProveedor(items, p).costoTotal);
+        const positivos = costos.filter((c) => c > 0);
+        const masBaja = positivos.length > 0 ? Math.min(...positivos) : null;
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)' }}>
+            <p style={{ fontSize: 'var(--text-body-size)', fontWeight: 600, margin: 0 }}>Cotizaciones</p>
+            <div style={{ display: 'flex', gap: 'var(--space-sm)', flexWrap: 'wrap' }}>
+              {proveedores.map((p, i) => {
+                const totales = calcularTotalesProveedor(items, p);
+                const activa = p.clientId === tabActivo;
+                const sobreBaja = proveedores.length > 1 && masBaja && costos[i] > 0 ? ((costos[i] - masBaja) / masBaja) * 100 : null;
+                return (
+                  <div
+                    key={p.clientId}
+                    style={{
+                      flex: '1 1 220px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      border: p.seleccionado ? '2px solid var(--color-success-ink)' : activa ? '2px solid var(--color-primary)' : '1px solid var(--color-border)',
+                      borderRadius: 'var(--radius-md)',
+                      background: p.seleccionado ? 'var(--color-success-surface)' : 'var(--color-surface)',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setTabPedido(p.clientId)}
+                      style={{ flex: 1, textAlign: 'left', cursor: 'pointer', border: 0, background: 'none', padding: 'var(--space-sm) var(--space-md)', fontFamily: 'inherit', color: 'inherit' }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 6 }}>
+                        <strong style={{ fontSize: 'var(--text-body-size)' }}>{p.nombre || 'Proveedor sin nombre'}</strong>
+                        {p.seleccionado && <Badge variant="success">Elegida</Badge>}
+                      </div>
+                      <p style={{ margin: '4px 0 0', fontSize: 'var(--text-title-size)', fontWeight: 700, color: 'var(--color-ink)' }}>{formatCurrency(totales.costoTotal)}</p>
+                      {sobreBaja != null && (
+                        <p style={{ margin: 0, fontSize: 'var(--text-label-size)', color: sobreBaja === 0 ? 'var(--color-success-ink)' : 'var(--color-ink-muted)' }}>
+                          {sobreBaja === 0 ? 'La más baja' : `+${sobreBaja.toLocaleString('es-CO', { maximumFractionDigits: 1 })} % sobre la más baja`}
+                        </p>
+                      )}
+                      <p style={{ margin: 0, fontSize: 'var(--text-label-size)', color: 'var(--color-ink-muted)' }}>Subtotal {formatCurrency(totales.subtotal)}</p>
+                    </button>
+                    {!proveedorUnico && !p.seleccionado && (
+                      <button
+                        type="button"
+                        onClick={() => seleccionarProveedor(p.clientId)}
+                        style={{ margin: '0 var(--space-md) var(--space-sm)', alignSelf: 'flex-start', padding: '4px 12px', border: '1px solid var(--color-border-strong)', borderRadius: 'var(--radius-sm)', background: '#fff', font: 'inherit', fontSize: 'var(--text-label-size)', fontWeight: 600, cursor: 'pointer' }}
+                      >
+                        Elegir
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+              {!proveedorUnico && (
+                <button
+                  type="button"
+                  onClick={agregarProveedor}
+                  style={{ flex: '1 1 220px', minHeight: 96, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, border: '1px dashed var(--color-border-strong)', borderRadius: 'var(--radius-md)', background: 'none', color: 'var(--color-primary)', font: 'inherit', fontWeight: 600, cursor: 'pointer' }}
+                >
+                  <Plus size={14} />
+                  Agregar cotización
+                </button>
+              )}
+            </div>
+          </div>
+        );
+      })()}
+
       <div className={styles.cuadroLeyenda} aria-hidden="true">
         <span className={styles.leyendaItem}><span className={styles.leyendaMuestra} /> Campo editable</span>
         <span className={`${styles.leyendaItem}`}><span className={`${styles.leyendaMuestra} ${styles.leyendaMuestraRo}`} /> Calculado o solo lectura</span>
@@ -473,48 +547,6 @@ export function CuadroComparativoBuilder({ value, onChange, proveedorUnico = fal
         </div>
       </div>
 
-      {/* 2. Comparación -- una tarjeta por proveedor, siempre en fila/wrap
-          (nunca una columna de tabla), con el número que de verdad importa
-          para decidir: el Costo Total. Clic en la tarjeta abre esa pestaña.
-          Se muestra IGUAL en modo `proveedorUnico` (pedido explícito del
-          usuario: "que aparezca tal cual... como si fuese comparación") --
-          con un solo proveedor es una tarjeta sola, no una comparación real,
-          pero visualmente es la misma pieza. */}
-      {proveedores.length > 0 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)' }}>
-          <p style={{ fontSize: 'var(--text-body-size)', fontWeight: 500, margin: 0 }}>Comparación</p>
-          <div style={{ display: 'flex', gap: 'var(--space-sm)', flexWrap: 'wrap' }}>
-            {proveedores.map((p) => {
-              const totales = calcularTotalesProveedor(items, p);
-              const activa = p.clientId === tabActivo;
-              return (
-                <button
-                  key={p.clientId}
-                  type="button"
-                  onClick={() => setTabPedido(p.clientId)}
-                  style={{
-                    flex: '1 1 200px',
-                    textAlign: 'left',
-                    cursor: 'pointer',
-                    border: p.seleccionado ? '2px solid var(--color-success-ink)' : activa ? '2px solid var(--color-primary)' : '1px solid var(--color-border)',
-                    borderRadius: 'var(--radius-md)',
-                    padding: 'var(--space-sm) var(--space-md)',
-                    background: p.seleccionado ? 'var(--color-success-surface)' : 'var(--color-surface)',
-                    fontFamily: 'inherit',
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 6 }}>
-                    <strong style={{ fontSize: 'var(--text-body-size)' }}>{p.nombre || 'Proveedor sin nombre'}</strong>
-                    {p.seleccionado && <Badge variant="success">Seleccionado</Badge>}
-                  </div>
-                  <p style={{ margin: '4px 0 0', fontSize: 'var(--text-title-size)', fontWeight: 700, color: 'var(--color-ink)' }}>{formatCurrency(totales.costoTotal)}</p>
-                  <p style={{ margin: 0, fontSize: 'var(--text-label-size)', color: 'var(--color-ink-muted)' }}>Subtotal {formatCurrency(totales.subtotal)}</p>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
 
       {/* 3. Pestañas por proveedor -- cada una edita SOLO su precio por
           ítem + su AIU/IVA (mismo patrón de pestañas horizontales que
