@@ -1,7 +1,7 @@
 // Marco de la app (rediseño 2026-12-02, mockups aprobados; mismo marco que SIGER y Evaluaciones): menu lateral plano con el logo,
 // encabezado con buscador (Ctrl K), campana de notificaciones y el boton "Nueva solicitud", y la cuenta al pie del menu. Las
 // entradas salen de MENU (utils/navModulos.jsx), filtradas por permiso. En pantallas angostas, y siempre en las de trabajo denso
-// (detalle y formularios de solicitudes, workflows), el menu se abre encima del contenido con el boton ☰.
+// (formularios de crear, editar e importar solicitudes), el menu se abre encima del contenido con el boton ☰.
 import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ReactLenis } from 'lenis/react';
@@ -15,16 +15,13 @@ import { NotificacionesBell } from './NotificacionesBell.jsx';
 import { Buscador } from './Buscador.jsx';
 import styles from './AppShell.module.css';
 
-// Pantallas de trabajo denso: el menu se oculta para ganar ancho (detalle, formularios -- no el selector de tipo -- e importes de
-// solicitudes, diagrama y
-// detalle de un workflow; la lista de workflows lo conserva).
+// Pantallas de trabajo denso: el menu se oculta para ganar ancho (formularios de crear, editar e importar solicitudes, que aun no se
+// redisenan). El detalle y los workflows ya van centrados con el menu fijo (2026-12-02).
 const RUTAS_SIN_SIDEBAR = [
   /^\/solicitudes-(directas|indirectas)\/nueva\/[^/]+$/,
   /^\/solicitudes-(directas|indirectas)\/importar-historico$/,
   /^\/solicitudes\/importar-historico$/,
   /^\/solicitudes\/[^/]+\/editar$/,
-  /^\/solicitudes\/[^/]+$/,
-  /^\/configuracion\/workflows\/.+$/,
 ];
 
 const CADA_DOS_MINUTOS = 120000;
