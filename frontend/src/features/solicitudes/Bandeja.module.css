@@ -143,3 +143,33 @@
   padding-left: 8px;
   padding-right: 8px;
 }
+
+/* Listado rediseñado (2026-12-02): consecutivo con "Te toca" en la misma línea, etapa con sus insignias y la píldora de "Detenidas". */
+.consecutivoFila {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.etapa {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.pildora {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--color-surface-sunken);
+  color: var(--color-ink-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pildoraAtencion {
+  background: var(--color-warning-surface);
+  color: var(--color-warning-ink);
+}

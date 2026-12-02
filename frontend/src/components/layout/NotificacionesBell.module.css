@@ -3,15 +3,17 @@
 }
 
 .trigger {
+  /* Rediseño 2026-12-02: campana cuadrada con borde, como en los mockups. */
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 40px;
   height: 40px;
-  border-radius: var(--radius-full);
-  border: none;
-  background: none;
+  box-sizing: border-box;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: #fff;
   color: var(--color-ink-secondary);
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);

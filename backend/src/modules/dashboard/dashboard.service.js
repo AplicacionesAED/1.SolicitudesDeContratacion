@@ -265,6 +265,9 @@ async function resumen(usuario, { categoria } = {}) {
     limit: LIMITE_POR_CORREGIR,
   });
 
+  // 4) Borradores propios (tarjeta "Borradores" del Inicio).
+  const borradores = await Solicitud.count({ where: { solicitante_id: Number(usuario.id), estado: 'BORRADOR', solicitud_padre_id: null, ...filtroCategoria } });
+
   return {
     categoria: cat,
     kpis: {
@@ -275,12 +278,15 @@ async function resumen(usuario, { categoria } = {}) {
       completadasMes: completadas.filter((s) => new Date(s.actualizado_en) >= inicioMes).length,
       completadasMesAnterior: completadas.filter((s) => new Date(s.actualizado_en) >= inicioMesAnterior && new Date(s.actualizado_en) < inicioMes).length,
       valorEnTramite: enFlujo.reduce((suma, s) => suma + Number(s.valor_final ?? 0), 0),
+      borradores,
     },
     porEtapa: ORDEN_ETAPAS.filter((estado) => etapas.get(estado)).map((estado) => ({ estado, total: etapas.get(estado) })),
     porMes: mesesVentana.map((mes) => ({ mes, total: completadasPorMes.get(mes) ?? 0 })),
     porTipo: [...contar(enFlujo, (s) => s.tipo)].map(([tipo, total]) => ({ tipo, total })).sort((a, b) => b.total - a.total),
     atencion: {
       total: mias.length,
+      // Por categoria: los contadores separados de "Solicitudes directas" e "Solicitudes indirectas" del menu lateral.
+      porCategoria: { DIRECTA: mias.filter(({ s }) => s.categoria === 'DIRECTA').length, INDIRECTA: mias.filter(({ s }) => s.categoria === 'INDIRECTA').length },
       items: mias.slice(0, LIMITE_ATENCION).map(({ s, accion }) => itemAtencion(s, accion, ahora)),
     },
     porCorregir: {

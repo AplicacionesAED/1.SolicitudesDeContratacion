@@ -17,7 +17,7 @@
 // uno gateado por `soloAdmin` en cambio) no aparece
 // en el editor de Roles -- no hay nada que configurar por rol, ADMIN
 // siempre lo ve, nadie más lo ve nunca.
-import { FileText, FileSignature, Building2 } from 'lucide-react';
+import { Building2, FileSignature, FileText, Home, SlidersHorizontal } from 'lucide-react';
 
 const ICON_SIZE = 16;
 const ICON_STROKE_WIDTH = 1.75;
@@ -64,4 +64,50 @@ export const NAV_GROUPS = [
       { label: 'Especialidades', to: '/terceros/especialidades', permiso: 'ver_especialidades' },
     ],
   },
+];
+
+// ── Menu lateral del rediseño (2026-12-02, mockups aprobados; mismo marco que SIGER y Evaluaciones) ──
+// Lista plana en bloques. `bases`: rutas que encienden la entrada (y lo que cuelga de ellas). `destinos`: pantallas a las que
+// lleva, en orden; la entrada va a la primera cuyo permiso tiene la persona y se oculta si no tiene ninguno (`soloAdmin`: solo
+// administradores). Solicitudes Directas e Indirectas son UNA entrada: la categoria se elige dentro del listado. NAV_GROUPS
+// (arriba) sigue siendo la fuente del arbol de permisos del editor de Roles.
+export const MENU = [
+  [
+    { label: 'Inicio', bases: ['/'], destinos: [{ to: '/' }], icon: Home },
+    {
+      label: 'Solicitudes directas',
+      bases: ['/solicitudes-directas'],
+      icon: FileSignature,
+      contador: 'DIRECTA',
+      destinos: [{ to: '/solicitudes-directas', permiso: 'ver_solicitudes_directas' }],
+    },
+    {
+      label: 'Solicitudes indirectas',
+      bases: ['/solicitudes-indirectas'],
+      icon: FileText,
+      contador: 'INDIRECTA',
+      destinos: [{ to: '/solicitudes-indirectas', permiso: 'ver_solicitudes_indirectas' }],
+    },
+    {
+      label: 'Terceros',
+      bases: ['/terceros'],
+      icon: Building2,
+      destinos: [
+        { to: '/terceros', permiso: 'ver_terceros' },
+        { to: '/terceros/especialidades', permiso: 'ver_especialidades' },
+      ],
+    },
+  ],
+  [
+    {
+      label: 'Configuración',
+      bases: ['/configuracion'],
+      icon: SlidersHorizontal,
+      destinos: [
+        { to: '/configuracion/usuarios', permiso: 'ver_usuarios' },
+        { to: '/configuracion/roles', permiso: 'ver_roles' },
+        { to: '/configuracion/frentes', soloAdmin: true },
+      ],
+    },
+  ],
 ];

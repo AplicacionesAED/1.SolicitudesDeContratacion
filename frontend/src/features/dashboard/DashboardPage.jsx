@@ -1,20 +1,17 @@
-// Inicio de Solicitudes (ruta "/", a donde redirige el login). Reforma completa (2026-10-09) con el
-// mismo lenguaje que el Dashboard del HRMS y el Inicio de Cartera: no solo cifras, sino la SITUACION
-// (KPIs con contexto, solicitudes por etapa, completadas por mes, tipos) y lo que REQUIERE ATENCION
-// (las solicitudes concretas donde este usuario puede actuar y las suyas por corregir). Todo viene de
-// `GET /dashboard/resumen`, filtrable por categoria (Todas / Directas / Indirectas).
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, ChevronRight, Clock, FileText, Plus, RotateCcw } from 'lucide-react';
+// Inicio (ruta "/", a donde redirige el login). Rediseno 2026-12-02 (mockup "Inicio", mismo esquema que el Inicio de SIGER): saludo con
+// lo que espera a la persona, tarjeta del valor en tramite con la distribucion por etapa, columna de resumen (esperan tu accion, por
+// corregir, borradores) y dos listas (Esperan tu accion y Solicitudes recientes). Todo viene de `GET /dashboard/resumen`, filtrable
+// por categoria (Todas / Directas / Indirectas): Directas e Indirectas siguen siendo mundos separados.
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Clock, RotateCcw } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { usuarioTienePermiso } from '../../utils/permisos.js';
 import { getDashboardResumen } from '../../api/dashboard.js';
-import { ACCION_NOMBRES_CORTOS, ESTADO_LABELS, TIPO_SOLICITUD_LABELS } from '../../utils/solicitudes.js';
+import { ACCION_NOMBRES_CORTOS, TIPO_SOLICITUD_LABELS } from '../../utils/solicitudes.js';
 import { SolicitudBadge } from '../solicitudes/SolicitudBadge.jsx';
-import { CategoryBarChart } from './charts/CategoryBarChart.jsx';
-import { CompletadasMesChart } from './charts/CompletadasMesChart.jsx';
-import { DonutChart } from './charts/DonutChart.jsx';
-import styles from './Dashboard.module.css';
+import p from '../../components/ui/Pagina.module.css';
+import s from './Inicio.module.css';
 
 const FILTROS = [
   { clave: null, label: 'Todas' },
@@ -22,398 +19,257 @@ const FILTROS = [
   { clave: 'INDIRECTA', label: 'Indirectas' },
 ];
 
-// Nombres cortos de las etapas para el grafico (los de ESTADO_LABELS son largos y se truncaban).
-const ETAPA_CORTA = {
-  ENVIADA: 'Enviada',
-  PENDIENTE_DIRECTOR_TECNICO: 'Director Técnico',
-  APROBADA_DIRECTOR: 'Aprobada por Director',
-  PENDIENTE_RESIDENTE_ADMINISTRATIVO: 'Residente Administrativo',
-  EN_PROYECCION_CONTROLES: 'Proyección de Controles',
-  EN_TRAMITE_CONTRATOS: 'Trámite de Contratos',
-  CREACION_MINUTA: 'Creación de Minuta',
-  ENVIO_CONTRATO_POLIZAS: 'Contrato y Pólizas',
-  EN_CONTROLES: 'Controles',
-  APROBACION_FINAL: 'Aprobación Final',
-  PENDIENTE_GERENTE_COMPRAS: 'Compras y Contrataciones',
-  EN_REVISION: 'En revisión',
-  DEVUELTA: 'Devuelta',
-};
+// Etapas del flujo agrupadas como en el mockup (barra de distribucion del valor en tramite).
+const GRUPOS_ETAPA = [
+  { clave: 'aprobacion', label: 'En aprobación', color: 'var(--color-primary)', estados: ['ENVIADA', 'PENDIENTE_DIRECTOR_TECNICO', 'APROBADA_DIRECTOR', 'PENDIENTE_RESIDENTE_ADMINISTRATIVO'] },
+  { clave: 'contratos', label: 'Contratos', color: '#6172F3', estados: ['EN_TRAMITE_CONTRATOS', 'CREACION_MINUTA', 'ENVIO_CONTRATO_POLIZAS'] },
+  { clave: 'controles', label: 'Controles', color: '#A4BCFD', estados: ['EN_PROYECCION_CONTROLES', 'EN_CONTROLES', 'APROBACION_FINAL'] },
+  { clave: 'compras', label: 'Compras', color: '#F79009', estados: ['PENDIENTE_GERENTE_COMPRAS'] },
+  { clave: 'corregir', label: 'Por corregir', color: '#F97066', estados: ['DEVUELTA', 'EN_REVISION'] },
+];
 
-const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
-function etiquetaMes(clave) {
-  const [anio, mes] = clave.split('-').map(Number);
-  return `${MESES[mes - 1]} ${String(anio).slice(2)}`;
-}
-
-// "$12,3 M" / "$1.250 M" -- millones de pesos, que es la escala en la que se piensa un contrato.
+// "$ 1.284 M" -- millones de pesos, la escala en la que se piensa un contrato.
 function formatoMillones(valor) {
-  if (!valor) return '$0';
-  if (valor < 1_000_000) return `$${Math.round(valor).toLocaleString('es-CO')}`;
+  if (!valor) return '$ 0';
+  if (valor < 1_000_000) return `$ ${Math.round(valor).toLocaleString('es-CO')}`;
   const millones = valor / 1_000_000;
-  return `$${millones.toLocaleString('es-CO', { maximumFractionDigits: millones < 100 ? 1 : 0 })} M`;
+  return `$ ${millones.toLocaleString('es-CO', { maximumFractionDigits: millones < 100 ? 1 : 0 })} M`;
 }
+
+const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
 function haceCuanto(dias) {
-  if (dias <= 0) return 'Hoy';
-  if (dias === 1) return 'Hace 1 día';
-  return `Hace ${dias} días`;
+  if (dias <= 0) return 'hoy';
+  if (dias === 1) return 'hace 1 día';
+  return `hace ${dias} días`;
 }
 
-// Cuanto lleva esperando una solicitud decide el color: >=5 dias es urgente, >=2 conviene mirarla.
-function severidad(dias) {
-  if (dias >= 5) return 'danger';
-  if (dias >= 2) return 'warning';
-  return 'info';
-}
+// Cuanto lleva esperando decide el tono: >=5 dias es urgente, >=2 conviene mirarla.
+const tono = (dias) => (dias >= 5 ? 'danger' : dias >= 2 ? 'warning' : 'info');
 
-function formatFecha(dateStr) {
-  // "09 oct 2026" (sin los "de" del formato es-CO): la columna de la tabla es angosta.
-  return new Date(dateStr).toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/ de /g, ' ');
-}
-
-function ItemAtencion({ item, porCorregir = false }) {
-  const sev = porCorregir ? 'danger' : severidad(item.diasEsperando);
-  const Icono = porCorregir ? RotateCcw : Clock;
-  return (
-    <li>
-      <Link to={`/solicitudes/${item.id}`} className={styles.item}>
-        <span className={`${styles.itemIcono} ${styles[`sev_${sev}`]}`}>
-          <Icono size={18} strokeWidth={1.9} aria-hidden="true" />
-        </span>
-        <span className={styles.itemTexto}>
-          <span className={styles.itemTitulo}>
-            {item.consecutivo}
-            {porCorregir && <SolicitudBadge estado={item.estado} />}
-          </span>
-          <span className={styles.itemDetalle}>
-            {TIPO_SOLICITUD_LABELS[item.tipo] ?? item.tipo}
-            {item.contratista ? ` · ${item.contratista}` : ''}
-          </span>
-          {porCorregir ? (
-            item.nota && <span className={`${styles.itemDetalle} ${styles.itemNota}`}>“{item.nota}”</span>
-          ) : (
-            <span className={styles.itemAccion}>Esperando tu acción: {item.accion === 'CONCEPTO_COMPRAS_OK' ? 'Tu concepto de Compras (opcional)' : ACCION_NOMBRES_CORTOS[item.accion] ?? item.accion}</span>
-          )}
-        </span>
-        <span className={styles.itemLado}>
-          <span className={`${styles.itemTiempo} ${styles[`sev_${sev}`]}`}>{haceCuanto(item.diasEsperando)}</span>
-          {item.valorFinal != null && <span className={styles.itemValor}>{formatoMillones(item.valorFinal)}</span>}
-        </span>
-        <ChevronRight size={16} className={styles.itemChevron} aria-hidden="true" />
-      </Link>
-    </li>
-  );
+function fechaCorta(fecha) {
+  return new Date(`${String(fecha).slice(0, 10)}T12:00:00`).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }).replace(/ de /g, ' ');
 }
 
 export function DashboardPage() {
   const { usuario } = useAuth();
-  const navigate = useNavigate();
   const [categoria, setCategoria] = useState(null);
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState(null);
-  const [cargando, setCargando] = useState(true);
 
   useEffect(() => {
     let vigente = true;
-    setCargando(true);
     getDashboardResumen(categoria)
       .then((res) => {
         if (!vigente) return;
         setDatos(res.data);
         setError(null);
       })
-      .catch((err) => {
-        if (vigente) setError(err.message);
-      })
-      .finally(() => {
-        if (vigente) setCargando(false);
-      });
+      .catch((err) => vigente && setError(err.message));
     return () => {
       vigente = false;
     };
   }, [categoria]);
 
-  // Los enlaces respetan el permiso REAL del usuario (2026-09-02): alguien sin acceso a ninguna
-  // categoria veia las tarjetas clickeables y, al hacer clic, `ProtectedRoute` lo rebotaba en
-  // silencio a "/". Con el filtro activo, el enlace va a ESA categoria; sin filtro se prefiere
-  // Indirecta (el default historico). Sin permiso el enlace es `null` y la tarjeta/boton no es clickeable.
+  // Los enlaces respetan el permiso real: con el filtro activo van a ESA categoria; sin filtro, a la primera permitida.
   const puede = (slug) => usuarioTienePermiso(usuario, slug);
   const verDirectas = puede('ver_solicitudes_directas');
   const verIndirectas = puede('ver_solicitudes_indirectas');
-  const linkVerTodas =
+  const linkVer =
     categoria === 'DIRECTA' ? (verDirectas ? '/solicitudes-directas' : null)
       : categoria === 'INDIRECTA' ? (verIndirectas ? '/solicitudes-indirectas' : null)
-        : verIndirectas ? '/solicitudes-indirectas' : verDirectas ? '/solicitudes-directas' : null;
-  const crearDirectas = puede('crear_solicitudes_directas');
-  const crearIndirectas = puede('crear_solicitudes_indirectas');
-  const linkNueva =
-    categoria === 'DIRECTA' ? (crearDirectas ? '/solicitudes-directas/nueva' : null)
-      : categoria === 'INDIRECTA' ? (crearIndirectas ? '/solicitudes-indirectas/nueva' : null)
-        : crearIndirectas ? '/solicitudes-indirectas/nueva' : crearDirectas ? '/solicitudes-directas/nueva' : null;
-
-  // El selector solo tiene sentido si el usuario puede ver las dos categorias.
+        : verDirectas ? '/solicitudes-directas' : verIndirectas ? '/solicitudes-indirectas' : null;
   const mostrarFiltro = verDirectas && verIndirectas;
 
+  const hoy = new Date();
+  const fecha = hoy.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
   const primerNombre = (usuario?.nombre ?? '').split(' ')[0];
-  const hoy = new Date().toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   const kpis = datos?.kpis;
-  const deltaMes = kpis ? kpis.completadasMes - kpis.completadasMesAnterior : 0;
-  const masAntigua = datos?.atencion.items[0]?.diasEsperando;
-
-  const datosEtapas = useMemo(() => (datos?.porEtapa ?? []).map((e) => ({ etapa: ETAPA_CORTA[e.estado] ?? ESTADO_LABELS[e.estado] ?? e.estado, total: e.total })), [datos]);
-  const datosMeses = useMemo(() => (datos?.porMes ?? []).map((m) => ({ label: etiquetaMes(m.mes), total: m.total })), [datos]);
-  const datosTipos = useMemo(() => (datos?.porTipo ?? []).map((t) => ({ tipoLabel: TIPO_SOLICITUD_LABELS[t.tipo] ?? t.tipo, total: t.total })), [datos]);
-  const sinCompletadas = datosMeses.every((m) => m.total === 0);
-
-  const nAtencion = datos?.atencion.total ?? 0;
+  const nAccion = datos?.atencion.total ?? 0;
   const nCorregir = datos?.porCorregir.total ?? 0;
-  const frase =
-    nAtencion > 0
-      ? `Tienes ${nAtencion} ${nAtencion === 1 ? 'solicitud esperando' : 'solicitudes esperando'} tu acción${nCorregir > 0 ? ` y ${nCorregir} por corregir` : ''}.`
+  const frase = !datos
+    ? 'Cargando tu bandeja…'
+    : nAccion > 0
+      ? `${plural(nAccion, 'solicitud espera', 'solicitudes esperan')} tu acción${nCorregir > 0 ? ` y ${plural(nCorregir, 'tuya está', 'tuyas están')} por corregir` : ''}`
       : nCorregir > 0
-        ? `Tienes ${nCorregir} ${nCorregir === 1 ? 'solicitud' : 'solicitudes'} por corregir.`
-        : 'Estás al día: nada espera tu acción.';
-  const hayGraficos = datosEtapas.some((e) => e.total > 0) || datosTipos.some((t) => t.total > 0) || !sinCompletadas;
+        ? `${plural(nCorregir, 'solicitud tuya está', 'solicitudes tuyas están')} por corregir`
+        : 'Estás al día: nada espera tu acción';
 
-  // Cifras del encabezado: un cero se apaga para que lo que tiene valor se lea primero.
-  const cifras = kpis
-    ? [
-        { clave: 'activas', label: 'En el flujo', valor: kpis.activas, sub: categoria ? null : `${kpis.activasPorCategoria.DIRECTA} directas · ${kpis.activasPorCategoria.INDIRECTA} indirectas`, ayuda: 'Solicitudes que ya salieron de borrador y todavía no se completan ni se anulan; incluye las que están en revisión.' },
-        { clave: 'mia', label: 'Pendientes de mi aprobación', valor: kpis.pendientesMiAprobacion, sub: kpis.pendientesMiAprobacion > 0 && masAntigua != null ? `La más antigua lleva ${masAntigua} ${masAntigua === 1 ? 'día' : 'días'}` : null, alerta: kpis.pendientesMiAprobacion > 0 && masAntigua >= 5, ayuda: 'Solicitudes en las que tienes un botón de aprobar o gestionar ahora mismo.' },
-        { clave: 'corregir', label: 'Por corregir', valor: kpis.requierenCorreccion, sub: 'Devueltas o en revisión', ayuda: 'Solicitudes devueltas al solicitante o marcadas En revisión por Contratos.' },
-        { clave: 'mes', label: 'Completadas este mes', valor: kpis.completadasMes, sub: deltaMes === 0 ? 'Igual que el mes anterior' : `${deltaMes > 0 ? '+' : '−'}${Math.abs(deltaMes)} vs. mes anterior` },
-        { clave: 'valor', label: 'Valor en trámite', valor: formatoMillones(kpis.valorEnTramite), sinLink: true, ayuda: 'Suma del valor final de las solicitudes que están en el flujo de aprobación.' },
-      ]
-    : [];
+  const etapas = Object.fromEntries((datos?.porEtapa ?? []).map((e) => [e.estado, e.total]));
+  const grupos = GRUPOS_ETAPA.map((g) => ({ ...g, total: g.estados.reduce((suma, e) => suma + (etapas[e] ?? 0), 0) })).filter((g) => g.total > 0);
+  const deltaMes = kpis ? kpis.completadasMes - kpis.completadasMesAnterior : 0;
+  const mesAnterior = MESES[(hoy.getMonth() + 11) % 12];
+  const masAntigua = datos?.atencion.items[0]?.diasEsperando;
+  const Envoltura = ({ to, className, children }) => (to ? <Link to={to} className={className}>{children}</Link> : <div className={className}>{children}</div>);
 
   return (
-    <div className={styles.page}>
-      <header className={styles.hero}>
-        <div className={styles.heroTop}>
-          <div className={styles.heroTexto}>
-            <h1 className={styles.title}>Hola, {primerNombre || 'bienvenido'}</h1>
-            <p className={styles.heroFrase}>{datos ? frase : 'Cargando tu bandeja…'}</p>
-            <p className={styles.heroFecha}>{hoy}</p>
-          </div>
-          <div className={styles.headerAcciones}>
-            {mostrarFiltro && (
-              <div className={styles.heroToggle} role="tablist" aria-label="Categoría de solicitudes">
-                {FILTROS.map((f) => (
-                  <button
-                    key={f.label}
-                    type="button"
-                    role="tab"
-                    aria-selected={categoria === f.clave}
-                    className={`${styles.heroToggleBtn} ${categoria === f.clave ? styles.heroToggleBtnActivo : ''}`}
-                    onClick={() => setCategoria(f.clave)}
-                  >
-                    {f.label}
-                  </button>
-                ))}
-              </div>
-            )}
-            {linkNueva && (
-              <button type="button" className={styles.heroCta} onClick={() => navigate(linkNueva)}>
-                <Plus size={16} strokeWidth={2.25} aria-hidden="true" />
-                Nueva solicitud
-              </button>
-            )}
-          </div>
+    <div className={p.page}>
+      <div className={p.header}>
+        <div className={s.saludo}>
+          <h1>Hola, {primerNombre || 'bienvenido'}</h1>
+          <p>
+            <span className={s.fecha}>{fecha}</span> · {frase}
+          </p>
         </div>
-
-        {datos && (
-          <div className={styles.cifras}>
-            {cifras.map((c) => {
-              const cuerpo = (
-                <>
-                  <span className={`${styles.cifraValor} ${c.valor === 0 ? styles.cifraCero : ''} ${c.alerta ? styles.cifraAlerta : ''}`}>{c.valor}</span>
-                  <span className={styles.cifraLabel}>{c.label}</span>
-                  {c.sub && <span className={styles.cifraSub}>{c.sub}</span>}
-                </>
-              );
-              return linkVerTodas && !c.sinLink ? (
-                <Link key={c.clave} to={linkVerTodas} className={styles.cifra} title={c.ayuda}>
-                  {cuerpo}
-                </Link>
-              ) : (
-                <div key={c.clave} className={styles.cifra} title={c.ayuda}>
-                  {cuerpo}
-                </div>
-              );
-            })}
+        {mostrarFiltro && (
+          <div className={s.segmento} role="tablist" aria-label="Categoría de solicitudes">
+            {FILTROS.map((f) => (
+              <button key={f.label} type="button" role="tab" aria-selected={categoria === f.clave} className={s.segmentoBoton} onClick={() => setCategoria(f.clave)}>
+                {f.label}
+              </button>
+            ))}
           </div>
         )}
-      </header>
+      </div>
 
-      {error && <div className={styles.formError}>{error}</div>}
-
-      {!datos && !error && (
-        <div className={styles.esqueleto} aria-busy="true" aria-label="Cargando inicio">
-          <span className={styles.esqueletoPanel} />
-        </div>
+      {error && (
+        <p className={p.error} role="alert">
+          {error}
+        </p>
       )}
 
       {datos && (
-        <div className={`${styles.page} ${cargando ? styles.cargando : ''}`}>
-          <section className={styles.panel}>
-            <header className={styles.panelHeader}>
-              <div className={styles.panelTituloFila}>
-                <h2 className={styles.panelTitulo}>Requiere tu atención</h2>
-                {nAtencion + nCorregir > 0 && <span className={styles.contador}>{nAtencion + nCorregir}</span>}
-              </div>
-              {linkVerTodas && (
-                <Link to={linkVerTodas} className={styles.verTodas}>
-                  Ver todas
-                  <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
-                </Link>
-              )}
-            </header>
-
-            {nAtencion === 0 && nCorregir === 0 ? (
-              <div className={styles.alDia}>
-                <span className={styles.alDiaIcono}>
-                  <CheckCircle2 size={20} aria-hidden="true" />
-                </span>
-                <div className={styles.alDiaCuerpo}>
-                  <p className={styles.alDiaTitulo}>Estás al día</p>
-                  <p className={styles.alDiaTexto}>No tienes solicitudes esperando tu acción ni solicitudes tuyas por corregir.</p>
-                </div>
-                {linkNueva && (
-                  <Link to={linkNueva} className={styles.alDiaAccion}>
-                    Nueva solicitud
-                    <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
-                  </Link>
+        <>
+          <div className={s.fila}>
+            <section className={`${s.tarjeta} ${s.puntaje}`}>
+              <div className={s.puntajeCabeza}>
+                <span>Valor en trámite · {plural(kpis.activas, 'solicitud', 'solicitudes')} en el flujo</span>
+                {!categoria && (
+                  <span className={s.pildora}>
+                    {kpis.activasPorCategoria.DIRECTA} directas · {kpis.activasPorCategoria.INDIRECTA} indirectas
+                  </span>
                 )}
               </div>
-            ) : (
-              <>
-                {datos.atencion.items.length > 0 && (
-                  <>
-                    <h3 className={styles.grupoTitulo}>
-                      Esperan tu acción{datos.atencion.total > datos.atencion.items.length ? ` · mostrando ${datos.atencion.items.length} de ${datos.atencion.total}` : ''}
-                    </h3>
-                    <ul className={styles.lista}>
-                      {datos.atencion.items.map((item) => (
-                        <ItemAtencion key={item.id} item={item} />
-                      ))}
-                    </ul>
-                  </>
-                )}
-                {datos.porCorregir.items.length > 0 && (
-                  <>
-                    <h3 className={styles.grupoTitulo}>Tus solicitudes por corregir</h3>
-                    <ul className={styles.lista}>
-                      {datos.porCorregir.items.map((item) => (
-                        <ItemAtencion key={item.id} item={item} porCorregir />
-                      ))}
-                    </ul>
-                  </>
-                )}
-              </>
-            )}
-          </section>
-
-          <section className={styles.panorama} aria-labelledby="panorama-titulo">
-            <h2 id="panorama-titulo" className={styles.panelTitulo}>
-              Panorama del flujo
-            </h2>
-            {hayGraficos ? (
-              <div className={styles.chartsGrid}>
-                {datosEtapas.some((e) => e.total > 0) && (
-                  <CategoryBarChart
-                    title="Solicitudes por etapa"
-                    hint="Dónde está cada solicitud del flujo"
-                    description="Cuántas solicitudes hay en cada paso del flujo de aprobación; las devueltas y en revisión van al final."
-                    data={datosEtapas}
-                    labelKey="etapa"
-                  />
-                )}
-                {datosTipos.some((t) => t.total > 0) && (
-                  <DonutChart
-                    title="En el flujo, por tipo"
-                    hint="Qué tipo de solicitudes hay en curso"
-                    description="Distribución por tipo de las solicitudes que están en el flujo de aprobación."
-                    data={datosTipos}
-                    labelKey="tipoLabel"
-                  />
-                )}
-                {!sinCompletadas && (
-                  <CompletadasMesChart title="Completadas por mes" hint={`Últimos ${datosMeses.length} meses`} description="Solicitudes que terminaron su flujo, por mes." data={datosMeses} />
-                )}
+              <div className={s.puntajeValor}>
+                <strong>{formatoMillones(kpis.valorEnTramite)}</strong>
+                <span>pesos, valor final de las solicitudes en el flujo</span>
               </div>
-            ) : (
-              <p className={styles.panoramaVacio}>Cuando haya solicitudes en el flujo, aquí verás en qué etapa está cada una, de qué tipo son y cuántas se completan cada mes.</p>
-            )}
-          </section>
-
-          <section className={styles.panel}>
-            <header className={styles.panelHeader}>
-              <h2 className={styles.panelTitulo}>Solicitudes recientes</h2>
-              {linkVerTodas && (
-                <Link to={linkVerTodas} className={styles.verTodas}>
-                  Ver todas
-                  <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
-                </Link>
-              )}
-            </header>
-
-            {datos.recientes.length === 0 ? (
-              <div className={styles.vacio}>
-                <span className={styles.vacioIcono}>
-                  <FileText size={22} strokeWidth={1.5} aria-hidden="true" />
-                </span>
-                <p className={styles.vacioTitulo}>Todavía no hay solicitudes</p>
-                <p>Crea la primera para comenzar el flujo de aprobación.</p>
-              </div>
-            ) : (
-              <div className={styles.tableScroll}>
-                <table className={styles.table}>
-                  <thead>
-                    <tr>
-                      <th>Consecutivo</th>
-                      <th>Tipo</th>
-                      <th>Frente</th>
-                      <th>Contratista</th>
-                      <th>N° ADPRO</th>
-                      <th>Estado</th>
-                      <th>Fecha</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {datos.recientes.map((s) => (
-                      <tr key={s.id}>
-                        <td>
-                          <Link to={`/solicitudes/${s.id}`} className={styles.consecutivoLink}>
-                            {s.consecutivo}
-                          </Link>
-                        </td>
-                        <td>{TIPO_SOLICITUD_LABELS[s.tipo] ?? s.tipo}</td>
-                        <td className={styles.nowrap}>
-                          {s.frentesNombres.length > 0 ? (
-                            <>
-                              {s.frentesNombres[0]}
-                              {s.frentesNombres.length > 1 && <span className={styles.masFrentes}>+{s.frentesNombres.length - 1}</span>}
-                            </>
-                          ) : (
-                            '—'
-                          )}
-                        </td>
-                        <td>{s.terceroRazonSocial ?? '—'}</td>
-                        <td className={styles.nowrap}>{s.numeroContratoAdpro ? <span className={styles.mono}>{s.numeroContratoAdpro}</span> : <span className={styles.muted}>—</span>}</td>
-                        <td className={styles.nowrap}>
-                          <SolicitudBadge estado={s.estado} />
-                        </td>
-                        <td className={styles.nowrap}>{formatFecha(s.fechaSolicitud)}</td>
-                      </tr>
+              {grupos.length > 0 && (
+                <>
+                  <div className={s.distribucion} role="img" aria-label={`Por etapa: ${grupos.map((g) => `${g.label} ${g.total}`).join(', ')}`}>
+                    {grupos.map((g) => (
+                      <span key={g.clave} style={{ flex: g.total, background: g.color }} />
                     ))}
-                  </tbody>
-                </table>
+                  </div>
+                  <div className={s.leyenda}>
+                    {grupos.map((g) => (
+                      <span key={g.clave}>
+                        <span className={s.cuadro} style={{ background: g.color }} />
+                        {g.label} <strong>{g.total}</strong>
+                      </span>
+                    ))}
+                  </div>
+                </>
+              )}
+              <div className={s.pie}>
+                <div>
+                  <small>Completadas este mes</small>
+                  <b>
+                    {kpis.completadasMes}{' '}
+                    <span className={deltaMes > 0 ? s.deltaSube : s.deltaNeutro}>{deltaMes === 0 ? `igual que ${mesAnterior}` : `${deltaMes > 0 ? '+' : '−'}${Math.abs(deltaMes)} vs. ${mesAnterior}`}</span>
+                  </b>
+                </div>
+                {linkVer && <Link to={linkVer}>Ver solicitudes</Link>}
               </div>
-            )}
-          </section>
-        </div>
+            </section>
+
+            <section aria-label="Resumen" className={`${s.tarjeta} ${s.resumen}`}>
+              <Envoltura to={nAccion > 0 ? linkVer : null} className={s.resumenItem}>
+                <span>
+                  <small>Esperan tu acción</small>
+                  <b>{nAccion}</b>
+                </span>
+                {nAccion > 0 && masAntigua != null && (
+                  <span className={`${s.resumenNota} ${masAntigua >= 5 ? s.resumenNotaRoja : ''}`}>
+                    la más antigua
+                    <br />
+                    lleva {plural(masAntigua, 'día', 'días')}
+                  </span>
+                )}
+              </Envoltura>
+              <Envoltura to={nCorregir > 0 ? `/solicitudes/${datos.porCorregir.items[0].id}` : null} className={s.resumenItem}>
+                <span>
+                  <small>Tuyas por corregir</small>
+                  <b>{nCorregir}</b>
+                </span>
+                {nCorregir > 0 && <span className={s.resumenNota}>devueltas o<br />en revisión</span>}
+              </Envoltura>
+              <Envoltura to={kpis.borradores > 0 ? linkVer : null} className={s.resumenItem}>
+                <span>
+                  <small>Tus borradores</small>
+                  <b>{kpis.borradores}</b>
+                </span>
+                {kpis.borradores > 0 && <span className={s.resumenNota}>sin enviar</span>}
+              </Envoltura>
+            </section>
+          </div>
+
+          <div className={s.filaListas}>
+            <section className={`${s.tarjeta} ${s.lista}`}>
+              <div className={s.listaCabeza}>
+                <h2>Esperan tu acción</h2>
+                {linkVer && nAccion + nCorregir > 0 && <Link to={linkVer}>Ver todas</Link>}
+              </div>
+              {nAccion + nCorregir === 0 && <p className={s.vacio}>Estás al día: no tienes solicitudes esperando tu acción ni tuyas por corregir.</p>}
+              {datos.atencion.items.map((item) => (
+                <Link key={item.id} to={`/solicitudes/${item.id}`} className={s.fila_}>
+                  <span className={`${s.icono} ${s[`tono_${tono(item.diasEsperando)}`]}`}>
+                    <Clock size={16} strokeWidth={1.8} aria-hidden="true" />
+                  </span>
+                  <span className={s.texto}>
+                    <span>{item.contratista ?? item.consecutivo}</span>
+                    <span>
+                      {item.consecutivo} · {TIPO_SOLICITUD_LABELS[item.tipo] ?? item.tipo} · {item.accion === 'CONCEPTO_COMPRAS_OK' ? 'concepto de Compras' : (ACCION_NOMBRES_CORTOS[item.accion] ?? item.accion).toLowerCase()}
+                    </span>
+                  </span>
+                  <span className={s.derecha}>
+                    <span className={s.valor}>{item.valorFinal != null ? formatoMillones(item.valorFinal) : '—'}</span>
+                    <span className={s[`dias_${tono(item.diasEsperando)}`]}>{haceCuanto(item.diasEsperando)}</span>
+                  </span>
+                </Link>
+              ))}
+              {datos.porCorregir.items.map((item) => (
+                <Link key={item.id} to={`/solicitudes/${item.id}`} className={s.fila_}>
+                  <span className={`${s.icono} ${s.tono_danger}`}>
+                    <RotateCcw size={16} strokeWidth={1.8} aria-hidden="true" />
+                  </span>
+                  <span className={s.texto}>
+                    <span>{item.contratista ?? item.consecutivo}</span>
+                    <span>{item.nota ? `“${item.nota}”` : `${item.consecutivo} · por corregir`}</span>
+                  </span>
+                  <span className={s.derecha}>
+                    <SolicitudBadge estado={item.estado} />
+                  </span>
+                </Link>
+              ))}
+            </section>
+
+            <section className={`${s.tarjeta} ${s.lista}`}>
+              <div className={s.listaCabeza}>
+                <h2>Solicitudes recientes</h2>
+                {linkVer && datos.recientes.length > 0 && <Link to={linkVer}>Ver todas</Link>}
+              </div>
+              {datos.recientes.length === 0 && <p className={s.vacio}>Todavía no hay solicitudes.</p>}
+              {datos.recientes.map((r) => (
+                <Link key={r.id} to={`/solicitudes/${r.id}`} className={`${s.fila_} ${s.reciente}`}>
+                  <span className={s.texto}>
+                    <span>{r.terceroRazonSocial ?? 'Sin contratista'}</span>
+                    <span>
+                      {r.consecutivo} · {TIPO_SOLICITUD_LABELS[r.tipo] ?? r.tipo}
+                      {r.frentesNombres[0] ? ` · ${r.frentesNombres[0]}` : ''} · {fechaCorta(r.fechaSolicitud)}
+                    </span>
+                  </span>
+                  <span className={s.derecha}>
+                    <SolicitudBadge estado={r.estado} />
+                  </span>
+                </Link>
+              ))}
+            </section>
+          </div>
+        </>
       )}
     </div>
   );
