@@ -373,6 +373,8 @@
   margin: 0;
   font-weight: 500;
   white-space: pre-line;
+  /* Un texto sin espacios (ej. "VVVV…") se parte en vez de salirse de la tarjeta. */
+  overflow-wrap: anywhere;
 }
 
 .datosGrid {
@@ -586,11 +588,6 @@
   text-decoration: none;
 }
 
-.archivoFalta {
-  border-style: dashed;
-  color: var(--color-ink-muted);
-}
-
 .archivoTipo {
   display: grid;
   place-items: center;
@@ -629,10 +626,6 @@
   color: var(--color-ink-muted);
   font-size: 0.75rem;
   font-weight: 400;
-}
-
-.archivoFalta .archivoNombre {
-  font-weight: 500;
 }
 
 .externo {

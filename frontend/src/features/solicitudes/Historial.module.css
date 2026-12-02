@@ -121,6 +121,7 @@
   background: var(--color-info-surface);
   color: #344054;
   white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 .nota_negativa {

@@ -11,7 +11,7 @@
 // Rendimiento: cada fila es un React.memo (cambia solo la fila editada); los handlers son estables (leen el último
 // `value` de una ref) y la navegación por teclado/pegado se delega en el <tbody> con data-row/data-col.
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Check, ClipboardPaste, FileUp, MessageSquare, Plus, Trash2 } from 'lucide-react';
+import { AlertTriangle, Check, ClipboardPaste, MessageSquare, Plus, Trash2 } from 'lucide-react';
 import { Button } from '../../components/ui/Button.jsx';
 import { Field } from '../../components/ui/Field.jsx';
 import { FileField } from '../../components/ui/FileField.jsx';
@@ -35,7 +35,6 @@ import {
   totalesCuadro,
 } from '../../utils/cuadroComparativo.js';
 import s from './CuadroComparativoGrid.module.css';
-import fileStyles from '../../components/ui/FileField.module.css';
 
 const AIU_POR_DEFECTO = { administracionPct: 5, imprevistoPct: 5, utilidadPct: 5, ivaUtilidadPct: 19 };
 const AIU_EN_CERO = { administracionPct: 0, imprevistoPct: 0, utilidadPct: 0, ivaUtilidadPct: 0 };
@@ -262,8 +261,8 @@ const Fila = memo(function Fila({ it, idx, pid, abierta, acc, ro, puedeAnotar, o
 
 // `soloLectura` (2026-11-26, detalle de la solicitud: "debe verse de la misma forma que el formulario"): el mismo cuadro
 // del formulario, sin editar nada -- no normaliza ni llama a `onChange`, oculta agregar/pegar/borrar y el panel "Estado
-// del paso", y la cotización se muestra con un enlace (`urlCotizacion`) en vez del botón de subir.
-export function CuadroComparativoGrid({ value, onChange, nombreProveedor = '', nitProveedor = '', contexto = {}, cotizacion, onCotizacionChange, errorCotizacion, sinAiu = false, soloLectura = false, urlCotizacion, puedeAnotar = false, onAnotar, children }) {
+// del paso" y la cotización (en el detalle va en la pestaña Documentos).
+export function CuadroComparativoGrid({ value, onChange, nombreProveedor = '', nitProveedor = '', contexto = {}, cotizacion, onCotizacionChange, errorCotizacion, sinAiu = false, soloLectura = false, puedeAnotar = false, onAnotar, children }) {
   const aiuBase = sinAiu ? AIU_EN_CERO : AIU_POR_DEFECTO;
   const proveedor = value.proveedores?.[0] ?? null;
   const pid = proveedor?.clientId ?? '';
@@ -482,27 +481,14 @@ export function CuadroComparativoGrid({ value, onChange, nombreProveedor = '', n
         </div>
 
         <div id="sec-docs" className={s.docrow}>
-          <div className={`${s.cotizacion} ${cotizacion || soloLectura ? '' : s.cotizacionVacia}`}>
-            {soloLectura ? (
-              <Field label="Cotización">
-                {() => (
-                  <div className={`${fileStyles.control} ${cotizacion ? fileStyles.controlFilled : ''}`}>
-                    <FileUp size={16} strokeWidth={1.75} className={cotizacion ? fileStyles.iconFilled : fileStyles.icon} aria-hidden="true" />
-                    <span className={fileStyles.filename}>{cotizacion ? 'Archivo cargado' : 'Sin archivo'}</span>
-                    {cotizacion && urlCotizacion && (
-                      <a className={fileStyles.selectLabel} href={urlCotizacion} target="_blank" rel="noreferrer">
-                        <span className={fileStyles.selectText}>Ver</span>
-                      </a>
-                    )}
-                  </div>
-                )}
-              </Field>
-            ) : (
+          {/* En el detalle (solo lectura) la cotización no se muestra aquí: está en la pestaña Documentos (pedido del usuario, 2026-12-02). */}
+          {!soloLectura && (
+            <div className={`${s.cotizacion} ${cotizacion ? '' : s.cotizacionVacia}`}>
               <Field label="Cotización" required error={errorCotizacion} helper="Imagen, PDF, Excel o Word">
                 {(p) => <FileField {...p} accept={ACCEPT_COTIZACION} value={cotizacion} onChange={onCotizacionChange} />}
               </Field>
-            )}
-          </div>
+            </div>
+          )}
           <div className={s.contratista}>
             Contratista
             <b>{nombreProveedor || 'Sin seleccionar (paso 1)'}</b>

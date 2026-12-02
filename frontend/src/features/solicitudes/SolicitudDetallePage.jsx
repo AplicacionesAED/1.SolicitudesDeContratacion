@@ -486,8 +486,6 @@ export function SolicitudDetallePage() {
               objeto: solicitud.descripcionActividad ?? '',
               tipoContrato: solicitud.tipoContrato ? tipoContratoLabel(solicitud.tipoContrato) : '',
             }}
-            cotizacion={solicitud.archivoCotizacion}
-            urlCotizacion={solicitud.archivoCotizacion ? urlArchivo(solicitud.archivoCotizacion) : undefined}
             sinAiu={solicitud.tipoContrato === 'TRANSPORTE'}
             puedeAnotar={solicitud.puedeAnotarCuadro}
             onAnotar={async (itemId, texto) => {
@@ -871,13 +869,15 @@ export function SolicitudDetallePage() {
                 <p className={d.ayuda}>Los archivos que pide el formulario.</p>
               </div>
               <span className={d.ayuda}>
-                {archivos.length} de {ARCHIVOS_LABELS.length}
+                {archivos.length} {archivos.length === 1 ? 'archivo' : 'archivos'}
               </span>
             </div>
-            {ARCHIVOS_LABELS.map(([campo, label]) => {
+            {/* Solo los que se adjuntaron (pedido del usuario, 2026-12-02): los que faltan no se listan. */}
+            {archivos.length === 0 && <p className={d.ayuda}>No se adjuntaron archivos.</p>}
+            {archivos.map(([campo, label]) => {
               const ruta = solicitud[campo];
-              const ext = ruta ? (String(ruta).split('?')[0].split('.').pop() || '').toUpperCase().slice(0, 4) : '';
-              return ruta ? (
+              const ext = (String(ruta).split('?')[0].split('.').pop() || '').toUpperCase().slice(0, 4);
+              return (
                 <div key={campo} className={d.archivo}>
                   <span className={`${d.archivoTipo} ${/XLS|CSV/.test(ext) ? d.archivoXls : ext === 'PDF' ? d.archivoPdf : d.archivoOtro}`}>{ext && ext.length <= 4 && /^[A-Z]+$/.test(ext) ? ext : <Paperclip size={14} aria-hidden="true" />}</span>
                   <span className={d.archivoNombre}>
@@ -888,14 +888,6 @@ export function SolicitudDetallePage() {
                   <a href={urlArchivo(ruta)} target="_blank" rel="noreferrer" className={d.enlace}>
                     Descargar
                   </a>
-                </div>
-              ) : (
-                <div key={campo} className={`${d.archivo} ${d.archivoFalta}`}>
-                  <span className={`${d.archivoTipo} ${d.archivoOtro}`}>—</span>
-                  <span className={d.archivoNombre}>
-                    {label}
-                    <span>No se adjuntó</span>
-                  </span>
                 </div>
               );
             })}
