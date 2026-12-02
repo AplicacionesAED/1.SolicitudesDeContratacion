@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Search } from 'lucide-react';
 import { listSolicitudes, getSolicitud, createSolicitud, guardarCronograma } from '../../api/solicitudes.js';
-import { numeroALetras, formatCurrency, categoriaSlug } from '../../utils/solicitudes.js';
+import { numeroALetras, formatCurrency, categoriaSlug, soloDigitos, formatearMiles } from '../../utils/solicitudes.js';
 import { CronogramaBuilder } from './CronogramaBuilder.jsx';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -100,7 +100,11 @@ export function OtrosiForm({ tipo, categoria }) {
           ? { tieneFases: baseline.cronograma.tieneFases, fechaInicio: baseline.cronograma.fechaInicio, fechaFin: baseline.cronograma.fechaFin, fases: baseline.cronograma.fases, actividades: baseline.cronograma.actividades.length > 0 ? baseline.cronograma.actividades : CRONOGRAMA_VACIO.actividades }
           : CRONOGRAMA_VACIO
       );
-      if (tipo === 'OTROSI_TIEMPO_CANTIDAD') setNuevoValor(String(baseline.valorFinal ?? detalle.valorFinal ?? ''));
+      // El valor llega como DECIMAL ("221000000.00"): se redondea a pesos, si no soloDigitos() pegaria los centavos y lo multiplicaria por 100.
+      if (tipo === 'OTROSI_TIEMPO_CANTIDAD') {
+        const base = baseline.valorFinal ?? detalle.valorFinal;
+        setNuevoValor(base != null && base !== '' ? String(Math.round(Number(base))) : '');
+      }
     } catch (err) {
       setError(err.message);
     } finally {
@@ -203,7 +207,7 @@ export function OtrosiForm({ tipo, categoria }) {
             </div>
             {tipo === 'OTROSI_TIEMPO_CANTIDAD' && (
               <Field label="Nuevo valor final (COP)" helper="Déjalo igual si el otrosí solo modifica tiempo, no valor">
-                {(p) => <TextInput {...p} inputMode="numeric" value={nuevoValor} onChange={(e) => setNuevoValor(e.target.value.replace(/\D/g, ''))} placeholder="Ej: 15000000" />}
+                {(p) => <TextInput {...p} inputMode="numeric" value={formatearMiles(nuevoValor)} onChange={(e) => setNuevoValor(soloDigitos(e.target.value))} placeholder="Ej: 15.000.000" />}
               </Field>
             )}
             <div>
