@@ -16,6 +16,7 @@ router.use('/terceros', require('../modules/tercero/tercero.routes'));
 router.use('/solicitudes', require('../modules/solicitud/solicitud.routes'));
 router.use('/notificaciones', require('../modules/notificacion/notificacion.routes'));
 router.use('/dashboard', require('../modules/dashboard/dashboard.routes'));
+router.use('/evaluaciones', require('../modules/evaluacion/evaluacion.routes'));
 router.use('/upload', require('../modules/upload/upload.routes'));
 router.use('/files', require('../modules/upload/files.routes'));
 

@@ -73,6 +73,15 @@ const FUNCIONALIDADES_DISPONIBLES = {
   // (ver App.jsx) siguen 100% soloAdmin -- no se pidio desglosarlos.
   ver_usuarios: { nombre: 'Usuarios y perfiles', descripcion: 'Ver y administrar cuentas de usuario (crear, editar roles, activar/desactivar)' },
   ver_roles: { nombre: 'Roles y permisos', descripcion: 'Ver y administrar roles: crear, renombrar, editar sus permisos' },
+  // Evaluaciones de contratistas (unificación con la app Evaluaciones, 2026-12-02). Ningún rol los trae por defecto: se asignan
+  // desde el editor de roles (ADMIN pasa siempre).
+  ver_evaluaciones: { nombre: 'Ver evaluaciones', descripcion: 'Ver las evaluaciones de contratistas (EI, ES y EF) y su detalle' },
+  registrar_evaluaciones: { nombre: 'Registrar evaluaciones', descripcion: 'Crear evaluaciones EI, ES y EF y finalizarlas' },
+  editar_evaluaciones: { nombre: 'Editar evaluaciones finalizadas', descripcion: 'Corregir campos no protegidos de una evaluación finalizada y reabrirla' },
+  anular_evaluaciones: { nombre: 'Anular evaluaciones', descripcion: 'Anular evaluaciones finalizadas y eliminar borradores ajenos y anuladas' },
+  exportar_evaluaciones: { nombre: 'Exportar evaluaciones', descripcion: 'Descargar el cuadro maestro de evaluaciones en Excel' },
+  importar_evaluaciones: { nombre: 'Importar evaluaciones', descripcion: 'Importar el informe mensual, PDF de evaluaciones y la base histórica' },
+  configurar_evaluaciones: { nombre: 'Configurar evaluaciones', descripcion: 'Formatos y criterios, parámetros (semáforo, alertas, vigencia de la EI) y áreas solicitantes' },
 };
 
 // Nadie pierde acceso el día del deploy: antes de este desglose, CUALQUIER

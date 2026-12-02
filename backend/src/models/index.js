@@ -26,6 +26,7 @@ const Memoria = require('../modules/solicitud/memoria.model');
 const MemoriaColumna = require('../modules/solicitud/memoriaColumna.model');
 const MemoriaFila = require('../modules/solicitud/memoriaFila.model');
 const Notificacion = require('../modules/notificacion/notificacion.model');
+const { Evaluacion, EvaluacionHistorial, EvaluacionFormatoVersion, EvaluacionArea, EvaluacionParametro, EvaluacionImportacion, EvaluacionAlertaAtendida } = require('../modules/evaluacion/evaluacion.model');
 
 const models = {
   Usuario,
@@ -52,6 +53,13 @@ const models = {
   MemoriaColumna,
   MemoriaFila,
   Notificacion,
+  Evaluacion,
+  EvaluacionHistorial,
+  EvaluacionFormatoVersion,
+  EvaluacionArea,
+  EvaluacionParametro,
+  EvaluacionImportacion,
+  EvaluacionAlertaAtendida,
 };
 
 Object.values(models).forEach((model) => {

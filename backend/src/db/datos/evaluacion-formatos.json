@@ -1,0 +1,403 @@
+[
+ {
+  "tipo": "EI",
+  "nombre": "Evaluación Inicial",
+  "codigo": "FT-XX3-XX",
+  "puntajeMinimo": 251,
+  "criterios": [
+   {
+    "id": "c1",
+    "nombre": "Referenciación comercial favorable",
+    "norma": "ISO 9001",
+    "descripcion": "La referenciación comercial realizada (al menos dos llamadas a sus clientes), es buena con respecto al nivel de capacidad, calidad y cumplimiento acorde a la necesidad a contratar?",
+    "peso": 0.45,
+    "escala": "cero_cinco"
+   },
+   {
+    "id": "c2",
+    "nombre": "Viabilidad financiera",
+    "norma": "ISO 9001",
+    "descripcion": "Se evalúa la condición financiera del proveedor y la capacidad que tiene para asumir (si aplica o no) anticipos.",
+    "peso": 0.36,
+    "escala": "cero_cinco"
+   },
+   {
+    "id": "c3",
+    "nombre": "Calificación de la ARL (certificación)",
+    "norma": "ISO 45001",
+    "descripcion": "Se valida la certificación de la ARL de la compañía, el cual relacione su % de cumplimiento en estos temas.",
+    "peso": 0.08,
+    "escala": "cero_cinco"
+   },
+   {
+    "id": "c4",
+    "nombre": "Sostenibilidad ambiental",
+    "norma": "ISO 14001",
+    "descripcion": "Certificaciones de contratos o validación telefónica de contratantes anteriores donde se evidencie cumplimiento ambiental o buen manejo de residuos en obra, limpieza, aseo y orden.",
+    "peso": 0.025,
+    "escala": "cero_cinco"
+   },
+   {
+    "id": "c5",
+    "nombre": "Sostenibilidad social y ética",
+    "norma": "ISO 9001",
+    "descripcion": "Código de ética, política anticorrupción o compromisos de conducta empresarial - no estar envuelto en temas éticos en contratos anteriores.",
+    "peso": 0.025,
+    "escala": "cero_cinco"
+   },
+   {
+    "id": "c6",
+    "nombre": "Consulta de siniestros (broker seguros)",
+    "norma": "ISO 45001",
+    "descripcion": "Se revisa con el broker de seguros si hay alguna alerta de siniestros de la razón social a contratar.",
+    "peso": 0.05,
+    "escala": "cero_cinco"
+   },
+   {
+    "id": "c7",
+    "nombre": "Actividad económica vinculante",
+    "norma": "ISO 9001",
+    "descripcion": "De acuerdo con la cámara de comercio suministrada por el proveedor/contratista, la actividad económica corresponde a los bienes o servicios a contratar?",
+    "peso": 0.01,
+    "escala": "cero_cinco"
+   }
+  ],
+  "sumaPesos": 1
+ },
+ {
+  "tipo": "ES",
+  "nombre": "Evaluación de Seguimiento",
+  "codigo": null,
+  "puntajeMinimo": 251,
+  "criterios": [
+   {
+    "id": "c1",
+    "nombre": "Calidad de los trabajos ejecutados",
+    "norma": "ISO 9001",
+    "descripcion": null,
+    "peso": 0.25,
+    "escala": "uno_cinco",
+    "niveles": [
+     {
+      "valor": 1,
+      "texto": "Crítico: calidad inaceptable, fallas graves"
+     },
+     {
+      "valor": 2,
+      "texto": "Deficiente: incumplimientos recurrentes, reprocesos"
+     },
+     {
+      "valor": 3,
+      "texto": "Aceptable: observaciones que requieren corrección"
+     },
+     {
+      "valor": 4,
+      "texto": "Bueno: observaciones menores corregidas oportunamente"
+     },
+     {
+      "valor": 5,
+      "texto": "Excelente: cumple totalmente especificaciones y acabados"
+     }
+    ]
+   },
+   {
+    "id": "c2",
+    "nombre": "Cumplimiento del cronograma",
+    "norma": "ISO 9001",
+    "descripcion": null,
+    "peso": 0.2,
+    "escala": "uno_cinco",
+    "niveles": [
+     {
+      "valor": 1,
+      "texto": "Crítico: retrasos > 25%"
+     },
+     {
+      "valor": 2,
+      "texto": "Deficiente: retrasos 15%-25%"
+     },
+     {
+      "valor": 3,
+      "texto": "Aceptable: retrasos 5%-15% con plan de recuperación"
+     },
+     {
+      "valor": 4,
+      "texto": "Bueno: retrasos < 5%, recuperables"
+     },
+     {
+      "valor": 5,
+      "texto": "Excelente: cumple o supera el avance programado"
+     }
+    ]
+   },
+   {
+    "id": "c3",
+    "nombre": "Gestión de la Documentación del Sistema de Calidad",
+    "norma": "ISO 9001",
+    "descripcion": null,
+    "peso": 0.1,
+    "escala": "uno_cinco",
+    "niveles": [
+     {
+      "valor": 1,
+      "texto": "Crítico: ausencia o incumplimiento grave de la documentación requerida por el sistema de calidad"
+     },
+     {
+      "valor": 2,
+      "texto": "Deficiente: documentación incompleta, desactualizada o con incumplimientos recurrentes"
+     },
+     {
+      "valor": 3,
+      "texto": "Aceptable: documentación disponible con inconsistencias o incumplimientos ocasionales corregidos"
+     },
+     {
+      "valor": 4,
+      "texto": "Bueno: documentación completa, vigente y correctamente gestionada, con hallazgos menores corregidos oportunamente"
+     },
+     {
+      "valor": 5,
+      "texto": "Excelente: documentación completa, vigente, trazable y conforme con los requisitos del sistema de gestión"
+     }
+    ]
+   },
+   {
+    "id": "c4",
+    "nombre": "Gestión de Seguridad en el Trabajo",
+    "norma": "ISO 45001",
+    "descripcion": null,
+    "peso": 0.1,
+    "escala": "uno_cinco",
+    "niveles": [
+     {
+      "valor": 1,
+      "texto": "Crítico: incumplimientos graves de seguridad que generan riesgo inminente o accidentes atribuibles al contratista"
+     },
+     {
+      "valor": 2,
+      "texto": "Deficiente: incumplimientos recurrentes de las medidas y controles de seguridad"
+     },
+     {
+      "valor": 3,
+      "texto": "Aceptable: incumplimientos ocasionales corregidos oportunamente"
+     },
+     {
+      "valor": 4,
+      "texto": "Bueno: cumplimiento adecuado de los controles de seguridad, con hallazgos menores corregidos de inmediato"
+     },
+     {
+      "valor": 5,
+      "texto": "Excelente: cumplimiento total de los requisitos de seguridad, controles efectivos y cero incidentes"
+     }
+    ]
+   },
+   {
+    "id": "c5",
+    "nombre": "Gestión Ambiental",
+    "norma": "ISO 14001",
+    "descripcion": null,
+    "peso": 0.15,
+    "escala": "uno_cinco",
+    "niveles": [
+     {
+      "valor": 1,
+      "texto": "Crítico: impactos ambientales significativos"
+     },
+     {
+      "valor": 2,
+      "texto": "Deficiente: incumplimientos recurrentes en manejo de residuos"
+     },
+     {
+      "valor": 3,
+      "texto": "Aceptable: cumplimiento parcial de requisitos ambientales"
+     },
+     {
+      "valor": 4,
+      "texto": "Bueno: cumple requisitos, observaciones menores"
+     },
+     {
+      "valor": 5,
+      "texto": "Excelente: cumplimiento integral y buenas prácticas"
+     }
+    ]
+   },
+   {
+    "id": "c6",
+    "nombre": "Capacidad técnica y recursos",
+    "norma": "ISO 9001",
+    "descripcion": null,
+    "peso": 0.1,
+    "escala": "uno_cinco",
+    "niveles": [
+     {
+      "valor": 1,
+      "texto": "Crítico: carece de personal o capacidad técnica"
+     },
+     {
+      "valor": 2,
+      "texto": "Deficiente: recursos insuficientes afectan productividad"
+     },
+     {
+      "valor": 3,
+      "texto": "Aceptable: insuficiencias puntuales, logra cumplir"
+     },
+     {
+      "valor": 4,
+      "texto": "Bueno: limitaciones menores sin afectar desempeño"
+     },
+     {
+      "valor": 5,
+      "texto": "Excelente: personal, equipos y recursos suficientes"
+     }
+    ]
+   },
+   {
+    "id": "c7",
+    "nombre": "Gestión documental y comunicación",
+    "norma": "ISO 9001",
+    "descripcion": null,
+    "peso": 0.1,
+    "escala": "uno_cinco",
+    "niveles": [
+     {
+      "valor": 1,
+      "texto": "Crítico: no entrega documentación obligatoria"
+     },
+     {
+      "valor": 2,
+      "texto": "Deficiente: incumplimientos recurrentes en entregas"
+     },
+     {
+      "valor": 3,
+      "texto": "Aceptable: requiere recordatorios frecuentes"
+     },
+     {
+      "valor": 4,
+      "texto": "Bueno: retrasos menores corregidos oportunamente"
+     },
+     {
+      "valor": 5,
+      "texto": "Excelente: entrega completa y oportuna"
+     }
+    ]
+   }
+  ],
+  "sumaPesos": 1
+ },
+ {
+  "tipo": "EF",
+  "nombre": "Evaluación Final",
+  "codigo": "FT-XX4-XX",
+  "puntajeMinimo": 251,
+  "criterios": [
+   {
+    "id": "c1",
+    "nombre": "Calidad",
+    "norma": "ISO 9001",
+    "descripcion": "La calidad del trabajo y los entregables del contratista es buena (sin errores críticos, buenos acabados, sin defectos).",
+    "peso": 0.2,
+    "escala": "frecuencia"
+   },
+   {
+    "id": "c2",
+    "nombre": "Cumplimiento en tiempos",
+    "norma": "ISO 9001",
+    "descripcion": "El contratista entrega a tiempo las actividades a cargo, según el cronograma de obra.",
+    "peso": 0.2,
+    "escala": "frecuencia"
+   },
+   {
+    "id": "c3",
+    "nombre": "Gestión de la Documentación del Sistema de Calidad",
+    "norma": "ISO 9001",
+    "descripcion": null,
+    "peso": 0.1,
+    "escala": "uno_cinco",
+    "niveles": [
+     {
+      "valor": 1,
+      "texto": "Crítico: ausencia o incumplimiento grave de la documentación requerida por el sistema de calidad"
+     },
+     {
+      "valor": 2,
+      "texto": "Deficiente: documentación incompleta, desactualizada o con incumplimientos recurrentes"
+     },
+     {
+      "valor": 3,
+      "texto": "Aceptable: documentación disponible con inconsistencias o incumplimientos ocasionales corregidos"
+     },
+     {
+      "valor": 4,
+      "texto": "Bueno: documentación completa, vigente y correctamente gestionada, con hallazgos menores corregidos oportunamente"
+     },
+     {
+      "valor": 5,
+      "texto": "Excelente: documentación completa, vigente, trazable y conforme con los requisitos del sistema de gestión"
+     }
+    ]
+   },
+   {
+    "id": "c4",
+    "nombre": "Gestión de Seguridad en el Trabajo",
+    "norma": "ISO 45001",
+    "descripcion": null,
+    "peso": 0.1,
+    "escala": "uno_cinco",
+    "niveles": [
+     {
+      "valor": 1,
+      "texto": "Crítico: incumplimientos graves de seguridad que generan riesgo inminente o accidentes atribuibles al contratista"
+     },
+     {
+      "valor": 2,
+      "texto": "Deficiente: incumplimientos recurrentes de las medidas y controles de seguridad"
+     },
+     {
+      "valor": 3,
+      "texto": "Aceptable: incumplimientos ocasionales corregidos oportunamente"
+     },
+     {
+      "valor": 4,
+      "texto": "Bueno: cumplimiento adecuado de los controles de seguridad, con hallazgos menores corregidos de inmediato"
+     },
+     {
+      "valor": 5,
+      "texto": "Excelente: cumplimiento total de los requisitos de seguridad, controles efectivos y cero incidentes"
+     }
+    ]
+   },
+   {
+    "id": "c5",
+    "nombre": "Cumplimiento SST, Seguridad y Sostenibilidad",
+    "norma": "ISO 45001",
+    "descripcion": "El contratista hace uso de los elementos de protección personal, cumple las normas de seguridad industrial y garantiza aseo, orden y limpieza.",
+    "peso": 0.1,
+    "escala": "frecuencia"
+   },
+   {
+    "id": "c6",
+    "nombre": "Capacidad y experiencia técnica",
+    "norma": "ISO 9001",
+    "descripcion": "El contratista cuenta con personal calificado, entrenado y experto en las actividades a cargo.",
+    "peso": 0.1,
+    "escala": "frecuencia"
+   },
+   {
+    "id": "c7",
+    "nombre": "Trabajo colaborativo",
+    "norma": "ISO 9001",
+    "descripcion": "El contratista y su equipo trabajan de manera colaborativa, recursiva y comprometida para sacar adelante el proyecto.",
+    "peso": 0.1,
+    "escala": "frecuencia"
+   },
+   {
+    "id": "c8",
+    "nombre": "Aliado estratégico",
+    "norma": "ISO 9001",
+    "descripcion": "El contratista es un verdadero aliado de AED.",
+    "peso": 0.1,
+    "escala": "frecuencia"
+   }
+  ],
+  "sumaPesos": 1
+ }
+]
