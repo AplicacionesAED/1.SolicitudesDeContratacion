@@ -572,3 +572,118 @@
   font-weight: 700;
   line-height: 1.2;
 }
+
+/* ---------- Otrosí (rediseno 2026-12-02, mockup "Otrosí por tiempo") ---------- */
+.otrosiCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 24px;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.otrosiCard input:not([type='checkbox']):not([type='radio']):not([type='file']) {
+  background-color: #fff;
+}
+
+.otrosiTitulo {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.otrosiAyuda {
+  margin: 2px 0 0;
+  color: var(--color-ink-muted);
+  font-size: var(--text-data-size);
+}
+
+.otrosiBuscador {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  color: var(--color-ink-muted);
+}
+
+.otrosiBuscador input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  font: inherit;
+  color: var(--color-ink);
+}
+
+.otrosiBuscador:focus-within {
+  border-color: var(--color-primary);
+}
+
+.otrosiLista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.otrosiContrato {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.otrosiContrato:hover {
+  border-color: var(--color-border-strong);
+}
+
+.otrosiContratoActivo,
+.otrosiContratoActivo:hover {
+  border-color: var(--color-primary);
+  background: #f5f6ff;
+}
+
+.otrosiRadio {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.otrosiTexto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.otrosiTexto strong {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--text-data-size);
+}
+
+.otrosiTexto span {
+  overflow: hidden;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.otrosiValor {
+  font-size: var(--text-data-size);
+  text-align: right;
+}
+
+.otrosiPie {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}

@@ -6,6 +6,7 @@
 // acá es solo para no dejar clickear un padre inválido.
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, Search } from 'lucide-react';
 import { listSolicitudes, getSolicitud, createSolicitud, guardarCronograma } from '../../api/solicitudes.js';
 import { numeroALetras, formatCurrency, categoriaSlug } from '../../utils/solicitudes.js';
 import { CronogramaBuilder } from './CronogramaBuilder.jsx';
@@ -14,6 +15,7 @@ import { Button } from '../../components/ui/Button.jsx';
 import { Field, TextInput } from '../../components/ui/Field.jsx';
 import styles from './Solicitudes.module.css';
 import f from './Formulario.module.css';
+import v from './FormularioV2.module.css';
 
 const CRONOGRAMA_VACIO = { tieneFases: false, fechaInicio: '', fechaFin: '', fases: [], actividades: [{ descripcion: '', fechaInicio: '', fechaFin: '' }] };
 
@@ -36,6 +38,10 @@ export function OtrosiForm({ tipo, categoria }) {
   const [solicitudes, setSolicitudes] = useState([]);
   const [busqueda, setBusqueda] = useState('');
   const [padre, setPadre] = useState(null);
+  // Rediseno 2026-12-02 (mockup "Otrosí por tiempo"): elegir el contrato ya no salta solo al paso 2; se confirma con "Siguiente".
+  const [paso, setPaso] = useState(1);
+  const [elegidoId, setElegidoId] = useState(null);
+  const [vigenteHasta, setVigenteHasta] = useState(null);
   const [cargandoDetalle, setCargandoDetalle] = useState(false);
   const [nuevoValor, setNuevoValor] = useState('');
   const [cronograma, setCronograma] = useState(CRONOGRAMA_VACIO);
@@ -52,13 +58,16 @@ export function OtrosiForm({ tipo, categoria }) {
     return solicitudes.filter((s) => {
       if (s.tipo === 'ORDEN_SERVICIO') return false;
       if (!q) return true;
-      return s.consecutivo.toLowerCase().includes(q) || (s.tercero?.razonSocial ?? '').toLowerCase().includes(q);
+      return s.consecutivo.toLowerCase().includes(q) || (s.tercero?.razonSocial ?? '').toLowerCase().includes(q) || (s.descripcionActividad ?? '').toLowerCase().includes(q);
     });
   }, [solicitudes, busqueda]);
 
   async function seleccionarPadre(row) {
     setCargandoDetalle(true);
     setError(null);
+    setElegidoId(row.id);
+    setPadre(null);
+    setVigenteHasta(null);
     try {
       const res = await getSolicitud(row.id);
       const detalle = res.data;
@@ -85,6 +94,7 @@ export function OtrosiForm({ tipo, categoria }) {
       }
 
       setPadre(detalle);
+      setVigenteHasta(fechaFinBaseline ?? null);
       setCronograma(
         baseline.cronograma
           ? { tieneFases: baseline.cronograma.tieneFases, fechaInicio: baseline.cronograma.fechaInicio, fechaFin: baseline.cronograma.fechaFin, fases: baseline.cronograma.fases, actividades: baseline.cronograma.actividades.length > 0 ? baseline.cronograma.actividades : CRONOGRAMA_VACIO.actividades }
@@ -131,68 +141,120 @@ export function OtrosiForm({ tipo, categoria }) {
     }
   }
 
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}>
-      <BackLink to={`/solicitudes-${categoriaSlug(categoria)}`}>Solicitudes</BackLink>
-      <h1 className={styles.title}>{tipo === 'OTROSI_TIEMPO_CANTIDAD' ? 'Otrosí — Tiempo, Cantidad y/o Modificación' : 'Otrosí — Por Tiempo'}</h1>
+  const fechaLarga = (iso) => new Date(`${String(iso).slice(0, 10)}T00:00:00`).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' });
+  const titulo = tipo === 'OTROSI_TIEMPO_CANTIDAD' ? 'Otrosí por tiempo y cantidad' : 'Otrosí por tiempo';
+  const pasos = ['Contrato a modificar', tipo === 'OTROSI_TIEMPO_CANTIDAD' ? 'Nuevo valor, fechas y envío' : 'Nuevas fechas y envío'];
 
-      <ol className={f.pasos} aria-label="Pasos">
-        <li className={`${f.paso} ${!padre ? f.pasoActivo : f.pasoHecho}`}><span className={f.pasoNum}>1</span> Contrato a modificar</li>
-        <li className={`${f.paso} ${padre ? f.pasoActivo : ''}`}><span className={f.pasoNum}>2</span> Confirmar y crear</li>
+  return (
+    <form className={v.pagina} onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}>
+      <BackLink to={`/solicitudes-${categoriaSlug(categoria)}/nueva`}>Nueva solicitud</BackLink>
+      <h1 className={styles.title}>{titulo} · {categoria === 'DIRECTA' ? 'Directa' : 'Indirecta'}</h1>
+      <p className={v.subtitulo}>{tipo === 'OTROSI_TIEMPO_CANTIDAD' ? 'Cambia el plazo, el valor o el alcance de un contrato completado.' : 'Amplía el plazo de un contrato completado.'} Dos pasos.</p>
+
+      <ol className={f.stepper} aria-label="Pasos">
+        {pasos.map((label, i) => {
+          const n = i + 1;
+          const hecho = n < paso;
+          return (
+            <li key={label} className={`${f.stepperItem} ${hecho ? f.stepperDone : ''} ${n === paso ? f.stepperCurrent : ''}`} aria-current={n === paso ? 'step' : undefined}>
+              <button type="button" className={f.stepperBtn} onClick={() => (n === 1 || padre) && setPaso(n)} disabled={n === 2 && !padre}>
+                <span className={f.stepperDot}>{hecho ? '✓' : n}</span>
+                <span className={f.stepperLabel}>{label}</span>
+              </button>
+            </li>
+          );
+        })}
       </ol>
 
       {error && <p className={styles.errorBanner}>{error}</p>}
 
-      {!padre ? (
-        <div className={styles.section}>
-          <h2 className={styles.sectionTitle}>1. Selecciona el contrato/orden a modificar</h2>
-          <input className={styles.searchBar} type="text" placeholder="Buscar por consecutivo o contratista..." value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
-          <div className={styles.card}>
-            <table className={styles.table}>
-              <thead>
-                <tr><th>Consecutivo</th><th>Contratista</th><th>Valor</th></tr>
-              </thead>
-              <tbody>
-                {filtrados.map((s) => (
-                  <tr key={s.id} style={{ cursor: cargandoDetalle ? 'wait' : 'pointer' }} onClick={() => !cargandoDetalle && seleccionarPadre(s)}>
-                    <td style={{ fontFamily: 'monospace' }}>{s.consecutivo}</td>
-                    <td>{s.tercero?.razonSocial ?? '—'}</td>
-                    <td>{s.valorFinal ? formatCurrency(s.valorFinal) : '—'}</td>
-                  </tr>
-                ))}
-                {filtrados.length === 0 && (
-                  <tr><td colSpan={3} className={styles.emptyState}>Sin contratos completados que coincidan. Solo los contratos completados admiten otrosí; las órdenes de servicio no.</td></tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      ) : (
-        <form className={styles.section} onSubmit={handleSubmit}>
-          <h2 className={styles.sectionTitle}>2. Confirmar</h2>
-          <div className={styles.infoGrid}>
-            <div className={styles.infoItem}><span className={styles.infoLabel}>Contrato base</span><span className={styles.infoValue} style={{ fontFamily: 'monospace' }}>{padre.consecutivo}</span></div>
-            <div className={styles.infoItem}><span className={styles.infoLabel}>Contratista</span><span className={styles.infoValue}>{padre.tercero?.razonSocial}</span></div>
-            {padre.valorFinal ? <div className={styles.infoItem}><span className={styles.infoLabel}>Valor actual</span><span className={styles.infoValue}>{formatCurrency(padre.valorFinal)}</span></div> : null}
-          </div>
-          {tipo === 'OTROSI_TIEMPO_CANTIDAD' && (
-            <Field label="Nuevo valor final (COP)" helper="Déjalo igual si el otrosí solo modifica tiempo, no valor">
-              {(p) => <TextInput {...p} inputMode="numeric" value={nuevoValor} onChange={(e) => setNuevoValor(e.target.value.replace(/\D/g, ''))} placeholder="Ej: 15000000" />}
-            </Field>
-          )}
+      <div className={v.cuerpo}>
+        {paso === 1 ? (
+          <section className={v.otrosiCard}>
+            <div>
+              <h2 className={v.otrosiTitulo}>¿Qué contrato vas a modificar?</h2>
+              <p className={v.otrosiAyuda}>Solo aparecen contratos completados. Las órdenes de servicio no admiten otrosí.</p>
+            </div>
+            <label className={v.otrosiBuscador}>
+              <Search size={16} aria-hidden="true" />
+              <input type="search" placeholder="Consecutivo, contratista u objeto" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} aria-label="Buscar contrato" />
+            </label>
+            <div className={v.otrosiLista} role="radiogroup" aria-label="Contratos completados">
+              {filtrados.map((s) => (
+                <label key={s.id} className={`${v.otrosiContrato} ${elegidoId === s.id ? v.otrosiContratoActivo : ''}`} style={{ cursor: cargandoDetalle ? 'wait' : 'pointer' }}>
+                  <input type="radio" name="contrato" className={v.otrosiRadio} checked={elegidoId === s.id} disabled={cargandoDetalle} onChange={() => seleccionarPadre(s)} />
+                  <span className={v.otrosiTexto}>
+                    <strong>{s.consecutivo}</strong>
+                    <span>{[s.descripcionActividad, s.tercero?.razonSocial].filter(Boolean).join(' · ') || '—'}</span>
+                  </span>
+                  <strong className={v.otrosiValor}>{s.valorFinal ? formatCurrency(s.valorFinal) : '—'}</strong>
+                </label>
+              ))}
+              {filtrados.length === 0 && <p className={v.otrosiAyuda}>Sin contratos completados que coincidan.</p>}
+            </div>
+          </section>
+        ) : (
+          <section className={v.otrosiCard}>
+            <h2 className={v.otrosiTitulo}>{pasos[1]}</h2>
+            <div className={styles.infoGrid}>
+              <div className={styles.infoItem}><span className={styles.infoLabel}>Contrato base</span><span className={styles.infoValue} style={{ fontFamily: 'monospace' }}>{padre.consecutivo}</span></div>
+              <div className={styles.infoItem}><span className={styles.infoLabel}>Contratista</span><span className={styles.infoValue}>{padre.tercero?.razonSocial}</span></div>
+              {padre.valorFinal ? <div className={styles.infoItem}><span className={styles.infoLabel}>Valor actual</span><span className={styles.infoValue}>{formatCurrency(padre.valorFinal)}</span></div> : null}
+            </div>
+            {tipo === 'OTROSI_TIEMPO_CANTIDAD' && (
+              <Field label="Nuevo valor final (COP)" helper="Déjalo igual si el otrosí solo modifica tiempo, no valor">
+                {(p) => <TextInput {...p} inputMode="numeric" value={nuevoValor} onChange={(e) => setNuevoValor(e.target.value.replace(/\D/g, ''))} placeholder="Ej: 15000000" />}
+              </Field>
+            )}
+            <div>
+              <p style={{ fontSize: 'var(--text-body-size)', fontWeight: 600, margin: '0 0 8px' }}>Cronograma {tipo === 'OTROSI_TIEMPO' ? '(ajusta la nueva fecha de fin)' : ''}</p>
+              <CronogramaBuilder value={cronograma} onChange={(data) => { setCronograma(data); setCronogramaError(''); }} minDays={2} />
+              {cronogramaError && <p style={{ color: 'var(--color-danger-ink)', fontSize: 'var(--text-data-size)', marginTop: 8 }}>{cronogramaError}</p>}
+            </div>
+          </section>
+        )}
 
-          <div>
-            <p style={{ fontSize: 'var(--text-body-size)', fontWeight: 600, margin: '0 0 8px' }}>Cronograma {tipo === 'OTROSI_TIEMPO' ? '(ajusta la nueva fecha de fin)' : ''}</p>
-            <CronogramaBuilder value={cronograma} onChange={(data) => { setCronograma(data); setCronogramaError(''); }} minDays={2} />
-            {cronogramaError && <p style={{ color: 'var(--color-danger-ink)', fontSize: 'var(--text-data-size)', marginTop: 8 }}>{cronogramaError}</p>}
-          </div>
+        <aside className={v.estePaso} aria-label="El contrato elegido">
+          <h2>{paso === 1 ? 'El contrato elegido' : 'Este paso'}</h2>
+          <ul>
+            {(paso === 1
+              ? [['Completado', Boolean(padre)], ['Sin otrosí activo', Boolean(padre)], [vigenteHasta ? `Vigente hasta el ${fechaLarga(vigenteHasta)}` : 'Todavía no vence', Boolean(padre)]]
+              : [...(tipo === 'OTROSI_TIEMPO_CANTIDAD' ? [['Nuevo valor final', Boolean(nuevoValor)]] : []), ['Fechas de inicio y fin', Boolean(cronograma.fechaInicio && cronograma.fechaFin)], ['Al menos una actividad', cronograma.actividades.some((a) => a.descripcion.trim())]]
+            ).map(([label, ok]) => (
+              <li key={label} className={ok ? v.estePasoOk : undefined}>
+                <span className={v.estePasoMarca}>{ok ? '✓' : '•'}</span>
+                <span>{label}</span>
+              </li>
+            ))}
+          </ul>
+          <p className={v.estePasoNota}>
+            {paso === 1
+              ? 'En el siguiente paso pones la nueva fecha de fin; el cronograma se copia del contrato y solo ajustas las actividades.'
+              : 'El cronograma viene del contrato: ajusta la fecha de fin y las actividades que cambian.'}
+          </p>
+        </aside>
+      </div>
 
-          <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
-            <Button type="button" variant="secondary" onClick={() => setPadre(null)} disabled={enviando}>Elegir otro</Button>
-            <Button type="submit" disabled={enviando}>{enviando ? 'Creando…' : 'Crear otrosí'}</Button>
-          </div>
-        </form>
-      )}
-    </div>
+      <div className={`${f.pie} ${v.otrosiPie}`}>
+        {paso === 1 ? (
+          <Button type="button" variant="secondary" onClick={() => navigate(`/solicitudes-${categoriaSlug(categoria)}/nueva`)}>
+            <ArrowLeft size={16} aria-hidden="true" /> Nueva solicitud
+          </Button>
+        ) : (
+          <Button type="button" variant="secondary" onClick={() => setPaso(1)} disabled={enviando}>
+            <ArrowLeft size={16} aria-hidden="true" /> Anterior
+          </Button>
+        )}
+        <span style={{ flex: 1 }} />
+        {paso === 1 ? (
+          // key distinta: si React reusa el mismo <button> y le cambia el type a submit en pleno click, el formulario se envia solo.
+          <Button key="siguiente" type="button" onClick={() => setPaso(2)} disabled={!padre || cargandoDetalle}>
+            Siguiente: {tipo === 'OTROSI_TIEMPO_CANTIDAD' ? 'Nuevo valor y fechas' : 'Nuevas fechas'} <ArrowRight size={16} aria-hidden="true" />
+          </Button>
+        ) : (
+          <Button key="crear" type="submit" disabled={enviando}>{enviando ? 'Creando…' : 'Crear otrosí'}</Button>
+        )}
+      </div>
+    </form>
   );
 }
