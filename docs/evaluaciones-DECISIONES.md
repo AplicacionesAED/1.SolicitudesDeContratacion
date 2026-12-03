@@ -31,7 +31,7 @@ con el negocio. Fuente funcional: el prototipo `index.html` del repositorio `kmy
 
 | Decisión | Por qué |
 |---|---|
-| **Solo** la sesión del portal AED (`portal_session`, verificada con `utils/portalAuth.js`, copia idéntica del cliente de `0. PLATAFORMA AED/auth/cliente`). Sin login propio, sin MSAL, sin contraseñas. | App nueva: no hay usuarios ni login heredado que migrar; el plan del login global dice que las apps nuevas entran con el portal. Equivale a `PORTAL_AUTH=required` siempre. |
+| **Solo** la sesión del portal AED (`portal_session`, verificada con `utils/portalAuth.js`, copia idéntica del cliente de `Plataforma AED/auth/cliente`). Sin login propio, sin MSAL, sin contraseñas. | App nueva: no hay usuarios ni login heredado que migrar; el plan del login global dice que las apps nuevas entran con el portal. Equivale a `PORTAL_AUTH=required` siempre. |
 | Slug en el portal: `evaluaciones` (ruta `/evaluaciones/` detrás del gateway). Migración `auth/src/db/migrations/20261201000000-app-evaluaciones.js` en el repo de la plataforma. | Convención: el slug es la ruta en el gateway. |
 | Usuarios locales con **un rol** cada uno; el rol se relee de la base en cada petición. Si el portal da acceso pero no hay usuario local: 403 "pide a un administrador que te cree" (no se crean solos). | Mismo comportamiento que las apps migradas (plan del login global §3.5). |
 | `ADMIN_EMAILS`: los correos listados se crean solos como administradores la primera vez. | Arranque de una app vacía sin acceso a la base (como `PORTAL_ADMIN_EMAILS` del portal). |
