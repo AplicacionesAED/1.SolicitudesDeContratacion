@@ -18,9 +18,11 @@ export function mensajeDeEstadoHttp(status) {
 
 // Los backends de la familia responden 403 al leer el perfil cuando la sesion del portal es valida pero la app no deja pasar
 // (middlewares/auth.js, mismos textos en todas las apps). Devuelve la variante de pantalla que corresponde:
-// 'contrasena' (cambio pendiente en el portal), 'sin-usuario' (acceso en el portal, sin usuario en la app) o 'sin-acceso'.
+// 'contrasena' (cambio pendiente en el portal), 'desactivada' (la app tiene a la persona, pero desactivada: "Tu cuenta de {App}
+// está desactivada…" o "Tu cuenta está desactivada…"), 'sin-usuario' (acceso en el portal, sin usuario en la app) o 'sin-acceso'.
 export function tipoBloqueo(mensaje = '') {
   if (/contraseña en el portal/i.test(mensaje)) return 'contrasena';
+  if (/tu cuenta( de .+)? está desactivada/i.test(mensaje)) return 'desactivada';
   if (/tienes acceso en el portal/i.test(mensaje)) return 'sin-usuario';
   return 'sin-acceso';
 }

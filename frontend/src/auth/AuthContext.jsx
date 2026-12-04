@@ -65,19 +65,26 @@ export function AuthProvider({ children }) {
     usuarioRef.current = usuario;
   }, [usuario]);
 
-  // Primero el modo (decide como se renueva la sesion), luego el perfil. Un servidor sin /auth/modo (version anterior) cuenta como `off`.
-  useEffect(() => {
-    authApi
+  // Primero el modo (decide como se renueva la sesion), luego el perfil. Un servidor sin /auth/modo (version anterior) cuenta como `off`;
+  // si el modo no se pudo leer por un fallo de conexion se conserva el que habia y se vuelve a pedir en el reintento (si el servidor
+  // estaba caido al abrir la app, reintentar solo el perfil la dejaba en `off` por error).
+  const iniciar = useCallback(() => {
+    return authApi
       .getModo()
       .then((res) => res.data?.modo ?? 'off')
-      .catch(() => 'off')
+      .catch((err) => (err.status === 0 || err.status >= 500 ? null : 'off'))
       .then((m) => {
-        setModoPortal(m);
-        setModo(m);
+        if (m) {
+          setModoPortal(m);
+          setModo(m);
+        }
         return cargarPerfil();
-      })
-      .finally(() => setCargando(false));
+      });
   }, [cargarPerfil]);
+
+  useEffect(() => {
+    iniciar().finally(() => setCargando(false));
+  }, [iniciar]);
 
   useEffect(() => {
     const intervalo = setInterval(() => {
@@ -93,9 +100,9 @@ export function AuthProvider({ children }) {
   // lleva su propia cuenta regresiva y reintenta ella.
   useEffect(() => {
     if (!errorConexion || !usuario) return undefined;
-    const id = setInterval(cargarPerfil, REINTENTO_MS);
+    const id = setInterval(iniciar, REINTENTO_MS);
     return () => clearInterval(id);
-  }, [errorConexion, usuario, cargarPerfil]);
+  }, [errorConexion, usuario, iniciar]);
 
   useEffect(() => {
     setSessionExpiredHandler(() => {
@@ -118,7 +125,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ usuario, cargando, errorConexion, modo, bloqueo, sesionTerminada, setSesionTerminada, logout, refrescarPerfil: cargarPerfil }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ usuario, cargando, errorConexion, modo, bloqueo, sesionTerminada, setSesionTerminada, logout, reintentar: iniciar, refrescarPerfil: cargarPerfil }}>{children}</AuthContext.Provider>
   );
 }
 

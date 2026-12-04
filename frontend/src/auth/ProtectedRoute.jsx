@@ -11,12 +11,12 @@
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext.jsx';
 import { usuarioTienePermiso } from '../utils/permisos.js';
-import { ArranqueCarga, ContrasenaPendiente, SesionTerminada, SinAccesoApp, SinConexionArranque, SinPermiso, SinUsuarioApp } from '../components/estados/index.js';
+import { ArranqueCarga, ContrasenaPendiente, CuentaDesactivada, SesionTerminada, SinAccesoApp, SinConexionArranque, SinPermiso, SinUsuarioApp } from '../components/estados/index.js';
 import { detrasDelPortal, tipoBloqueo, urlLoginPortal, urlPortal } from '../components/estados/index.js';
 
 // Sin el permiso se muestra "No tienes permiso" dentro del marco (antes se redirigia en silencio al inicio).
 export function ProtectedRoute({ soloAdmin = false, permiso = null }) {
-  const { usuario, cargando, errorConexion, bloqueo, modo, sesionTerminada, setSesionTerminada, logout, refrescarPerfil } = useAuth();
+  const { usuario, cargando, errorConexion, bloqueo, modo, sesionTerminada, setSesionTerminada, logout, reintentar } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const conPortal = modo !== 'off' && detrasDelPortal;
@@ -25,7 +25,7 @@ export function ProtectedRoute({ soloAdmin = false, permiso = null }) {
 
   // No se pudo leer la sesion por un fallo de conexion (no por falta de sesion): se queda aqui y reintenta
   // solo, en vez de mandar al login.
-  if (!usuario && errorConexion) return <SinConexionArranque onReintentar={refrescarPerfil} />;
+  if (!usuario && errorConexion) return <SinConexionArranque onReintentar={reintentar} />;
 
   // La sesion termino mientras se usaba la app: se avisa y "Entrar de nuevo" vuelve a esta misma pagina despues del login.
   if (!usuario && sesionTerminada) {
@@ -52,6 +52,7 @@ export function ProtectedRoute({ soloAdmin = false, permiso = null }) {
       await logout();
       if (detrasDelPortal) window.location.assign(urlPortal('/login'));
     };
+    if (tipo === 'desactivada') return <CuentaDesactivada onCerrarSesion={cerrarSesion} />;
     return tipo === 'sin-usuario' ? <SinUsuarioApp onCerrarSesion={cerrarSesion} /> : <SinAccesoApp onCerrarSesion={cerrarSesion} />;
   }
   if (!usuario) return <Navigate to="/login" state={{ from: location }} replace />;

@@ -129,6 +129,22 @@ export function SinUsuarioApp({ onCerrarSesion }) {
   );
 }
 
+// La app tiene a la persona, pero un administrador de la app la desactivo (403 de /me con "Tu cuenta … está desactivada").
+export function CuentaDesactivada({ onCerrarSesion }) {
+  return (
+    <PantallaEstado
+      icono="sinUsuario"
+      tono="aviso"
+      titulo={`Tu cuenta de ${NOMBRE_APP} está desactivada`}
+      texto={`Un administrador de ${NOMBRE_APP} desactivó tu usuario. Si crees que es un error, pídele que la reactive.`}
+      acciones={[
+        { texto: 'Volver al portal', href: urlPortal('/') },
+        { texto: 'Cerrar sesión', onClick: onCerrarSesion, variante: 'secundario' },
+      ]}
+    />
+  );
+}
+
 export function NoPudoValidar({ onReintentar }) {
   return (
     <PantallaEstado

@@ -1,5 +1,5 @@
 // Kit "Estados del sistema" (estándar del portal). Ver README.md de esta carpeta.
-export { PantallaEstado, ArranqueCarga, SinConexionArranque, SesionTerminada, SinAccesoApp, SinUsuarioApp, NoPudoValidar, ContrasenaPendiente, AbrirDesdePortal } from './PantallaEstado.jsx';
+export { PantallaEstado, ArranqueCarga, SinConexionArranque, SesionTerminada, SinAccesoApp, SinUsuarioApp, CuentaDesactivada, NoPudoValidar, ContrasenaPendiente, AbrirDesdePortal } from './PantallaEstado.jsx';
 export { SinPermiso, PaginaNoEncontrada, RegistroNoEncontrado, ErrorCarga, VacioSinDatos, VacioSinResultados, FilaEstado } from './EstadosEnMarco.jsx';
 export { CargaPantalla, CargaDetalle } from './Carga.jsx';
 export { ErrorBoundary } from './ErrorBoundary.jsx';

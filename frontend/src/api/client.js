@@ -40,11 +40,12 @@ export function setModoPortal(modo) {
   modoPortal = modo;
 }
 
-// Devuelve 'ok' (sesion renovada), 'invalid' (el servidor RECHAZO el refresh: la sesion de verdad termino) o 'error' (red
-// caida, 502/503, tiempo agotado: la sesion puede seguir viva, asi que NO se debe cerrar).
+// Devuelve 'ok' (sesion renovada), 'invalid' (el servidor RECHAZO el refresh con un 4xx: la sesion de verdad termino, o no hay
+// donde renovarla, p. ej. el 404 de /portal fuera del gateway) o 'error' (red caida, 5xx, 408/429, tiempo agotado: la sesion
+// puede seguir viva, asi que NO se debe cerrar).
 const renovar = (url) =>
   fetch(url, { method: 'POST', credentials: 'include', signal: AbortSignal.timeout(TIMEOUT_MS) })
-    .then((res) => (res.ok ? 'ok' : res.status === 401 || res.status === 403 ? 'invalid' : 'error'))
+    .then((res) => (res.ok ? 'ok' : res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429 ? 'invalid' : 'error'))
     .catch(() => 'error');
 
 let refreshingPromise = null;
