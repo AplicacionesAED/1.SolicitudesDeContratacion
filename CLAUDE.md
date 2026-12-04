@@ -194,6 +194,13 @@ migración; **no** va en producción.
 - Al copiar CSS global de otro proyecto, revisar que no rompa librerías con SVG propio (React Flow, ApexCharts).
 - `AuthContext`/`ProtectedRoute`: el usuario solo se borra con un 401 real; cualquier otro fallo (503 en un deploy, red caída)
   conserva la sesión, muestra "No se pudo conectar con el servidor" y reintenta cada 5 s.
+- **Estados del sistema (2026-12-03)**: `components/estados/` + `config/app.js` (`NOMBRE_APP = 'Contrataciones'`) son copia
+  **idéntica** del kit de Bases Presupuestales (ver su `README.md`); no editar el kit solo aquí. `api/client.js` (fetch): timeout
+  30 s, `fetchCrudo` (120 s) para descargas/subidas, mensajes en español (un 5xx nunca muestra el texto del servidor), refresh
+  `ok|invalid|error` (solo `invalid` cierra la sesión → "Tu sesión terminó"). Sin permiso = `SinPermiso` (no redirige), ruta `*`
+  = `PaginaNoEncontrada`, detalles distinguen 404 (`RegistroNoEncontrado`) de error (`ErrorCarga`), listas con `ErrorCarga` y
+  vacíos "Todavía no hay X" / "Ningún X coincide con estos filtros", éxito con `useAvisos()` y confirmaciones con
+  `useConfirmar()` (nunca `window.confirm`). Sin rutas diferidas: no hay `Suspense`.
 - Inicio: `GET /dashboard/resumen?categoria=` (KPIs, "Requiere tu atención", por corregir). La bandeja
   de solicitudes usa `diasEnPaso`/`enPoderDe`/`requiereMiAccion` de `list()`.
 - El detalle de solicitud: tarjeta de situación + pestañas (Resumen/Cuadro/Memoria/Cronograma/Documentos); el **stepper de

@@ -1,4 +1,4 @@
-import client, { API_BASE_URL } from './client';
+import client, { API_BASE_URL, fetchCrudo } from './client';
 
 export function listSolicitudes(filtros = {}) {
   const params = new URLSearchParams(Object.entries(filtros).filter(([, v]) => v !== undefined && v !== ''));
@@ -60,7 +60,7 @@ export function guardarMemoria(solicitudId, memoria) {
 // no manda credenciales cross-origin igual que un fetch con
 // `credentials: 'include'`.
 async function descargarArchivo(path, options, nombreArchivoFallback) {
-  const res = await fetch(`${API_BASE_URL}${path}`, { credentials: 'include', ...options });
+  const res = await fetchCrudo(`${API_BASE_URL}${path}`, options);
   if (!res.ok) {
     const body = await res.json().catch(() => null);
     throw new Error(body?.error?.message ?? 'Error al generar el archivo');

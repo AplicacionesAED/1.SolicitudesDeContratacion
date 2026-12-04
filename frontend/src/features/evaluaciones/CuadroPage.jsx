@@ -3,14 +3,15 @@
 // la compania, la ultima ES y EF, vencimiento de la EI y promedios por fila y por compania. Se exporta con las columnas de la base maestra.
 import { Fragment, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ChevronDown, ChevronRight, ClipboardList, Download, Search } from 'lucide-react';
+import { ChevronDown, ChevronRight, Download, Search } from 'lucide-react';
 import { tableroApi } from '../../api/evaluaciones.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { useCarga, useRetardo, useParametros, useOpciones } from './comunes/hooks.js';
 import { Button } from '../../components/ui/Button.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Pagination } from '../../components/ui/Pagination.jsx';
-import { EstadoVacio, FilasEsqueleto } from '../../components/ui/Estados.jsx';
+import { FilasEsqueleto } from '../../components/ui/Estados.jsx';
+import { ErrorCarga, VacioSinDatos, VacioSinResultados } from '../../components/estados/index.js';
 import { EspecialidadSelect, FrenteSelect, ProyectoSelect } from './comunes/selectores.jsx';
 import { Filtros, Th, Una, useOrden } from './comunes/tabla.jsx';
 import { BANDAS_LISTA, ESTADOS_OBRA, VENCIMIENTO_EI, fecha, fechaLarga, mensajeError, nit, nombrePropio, puntaje } from './comunes/formato.js';
@@ -59,7 +60,7 @@ export default function CuadroPage() {
   const q = useRetardo(f.q);
   const page = Number(f.page) || 1;
   const filtros = { q, especialidadId: f.especialidadId, proyectoId: f.proyectoId, frenteId: f.frenteId, etapa: f.etapa, estadoEi: f.estadoEi, banda: f.banda, mes: f.mes, orden: orden.orden, dir: orden.dir };
-  const { data, cargando, error } = useCarga(() => tableroApi.cuadro({ ...filtros, page, pageSize: 50 }), [JSON.stringify(filtros), page]);
+  const { data, cargando, error, recargar } = useCarga(() => tableroApi.cuadro({ ...filtros, page, pageSize: 50 }), [JSON.stringify(filtros), page]);
   const cortes = prm?.bandas;
 
   const poner = (campo, valor) => {
@@ -176,7 +177,6 @@ export default function CuadroPage() {
         />
       </div>
 
-      {error && <div className={p.error}>{error.message}</div>}
       <section className={p.lista}>
         <div className={p.tableWrap} data-lenis-prevent>
           <table className={`${p.table} ${s.tabla}`}>
@@ -329,7 +329,13 @@ export default function CuadroPage() {
               })}
             </tbody>
           </table>
-          {!cargando && !data?.items?.length && <EstadoVacio icono={ClipboardList} titulo="No hay evaluaciones finalizadas con estos filtros" texto="Cambia los filtros; el cuadro solo cuenta evaluaciones finalizadas." />}
+          {!cargando && error && <ErrorCarga titulo="No se pudo cargar el cuadro de evaluaciones." mensaje={error.message} onReintentar={recargar} />}
+          {!cargando && !error && !data?.items?.length &&
+            (FILTROS.some((k) => k !== 'page' && f[k]) ? (
+              <VacioSinResultados titulo="Ningún contratista coincide con estos filtros" texto="Prueba con otro término o quita algún filtro. El cuadro solo cuenta evaluaciones finalizadas." onLimpiar={() => setParams({}, { replace: true })} />
+            ) : (
+              <VacioSinDatos titulo="Todavía no hay evaluaciones finalizadas" texto="Cuando se finalice una, aparecerá aquí." />
+            ))}
         </div>
         {data && data.total > 0 && (
           <div className={s.pie}>

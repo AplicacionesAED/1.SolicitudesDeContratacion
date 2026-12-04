@@ -7,11 +7,13 @@
 // esta última no existía en el puerto original de la Fase 4 y es la que el
 // usuario reportó como faltante.
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { Paperclip, Link2, ExternalLink, GitMerge, Clock, CheckCircle2, UserRound, Ban, Download } from 'lucide-react';
 import { getSolicitud, descargarDocumento, descargarOrdenServicio, descargarCronogramaExport, anotarItemCuadro } from '../../api/solicitudes.js';
 import { API_BASE_URL } from '../../api/client.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
+import { usuarioTienePermiso } from '../../utils/permisos.js';
+import { CargaDetalle, ErrorCarga, RegistroNoEncontrado, SinPermiso, useAvisos } from '../../components/estados/index.js';
 import { TIPO_SOLICITUD_LABELS, ESTADO_LABELS, CATEGORIA_LABELS, CATEGORIA_BADGE_VARIANT, formatCurrency, numeroALetras, categoriaSlug, tipoContratoLabel } from '../../utils/solicitudes.js';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { SolicitudBadge } from './SolicitudBadge.jsx';
@@ -71,10 +73,11 @@ function urlArchivo(path) {
 
 export function SolicitudDetallePage() {
   const { id } = useParams();
-  const navigate = useNavigate();
   const { usuario } = useAuth();
+  const avisos = useAvisos();
   const [solicitud, setSolicitud] = useState(null);
-  const [error, setError] = useState(null);
+  // Fallo al cargar: 404 = no existe, 403 = sin acceso a ese registro, cualquier otro = error con Reintentar.
+  const [errorCarga, setErrorCarga] = useState(null);
   const [descargando, setDescargando] = useState(null);
   // Pestaña activa de la sección "Cuadro Comparativo" (id de proveedor,
   // como string -- mismo `clientId` que usa calcularValorTotalItem/
@@ -94,7 +97,7 @@ export function SolicitudDetallePage() {
       if (solicitud.categoria === 'DIRECTA') await descargarOrdenServicio(id);
       else await descargarDocumento(id);
     } catch (err) {
-      setError(err.message);
+      avisos.error(err.message);
     } finally {
       setDescargando(null);
     }
@@ -106,27 +109,40 @@ export function SolicitudDetallePage() {
     try {
       await descargarCronogramaExport(solicitud.cronograma);
     } catch (err) {
-      setError(err.message);
+      avisos.error(err.message);
     } finally {
       setDescargando(null);
     }
   }
 
   function cargar() {
+    setErrorCarga(null);
     getSolicitud(id)
       .then((res) => setSolicitud(res.data))
-      .catch((err) => {
-        // No sabemos la categoría de una solicitud que no pudimos cargar --
-        // vuelve al inicio en vez de a un listado que podría no ser el suyo.
-        if (err.status === 403 || err.status === 404) navigate('/');
-        else setError(err.message);
-      });
+      .catch((err) => setErrorCarga(err));
   }
 
   useEffect(cargar, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (error) return <p className={styles.errorBanner}>{error}</p>;
-  if (!solicitud) return null;
+  if (!solicitud && errorCarga) {
+    if (errorCarga.status === 403) return <SinPermiso />;
+    // No sabemos la categoría de una solicitud que no pudimos cargar: se vuelve al listado que la persona puede ver.
+    const listado = usuarioTienePermiso(usuario, 'ver_solicitudes_directas') ? '/solicitudes-directas' : usuarioTienePermiso(usuario, 'ver_solicitudes_indirectas') ? '/solicitudes-indirectas' : '/';
+    if (errorCarga.status === 404 || errorCarga.status === 400) {
+      return (
+        <div className={d.page}>
+          {listado !== '/' && <BackLink to={listado}>Solicitudes</BackLink>}
+          <RegistroNoEncontrado titulo="Esta solicitud no existe o fue eliminada" texto="Revisa el número o búscala en la lista." volverA={listado} textoVolver={listado === '/' ? 'Ir al inicio' : 'Volver a solicitudes'} />
+        </div>
+      );
+    }
+    return (
+      <div className={d.page}>
+        <ErrorCarga titulo="No se pudo cargar la solicitud." mensaje={errorCarga.message} onReintentar={cargar} />
+      </div>
+    );
+  }
+  if (!solicitud) return <CargaDetalle />;
 
   // Misma regla que EditarSolicitudPage.jsx para elegir el formulario: Directa no histórica = formulario V2 (cuadrícula).
   // Rediseno 2026-12-02: el cuadro de Directas (cuadricula) es la base para las dos categorias; las historicas conservan su vista.

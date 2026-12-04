@@ -16,6 +16,7 @@ import p from '../../components/ui/Pagina.module.css';
 import r from '../../components/ui/Registro.module.css';
 import extra from './Terceros.module.css';
 import { DesempenoEvaluaciones } from '../evaluaciones/DesempenoEvaluaciones.jsx';
+import { CargaDetalle, ErrorCarga, RegistroNoEncontrado } from '../../components/estados/index.js';
 
 const TIPO_CONTRATO_LABEL = { OBRA: 'Otros Servicios', DISENO: 'Diseño', SERVICIOS: 'Servicios' };
 
@@ -70,6 +71,8 @@ export function TerceroDetallePage() {
   const [tercero, setTercero] = useState(null);
   const [catalogo, setCatalogo] = useState([]);
   const [error, setError] = useState(null);
+  // Fallo al cargar la ficha: 404 = no existe; cualquier otro = error con Reintentar.
+  const [errorCarga, setErrorCarga] = useState(null);
 
   const [editandoContacto, setEditandoContacto] = useState(false);
   const [contactoForm, setContactoForm] = useState({});
@@ -78,6 +81,7 @@ export function TerceroDetallePage() {
   const [guardando, setGuardando] = useState(null);
 
   function cargar() {
+    setErrorCarga(null);
     getTercero(id)
       .then((res) => {
         setTercero(res.data);
@@ -85,8 +89,9 @@ export function TerceroDetallePage() {
         setEspIds(res.data.especialidades.map((e) => e.id));
       })
       .catch((err) => {
-        if (err.status === 404) navigate('/terceros');
-        else setError(err.message);
+        // Sin ficha: pantalla de error o de no encontrado; con la ficha ya en pantalla (recarga tras guardar), aviso arriba.
+        setErrorCarga(err);
+        setError(err.message);
       });
   }
 
@@ -126,19 +131,22 @@ export function TerceroDetallePage() {
     }
   }
 
-  if (!tercero) {
+  if (!tercero && errorCarga) {
+    if (errorCarga.status === 404 || errorCarga.status === 400) {
+      return (
+        <div className={p.page}>
+          <BackLink to="/terceros">Terceros</BackLink>
+          <RegistroNoEncontrado titulo="Este tercero no existe o fue eliminado" texto="Revisa el número o búscalo en la lista." volverA="/terceros" textoVolver="Volver a terceros" />
+        </div>
+      );
+    }
     return (
       <div className={p.page}>
-        {error ? (
-          <p className={p.error} role="alert">
-            {error}
-          </p>
-        ) : (
-          <p className={p.loading}>Cargando…</p>
-        )}
+        <ErrorCarga titulo="No se pudo cargar el tercero." mensaje={errorCarga.message} onReintentar={cargar} />
       </div>
     );
   }
+  if (!tercero) return <CargaDetalle />;
 
   // ---- Requisitos para poder contratarlo (misma regla que el selector de contratista de SolicitudForm.jsx) ----
   const datosFaltantes = DATOS_REQUERIDOS.filter(([campo]) => !tercero[campo] || !String(tercero[campo]).trim());

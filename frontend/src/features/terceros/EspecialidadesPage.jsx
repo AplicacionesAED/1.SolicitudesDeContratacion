@@ -6,13 +6,14 @@
 // fila para agregar, buscador y tabla con acciones de texto (Editar, Fusionar, Eliminar).
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Search, Tags, Upload } from 'lucide-react';
+import { Plus, Search, Upload } from 'lucide-react';
 import { listEspecialidades, createEspecialidad, updateEspecialidad, removeEspecialidad, importarEspecialidades, listTercerosDeEspecialidad, fusionarEspecialidad } from '../../api/especialidades.js';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Field, TextInput, Select, Textarea } from '../../components/ui/Field.jsx';
 import { Tabs } from '../../components/ui/Tabs.jsx';
-import { FilasEsqueleto, EstadoVacio } from '../../components/ui/Estados.jsx';
+import { FilasEsqueleto } from '../../components/ui/Estados.jsx';
+import { ErrorCarga, FilaEstado, VacioSinDatos, VacioSinResultados, useAvisos, useConfirmar } from '../../components/estados/index.js';
 import { SortHeader } from '../../components/ui/SortHeader.jsx';
 import { Modal } from '../../components/ui/Modal.jsx';
 import { useSortableTable, ariaSort } from '../../hooks/useSortableTable.js';
@@ -32,7 +33,9 @@ export function EspecialidadesPage() {
   const [especialidades, setEspecialidades] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
-  const [mensaje, setMensaje] = useState(null);
+  const [errorCarga, setErrorCarga] = useState(null);
+  const avisos = useAvisos();
+  const confirmar = useConfirmar();
   const [busqueda, setBusqueda] = useState('');
   const [filtroUso, setFiltroUso] = useState('');
   const [page, setPage] = useState(1);
@@ -46,14 +49,17 @@ export function EspecialidadesPage() {
 
   const [verTerceros, setVerTerceros] = useState(null); // { especialidad, terceros }
   const [aFusionar, setAFusionar] = useState(null); // { origen, destinoId }
-  const [aEliminar, setAEliminar] = useState(null);
   const [procesando, setProcesando] = useState(false);
 
   function cargar() {
     setCargando(true);
+    setErrorCarga(null);
     listEspecialidades()
       .then((res) => setEspecialidades(res.data))
-      .catch((err) => setError(err.message))
+      .catch((err) => {
+        setEspecialidades([]);
+        setErrorCarga(err.message);
+      })
       .finally(() => setCargando(false));
   }
   useEffect(cargar, []);
@@ -89,7 +95,7 @@ export function EspecialidadesPage() {
     setError(null);
     try {
       await fn();
-      if (textoOk) setMensaje(textoOk);
+      if (textoOk) avisos.exito(textoOk);
       cargar();
     } catch (err) {
       setError(err.message);
@@ -129,9 +135,9 @@ export function EspecialidadesPage() {
     await accion(() => fusionarEspecialidad(origen.id, Number(destinoId)), `"${origen.nombre}" se fusionó y sus terceros pasaron a la especialidad elegida.`);
   }
 
-  async function confirmarEliminar() {
-    const e = aEliminar;
-    setAEliminar(null);
+  async function confirmarEliminar(e) {
+    const ok = await confirmar({ titulo: `¿Eliminar la especialidad ${e.nombre}?`, texto: 'Ningún tercero la tiene asignada. Esta acción no se puede deshacer.', boton: 'Eliminar' });
+    if (!ok) return;
     await accion(() => removeEspecialidad(e.id), `Se eliminó "${e.nombre}".`);
   }
 
@@ -142,7 +148,7 @@ export function EspecialidadesPage() {
     try {
       const nombres = textoImportar.split('\n').map((n) => n.trim()).filter(Boolean);
       const res = await importarEspecialidades(nombres);
-      setMensaje(`Se crearon ${res.data.created}, se omitieron ${res.data.skipped} (ya existían).`);
+      avisos.exito(`Se crearon ${res.data.created}, se omitieron ${res.data.skipped} (ya existían).`);
       setTextoImportar('');
       setImportarAbierto(false);
       cargar();
@@ -206,11 +212,6 @@ export function EspecialidadesPage() {
       {error && (
         <p className={p.error} role="alert">
           {error}
-        </p>
-      )}
-      {mensaje && (
-        <p className={p.success} role="status">
-          {mensaje}
         </p>
       )}
 
@@ -302,12 +303,25 @@ export function EspecialidadesPage() {
             </thead>
             <tbody>
               {cargando && <FilasEsqueleto columnas={3} />}
-              {!cargando && pagina.length === 0 && (
-                <tr>
-                  <td colSpan={3}>
-                    <EstadoVacio icono={Tags} titulo={busqueda ? 'Ninguna especialidad coincide' : 'No hay especialidades en esta vista'} texto={busqueda ? 'Prueba con otro nombre.' : 'Agrega una arriba o importa varias a la vez.'} />
-                  </td>
-                </tr>
+              {!cargando && errorCarga && (
+                <FilaEstado columnas={3}>
+                  <ErrorCarga titulo="No se pudo cargar la lista de especialidades." mensaje={errorCarga} onReintentar={cargar} />
+                </FilaEstado>
+              )}
+              {!cargando && !errorCarga && pagina.length === 0 && (
+                <FilaEstado columnas={3}>
+                  {especialidades.length === 0 ? (
+                    <VacioSinDatos titulo="Todavía no hay especialidades" texto="Agrega una arriba o importa varias a la vez." />
+                  ) : (
+                    <VacioSinResultados
+                      titulo="Ninguna especialidad coincide con estos filtros"
+                      onLimpiar={() => {
+                        setBusqueda('');
+                        setFiltroUso('');
+                      }}
+                    />
+                  )}
+                </FilaEstado>
               )}
               {!cargando &&
                 pagina.map((e) =>
@@ -372,7 +386,7 @@ export function EspecialidadesPage() {
                             className={`${extra.accionTexto} ${extra.accionPeligro}`}
                             disabled={e.total_terceros > 0}
                             title={e.total_terceros > 0 ? 'Está en uso: fusiónala con otra primero' : 'Eliminar del catálogo'}
-                            onClick={() => setAEliminar(e)}
+                            onClick={() => confirmarEliminar(e)}
                           >
                             Eliminar
                           </button>
@@ -446,10 +460,6 @@ export function EspecialidadesPage() {
             </Field>
           </>
         )}
-      </Modal>
-
-      <Modal open={!!aEliminar} onClose={() => setAEliminar(null)} title="Eliminar especialidad" footer={<><Button variant="secondary" onClick={() => setAEliminar(null)}>Cancelar</Button><Button variant="danger" onClick={confirmarEliminar}>Eliminar</Button></>}>
-        <p>Se eliminará la especialidad <strong>{aEliminar?.nombre}</strong>. Ningún tercero la tiene asignada.</p>
       </Modal>
 
       <Modal

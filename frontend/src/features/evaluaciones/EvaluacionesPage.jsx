@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { InfoTooltip } from '../../components/ui/InfoTooltip.jsx';
-import { BarChart3, ClipboardList, FilePlus2, Search, SlidersHorizontal, Table2, Upload } from 'lucide-react';
+import { BarChart3, FilePlus2, Search, SlidersHorizontal, Table2, Upload } from 'lucide-react';
 import { evaluacionesApi } from '../../api/evaluaciones.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { useCarga, useRetardo } from './comunes/hooks.js';
@@ -10,7 +10,8 @@ import { useParametros } from './comunes/hooks.js';
 import { Button } from '../../components/ui/Button.jsx';
 import { Field, Select, TextInput } from '../../components/ui/Field.jsx';
 import { Tabs } from '../../components/ui/Tabs.jsx';
-import { EstadoVacio, FilasEsqueleto } from '../../components/ui/Estados.jsx';
+import { FilasEsqueleto } from '../../components/ui/Estados.jsx';
+import { ErrorCarga, VacioSinDatos, VacioSinResultados } from '../../components/estados/index.js';
 import { TipoChip } from './comunes/dominio.jsx';
 import { EspecialidadSelect, FrenteSelect, ProyectoSelect } from './comunes/selectores.jsx';
 import { useOpciones } from './comunes/hooks.js';
@@ -106,7 +107,7 @@ export default function EvaluacionesPage() {
   const f = Object.fromEntries(FILTROS.map((k) => [k, params.get(k) ?? '']));
   const q = useRetardo(f.q);
   const page = Number(f.page) || 1;
-  const { data, cargando, error } = useCarga(
+  const { data, cargando, error, recargar } = useCarga(
     () => evaluacionesApi.listar({ ...f, q, orden: orden.orden, dir: orden.dir, page, pageSize: POR_PAGINA }),
     [q, f.tipo, f.estado, f.banda, f.proyectoId, f.frenteId, f.especialidadId, f.origen, f.desde, f.hasta, orden.orden, orden.dir, page]
   );
@@ -255,7 +256,6 @@ export default function EvaluacionesPage() {
           </div>
         )}
 
-        {error && <div className={p.error}>{error.message}</div>}
         <div className={p.tableWrap} data-lenis-prevent>
           <table className={p.table}>
             <thead>
@@ -317,20 +317,13 @@ export default function EvaluacionesPage() {
               })}
             </tbody>
           </table>
-          {!cargando && !data?.items?.length && (
-            <EstadoVacio
-              icono={ClipboardList}
-              titulo="No hay evaluaciones con estos filtros"
-              texto="Cambia los filtros o registra una evaluación nueva."
-              accion={
-                usuarioTienePermiso(usuario, 'registrar_evaluaciones') ? (
-                  <Button onClick={() => navigate('/evaluaciones/nueva')}>
-                    <FilePlus2 size={16} aria-hidden="true" /> Nueva evaluación
-                  </Button>
-                ) : null
-              }
-            />
-          )}
+          {!cargando && error && <ErrorCarga titulo="No se pudo cargar la lista de evaluaciones." mensaje={error.message} onReintentar={recargar} />}
+          {!cargando && !error && !data?.items?.length &&
+            (FILTROS.some((k) => k !== 'page' && f[k]) ? (
+              <VacioSinResultados titulo="Ninguna evaluación coincide con estos filtros" onLimpiar={() => setParams({}, { replace: true })} />
+            ) : (
+              <VacioSinDatos titulo="Todavía no hay evaluaciones" texto="Cuando crees una, aparecerá aquí." accion={usuarioTienePermiso(usuario, 'registrar_evaluaciones') ? { texto: 'Nueva evaluación', to: '/evaluaciones/nueva' } : null} />
+            ))}
         </div>
         {data && (
           <div className={p.listaPie}>

@@ -4,11 +4,12 @@
 // Rediseno 2026-12-02 (mockup "Configuración"): una sola tarjeta con titulo, ayuda y "Nuevo rol", buscador y la tabla con "Ver".
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Plus, Search, ShieldCheck } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import { Button } from '../../components/ui/Button.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { SortHeader } from '../../components/ui/SortHeader.jsx';
-import { FilasEsqueleto, EstadoVacio } from '../../components/ui/Estados.jsx';
+import { FilasEsqueleto } from '../../components/ui/Estados.jsx';
+import { ErrorCarga, FilaEstado, VacioSinDatos, VacioSinResultados } from '../../components/estados/index.js';
 import { useSortableTable, ariaSort } from '../../hooks/useSortableTable.js';
 import { listRoles, listFuncionalidadesDisponibles } from '../../api/roles.js';
 import { ROL_LABELS, ALCANCE_SOLICITUDES_LABELS } from '../../utils/permisos.js';
@@ -50,7 +51,9 @@ export function RolesPage() {
   const [error, setError] = useState(null);
   const [busqueda, setBusqueda] = useState('');
 
-  useEffect(() => {
+  function cargar() {
+    setLoading(true);
+    setError(null);
     Promise.all([listRoles(), listFuncionalidadesDisponibles()])
       .then(([rolesRes, funcRes]) => {
         setRoles(rolesRes.data);
@@ -58,7 +61,9 @@ export function RolesPage() {
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
-  }, []);
+  }
+
+  useEffect(cargar, []);
 
   const valueGetters = useMemo(
     () => ({
@@ -93,12 +98,6 @@ export function RolesPage() {
         </label>
       </div>
 
-      {error && (
-        <p className={`${p.error} ${a.avisoEnTarjeta}`} role="alert">
-          No se pudo completar la operación: {error}
-        </p>
-      )}
-
       <div className={p.tableWrap} data-lenis-prevent aria-busy={loading}>
         <table className={p.table}>
           <thead>
@@ -120,12 +119,19 @@ export function RolesPage() {
           </thead>
           <tbody>
             {loading && <FilasEsqueleto columnas={COLUMNAS} />}
-            {!loading && filas.length === 0 && (
-              <tr>
-                <td colSpan={COLUMNAS}>
-                  <EstadoVacio icono={ShieldCheck} titulo={q ? 'Ningún rol coincide' : 'Todavía no hay roles creados'} texto={q ? 'Prueba con otro nombre.' : 'Crea el primero con "Nuevo rol".'} />
-                </td>
-              </tr>
+            {!loading && error && (
+              <FilaEstado columnas={COLUMNAS}>
+                <ErrorCarga titulo="No se pudo cargar la lista de roles." mensaje={error} onReintentar={cargar} />
+              </FilaEstado>
+            )}
+            {!loading && !error && filas.length === 0 && (
+              <FilaEstado columnas={COLUMNAS}>
+                {q ? (
+                  <VacioSinResultados titulo="Ningún rol coincide con estos filtros" onLimpiar={() => setBusqueda('')} />
+                ) : (
+                  <VacioSinDatos titulo="Todavía no hay roles" texto="Cuando crees uno, aparecerá aquí." accion={{ texto: 'Nuevo rol', to: '/configuracion/roles/nuevo' }} />
+                )}
+              </FilaEstado>
             )}
             {!loading &&
               filas.map((rol) => {

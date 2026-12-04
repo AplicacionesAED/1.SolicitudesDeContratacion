@@ -1,5 +1,5 @@
 // Evaluaciones de contratistas (unificación con la app Evaluaciones, 2026-12-02). Todo cuelga de /evaluaciones en el backend.
-import client, { API_BASE_URL } from './client.js';
+import client, { API_BASE_URL, fetchCrudo } from './client.js';
 
 const query = (params = {}) => {
   const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ''));
@@ -57,7 +57,7 @@ export const tableroApi = {
   tablero: (f) => client.get(`/evaluaciones/tablero${query(f)}`),
   marcarAlerta: (clave, atendida) => client.post('/evaluaciones/alertas/atencion', { clave, atendida }),
   exportarCuadro: async (f) => {
-    const res = await fetch(`${API_BASE_URL}/evaluaciones/cuadro/exportar${query(f)}`, { credentials: 'include' });
+    const res = await fetchCrudo(`${API_BASE_URL}/evaluaciones/cuadro/exportar${query(f)}`);
     if (!res.ok) throw await errorDe(res);
     const nombre = /filename="?([^";]+)"?/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? 'evaluaciones_contratistas.xlsx';
     const url = URL.createObjectURL(await res.blob());
@@ -76,7 +76,7 @@ export const importacionesApi = {
   previsualizar: async (tipo, archivo) => {
     const form = new FormData();
     form.append('archivo', archivo);
-    const res = await fetch(`${API_BASE_URL}/evaluaciones/importaciones/${tipo}/previsualizar`, { method: 'POST', credentials: 'include', body: form });
+    const res = await fetchCrudo(`${API_BASE_URL}/evaluaciones/importaciones/${tipo}/previsualizar`, { method: 'POST', body: form });
     if (!res.ok) throw await errorDe(res);
     return { data: (await res.json()).data };
   },

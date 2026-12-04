@@ -41,12 +41,15 @@ import AreasPage from './features/evaluaciones/configuracion/AreasPage.jsx';
 import CuadroPage from './features/evaluaciones/CuadroPage.jsx';
 import TableroPage from './features/evaluaciones/TableroPage.jsx';
 import ImportarPage from './features/evaluaciones/ImportarPage.jsx';
+import { ErrorBoundary, PaginaNoEncontrada } from './components/estados/index.js';
 
 // Evaluaciones de contratistas (unificación con la app Evaluaciones, 2026-12-02).
 const VER_EVALUACIONES = ['ver_evaluaciones', 'registrar_evaluaciones'];
 
 export default function App() {
   return (
+    // Un error al dibujar fuera del marco (login, documento imprimible) muestra la pantalla de error; dentro, AppShell tiene el suyo.
+    <ErrorBoundary>
     <Routes>
       <Route path="login" element={<LoginPage />} />
       <Route element={<ProtectedRoute />}>
@@ -182,8 +185,10 @@ export default function App() {
             <Route path="configuracion/frentes" element={<AccesosLayout><FrentesPage /></AccesosLayout>} />
             <Route path="configuracion/frentes/:id" element={<AccesosLayout><FrenteDetallePage /></AccesosLayout>} />
           </Route>
+          <Route path="*" element={<PaginaNoEncontrada />} />
         </Route>
       </Route>
     </Routes>
+    </ErrorBoundary>
   );
 }

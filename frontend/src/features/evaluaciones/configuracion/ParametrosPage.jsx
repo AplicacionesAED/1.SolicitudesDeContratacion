@@ -4,12 +4,13 @@ import { parametrosApi } from '../../../api/evaluaciones.js';
 import { Button } from '../../../components/ui/Button.jsx';
 import { Field, TextInput } from '../../../components/ui/Field.jsx';
 import { BANDAS_LISTA, mensajeError } from '../comunes/formato.js';
+import { useAvisos } from '../../../components/estados/index.js';
 import p from '../../../components/ui/Pagina.module.css';
 
 export default function ParametrosPage() {
   const [prm, setPrm] = useState(null);
   const [error, setError] = useState(null);
-  const [aviso, setAviso] = useState(null);
+  const avisos = useAvisos();
   const [guardando, setGuardando] = useState(false);
 
   useEffect(() => {
@@ -21,12 +22,11 @@ export default function ParametrosPage() {
 
   async function guardar() {
     setError(null);
-    setAviso(null);
     setGuardando(true);
     try {
       const r = await parametrosApi.guardar(prm);
       setPrm(r.data);
-      setAviso('Parámetros guardados. Aplican desde ya al cuadro, el tablero y las alertas.');
+      avisos.exito('Parámetros guardados. Aplican desde ya al cuadro, el tablero y las alertas.');
     } catch (e) {
       setError(mensajeError(e));
     } finally {
@@ -45,7 +45,6 @@ export default function ParametrosPage() {
           <p className={p.subtitle}>Reglas que usan el semáforo, las alertas y el documento de cada evaluación.</p>
         </div>
       </div>
-      {aviso && <div className={p.success}>{aviso}</div>}
       {error && <div className={p.error}>{error}</div>}
       <section className={p.card}>
         <h2 className={p.cardTitle}>Semáforo (escala de 500)</h2>

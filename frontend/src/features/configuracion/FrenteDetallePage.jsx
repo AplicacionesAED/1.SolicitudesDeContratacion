@@ -24,6 +24,7 @@ import { Field, TextInput, Select } from '../../components/ui/Field.jsx';
 import { Tabs } from '../../components/ui/Tabs.jsx';
 import { BarraAcciones, CabeceraFicha, ChipsAgregar, Pildora, Tarjeta, campoFicha } from '../../components/ui/Ficha.jsx';
 import { iniciales } from './usuarioUtils.js';
+import { CargaDetalle, ErrorCarga, RegistroNoEncontrado } from '../../components/estados/index.js';
 import p from '../../components/ui/Pagina.module.css';
 import a from './AccesosLayout.module.css';
 
@@ -117,9 +118,12 @@ export function FrenteDetallePage() {
   const setUsuarioIds = (ids) => setUsuariosPorCategoria((prev) => ({ ...prev, [categoriaTab]: ids }));
   const [desvios, setDesvios] = useState([]);
   const [error, setError] = useState(null);
+  // Fallo al cargar la ficha: 404 = el frente no existe; cualquier otro = error con Reintentar.
+  const [errorCarga, setErrorCarga] = useState(null);
   const [guardando, setGuardando] = useState(null);
 
   function cargar() {
+    setErrorCarga(null);
     Promise.all([getFrente(id), listUsuarios(), listProyectos(), getAprobadorFrente(id, 'DIRECTA'), getAprobadorFrente(id, 'INDIRECTA'), listDesvios(), listRoles()])
       .then(([frenteRes, usuariosRes, proyectosRes, aprobadorDirectaRes, aprobadorIndirectaRes, desviosRes, rolesRes]) => {
         setFrente(frenteRes.data);
@@ -132,7 +136,11 @@ export function FrenteDetallePage() {
         setDesvios(desviosRes.data);
         setRolOpciones(rolesRes.data.map((rol) => ({ value: rol.nombre, label: ROL_LABELS[rol.nombre] ?? rol.nombre })));
       })
-      .catch((err) => setError(err.message));
+      .catch((err) => {
+        // Sin ficha: pantalla de error o de no encontrado; con la ficha ya en pantalla (recarga tras guardar), aviso arriba.
+        setErrorCarga(err);
+        setError(err.message);
+      });
   }
 
   useEffect(cargar, [id]);
@@ -209,7 +217,18 @@ export function FrenteDetallePage() {
     }));
   }
 
-  if (!frente || !aprobadores.DIRECTA || !aprobadores.INDIRECTA) return null;
+  if (!frente && errorCarga) {
+    if (errorCarga.status === 404 || errorCarga.status === 400) {
+      return <RegistroNoEncontrado titulo="Este frente no existe o fue eliminado" texto="Revisa el enlace o búscalo en la lista." volverA="/configuracion/frentes" textoVolver="Volver a frentes" />;
+    }
+    return (
+      <div className={p.page}>
+        <BackLink to="/configuracion/frentes">Frentes y aprobadores</BackLink>
+        <ErrorCarga titulo="No se pudo cargar el frente." mensaje={errorCarga.message} onReintentar={cargar} />
+      </div>
+    );
+  }
+  if (!frente || !aprobadores.DIRECTA || !aprobadores.INDIRECTA) return <CargaDetalle />;
   const aprobador = aprobadores[categoriaTab];
 
   const proyectoNombre = proyectos.find((pr) => pr.id === frente.proyecto_id)?.nombre ?? frente.proyecto?.nombre;

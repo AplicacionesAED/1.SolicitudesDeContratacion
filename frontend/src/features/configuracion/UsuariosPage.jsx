@@ -6,11 +6,12 @@
 // compactos, la tabla con "Editar" por fila y el pie con el paginador. Las acciones masivas se conservan.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Plus, Search, Users } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import { Button } from '../../components/ui/Button.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { SortHeader } from '../../components/ui/SortHeader.jsx';
-import { FilasEsqueleto, EstadoVacio } from '../../components/ui/Estados.jsx';
+import { FilasEsqueleto } from '../../components/ui/Estados.jsx';
+import { ErrorCarga, FilaEstado, VacioSinDatos, VacioSinResultados, useAvisos } from '../../components/estados/index.js';
 import { Modal } from '../../components/ui/Modal.jsx';
 import { Checkbox } from '../../components/ui/Checkbox.jsx';
 import { ariaSort, useSortableTable } from '../../hooks/useSortableTable.js';
@@ -64,7 +65,7 @@ export function UsuariosPage() {
   const [seleccion, setSeleccion] = useState(() => new Set());
   const [confirmar, setConfirmar] = useState(null); // clave de ACCIONES
   const [ejecutando, setEjecutando] = useState(false);
-  const [avisoMasivo, setAvisoMasivo] = useState(null);
+  const avisos = useAvisos();
 
   useEffect(() => {
     listRoles()
@@ -80,7 +81,10 @@ export function UsuariosPage() {
         setTodos(res.data);
         setSeleccion(new Set());
       })
-      .catch((err) => setError(err.message))
+      .catch((err) => {
+        setTodos([]);
+        setError(err.message);
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -116,16 +120,15 @@ export function UsuariosPage() {
 
   async function ejecutarAccion() {
     setEjecutando(true);
-    setError(null);
     try {
       const res = await accionMasivaUsuarios([...seleccion], confirmar);
       const accion = confirmar;
       setConfirmar(null);
-      setAvisoMasivo(`${res.data.procesados} cuenta(s) ${accion === 'activar' ? 'activadas' : 'inactivadas'}.`);
+      avisos.exito(`${res.data.procesados} cuenta(s) ${accion === 'activar' ? 'activadas' : 'inactivadas'}.`);
       cargar();
     } catch (err) {
       setConfirmar(null);
-      setError(err.message);
+      avisos.error(err.message);
     } finally {
       setEjecutando(false);
     }
@@ -188,16 +191,6 @@ export function UsuariosPage() {
         )}
       </div>
 
-      {error && (
-        <p className={`${p.error} ${a.avisoEnTarjeta}`} role="alert">
-          {error}
-        </p>
-      )}
-      {avisoMasivo && (
-        <p className={`${p.success} ${a.avisoEnTarjeta}`} role="status">
-          {avisoMasivo}
-        </p>
-      )}
 
       {seleccion.size > 0 && (
         <div className={a.barraMasiva} role="region" aria-label="Acciones masivas">
@@ -240,12 +233,19 @@ export function UsuariosPage() {
           </thead>
           <tbody>
             {loading && <FilasEsqueleto columnas={COLUMNAS} />}
-            {!loading && usuarios.length === 0 && (
-              <tr>
-                <td colSpan={COLUMNAS}>
-                  <EstadoVacio icono={Users} titulo={hayFiltros ? 'Ningún usuario coincide' : 'Todavía no hay usuarios'} texto={hayFiltros ? 'Prueba con otro nombre o quita algún filtro.' : 'Crea el primero con "Nuevo usuario".'} />
-                </td>
-              </tr>
+            {!loading && error && (
+              <FilaEstado columnas={COLUMNAS}>
+                <ErrorCarga titulo="No se pudo cargar la lista de usuarios." mensaje={error} onReintentar={cargar} />
+              </FilaEstado>
+            )}
+            {!loading && !error && usuarios.length === 0 && (
+              <FilaEstado columnas={COLUMNAS}>
+                {hayFiltros ? (
+                  <VacioSinResultados titulo="Ningún usuario coincide con estos filtros" onLimpiar={limpiar} />
+                ) : (
+                  <VacioSinDatos titulo="Todavía no hay usuarios" texto="Cuando crees uno, aparecerá aquí." accion={{ texto: 'Nuevo usuario', to: '/configuracion/usuarios/nueva' }} />
+                )}
+              </FilaEstado>
             )}
             {!loading &&
               usuarios.map((u) => (

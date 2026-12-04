@@ -6,13 +6,13 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Button } from '../../components/ui/Button.jsx';
-import { Modal } from '../../components/ui/Modal.jsx';
 import { Field, Select, TextInput } from '../../components/ui/Field.jsx';
 import { BarraAcciones, CabeceraFicha, Pildora, Tarjeta, campoFicha, enlaceDerecha, gridCampos, textoPeligro } from '../../components/ui/Ficha.jsx';
 import { listRoles, listFuncionalidadesDisponibles, updateRol, deleteRol } from '../../api/roles.js';
 import { ROL_LABELS, ALCANCE_SOLICITUDES_LABELS } from '../../utils/permisos.js';
 import { ModuloPermisos } from './ModuloPermisos.jsx';
 import { iniciales } from './usuarioUtils.js';
+import { CargaDetalle, ErrorCarga, RegistroNoEncontrado, useAvisos, useConfirmar } from '../../components/estados/index.js';
 import p from '../../components/ui/Pagina.module.css';
 import a from './AccesosLayout.module.css';
 
@@ -27,22 +27,29 @@ export function RolDetallePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
-  const [confirmarBorrar, setConfirmarBorrar] = useState(false);
+  // Fallo al cargar los roles (red/servidor); que el rol no exista se ve porque `rol` queda en null sin error.
+  const [errorCarga, setErrorCarga] = useState(null);
+  const avisos = useAvisos();
+  const confirmar = useConfirmar();
 
-  useEffect(() => {
+  function cargar() {
+    setLoading(true);
+    setErrorCarga(null);
     Promise.all([listRoles(), listFuncionalidadesDisponibles()])
       .then(([rolesRes, funcRes]) => {
         const encontrado = rolesRes.data.find((r) => r.nombre === nombre);
-        if (!encontrado) throw new Error('Rol no encontrado');
+        if (!encontrado) return;
         setFuncionalidades(funcRes.data);
         setRol(encontrado);
         setNombreEditado(encontrado.nombre);
         setPermisos(encontrado.permisos);
         setAlcance(encontrado.alcance_solicitudes);
       })
-      .catch((err) => setError(err.message))
+      .catch((err) => setErrorCarga(err))
       .finally(() => setLoading(false));
-  }, [nombre]);
+  }
+
+  useEffect(cargar, [nombre]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -53,6 +60,7 @@ export function RolDetallePage() {
       if (!rol.es_admin) payload.permisos = permisos;
       if (nombreEditado.trim() !== rol.nombre) payload.nombre = nombreEditado.trim();
       await updateRol(nombre, payload);
+      avisos.exito('Rol guardado');
       navigate('/configuracion/roles');
     } catch (err) {
       setError(err.message);
@@ -61,29 +69,30 @@ export function RolDetallePage() {
   }
 
   async function handleBorrar() {
+    const ok = await confirmar({ titulo: `¿Eliminar el rol ${rol.nombre}?`, texto: 'Ninguna cuenta lo tiene asignado. Esta acción no se puede deshacer.', boton: 'Eliminar' });
+    if (!ok) return;
     setSaving(true);
     try {
       await deleteRol(nombre);
+      avisos.exito('Rol eliminado');
       navigate('/configuracion/roles');
     } catch (err) {
-      setConfirmarBorrar(false);
       setError(err.message);
       setSaving(false);
     }
   }
 
-  if (loading) return <p className={p.loading}>Cargando…</p>;
+  if (loading && !rol) return <CargaDetalle />;
 
-  if (!rol) {
+  if (!rol && errorCarga) {
     return (
       <div className={p.page}>
         <BackLink to="/configuracion/roles">Roles y permisos</BackLink>
-        <p className={p.error} role="alert">
-          {error ?? 'Rol no encontrado'}
-        </p>
+        <ErrorCarga titulo="No se pudo cargar el rol." mensaje={errorCarga.message} onReintentar={cargar} />
       </div>
     );
   }
+  if (!rol) return <RegistroNoEncontrado titulo="Este rol no existe o fue eliminado" texto="Revisa el enlace o búscalo en la lista." volverA="/configuracion/roles" textoVolver="Volver a roles" />;
 
   const puedeBorrar = !rol.es_admin && rol.total_usuarios === 0;
   const etiqueta = ROL_LABELS[rol.nombre] ?? rol.nombre;
@@ -143,7 +152,7 @@ export function RolDetallePage() {
         <BarraAcciones
           izquierda={
             puedeBorrar ? (
-              <button type="button" className={textoPeligro} onClick={() => setConfirmarBorrar(true)} disabled={saving}>
+              <button type="button" className={textoPeligro} onClick={handleBorrar} disabled={saving}>
                 Eliminar rol
               </button>
             ) : null
@@ -157,26 +166,6 @@ export function RolDetallePage() {
           </Button>
         </BarraAcciones>
       </form>
-
-      <Modal
-        open={confirmarBorrar}
-        onClose={() => setConfirmarBorrar(false)}
-        title="Eliminar rol"
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setConfirmarBorrar(false)}>
-              Cancelar
-            </Button>
-            <Button variant="danger" onClick={handleBorrar} disabled={saving}>
-              Eliminar
-            </Button>
-          </>
-        }
-      >
-        <p>
-          Se eliminará el rol <strong>{rol.nombre}</strong>. Ninguna cuenta lo tiene asignado. No se puede deshacer.
-        </p>
-      </Modal>
     </div>
   );
 }

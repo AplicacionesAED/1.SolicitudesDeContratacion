@@ -4,12 +4,13 @@
 // buscador, filtro por proyecto, la tabla con "Aprobadores" por fila y el pie con el paginador.
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Layers, Plus, Search } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import { listFrentes, createFrente } from '../../api/frentes.js';
 import { listProyectos } from '../../api/proyectos.js';
 import { Button } from '../../components/ui/Button.jsx';
 import { SortHeader } from '../../components/ui/SortHeader.jsx';
-import { FilasEsqueleto, EstadoVacio } from '../../components/ui/Estados.jsx';
+import { FilasEsqueleto } from '../../components/ui/Estados.jsx';
+import { ErrorCarga, FilaEstado, VacioSinDatos, VacioSinResultados } from '../../components/estados/index.js';
 import { useSortableTable, ariaSort } from '../../hooks/useSortableTable.js';
 import p from '../../components/ui/Pagina.module.css';
 import r from '../../components/ui/Registro.module.css';
@@ -24,6 +25,7 @@ export function FrentesPage() {
   const [proyectos, setProyectos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
+  const [errorCarga, setErrorCarga] = useState(null);
   const [busqueda, setBusqueda] = useState('');
   const [filtroProyecto, setFiltroProyecto] = useState('');
   const [page, setPage] = useState(1);
@@ -32,9 +34,13 @@ export function FrentesPage() {
 
   function cargar() {
     setCargando(true);
+    setErrorCarga(null);
     listFrentes()
       .then((res) => setFrentes(res.data))
-      .catch((err) => setError(err.message))
+      .catch((err) => {
+        setFrentes([]);
+        setErrorCarga(err.message);
+      })
       .finally(() => setCargando(false));
   }
 
@@ -188,17 +194,19 @@ export function FrentesPage() {
           </thead>
           <tbody>
             {cargando && <FilasEsqueleto columnas={COLUMNAS} />}
-            {!cargando && pagina.length === 0 && (
-              <tr>
-                <td colSpan={COLUMNAS}>
-                  <EstadoVacio
-                    icono={Layers}
-                    titulo={hayFiltros ? 'Ningún frente coincide' : 'Sin frentes todavía'}
-                    texto={hayFiltros ? 'Prueba con otro nombre o quita el filtro.' : 'Crea el primero con "Nuevo frente".'}
-                    accion={hayFiltros ? <Button variant="secondary" onClick={limpiar}>Limpiar filtros</Button> : null}
-                  />
-                </td>
-              </tr>
+            {!cargando && errorCarga && (
+              <FilaEstado columnas={COLUMNAS}>
+                <ErrorCarga titulo="No se pudo cargar la lista de frentes." mensaje={errorCarga} onReintentar={cargar} />
+              </FilaEstado>
+            )}
+            {!cargando && !errorCarga && pagina.length === 0 && (
+              <FilaEstado columnas={COLUMNAS}>
+                {hayFiltros ? (
+                  <VacioSinResultados titulo="Ningún frente coincide con estos filtros" onLimpiar={limpiar} />
+                ) : (
+                  <VacioSinDatos titulo="Todavía no hay frentes" texto="Cuando crees uno, aparecerá aquí." accion={creando ? null : { texto: 'Nuevo frente', onClick: () => setCreando(true) }} />
+                )}
+              </FilaEstado>
             )}
             {!cargando &&
               pagina.map((f) => {

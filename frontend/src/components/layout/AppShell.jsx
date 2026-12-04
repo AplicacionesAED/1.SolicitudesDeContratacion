@@ -2,7 +2,7 @@
 // encabezado con buscador (Ctrl K), campana de notificaciones y el boton "Nueva solicitud", y la cuenta al pie del menu. Las
 // entradas salen de MENU (utils/navModulos.jsx), filtradas por permiso. En pantallas angostas, y siempre en las de trabajo denso
 // (importar historico), el menu se abre encima del contenido con el boton ☰.
-import { Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ReactLenis } from 'lenis/react';
 import { Menu, Plus } from 'lucide-react';
@@ -10,6 +10,8 @@ import { useAuth } from '../../auth/AuthContext.jsx';
 import { usuarioTienePermiso } from '../../utils/permisos.js';
 import { MENU } from '../../utils/navModulos.jsx';
 import { getDashboardResumen } from '../../api/dashboard.js';
+import { getModo } from '../../api/auth.js';
+import { ErrorBoundary, SinConexionUso } from '../estados/index.js';
 import { UserMenu } from './UserMenu.jsx';
 import { NotificacionesBell } from './NotificacionesBell.jsx';
 import { Buscador } from './Buscador.jsx';
@@ -133,9 +135,11 @@ export function AppShell() {
           )}
         </div>
         <ReactLenis root={false} className={styles.scrollArea} options={{ smoothWheel: true }}>
-          <Suspense fallback={<div className={styles.routeLoading}>Cargando...</div>}>
+          {/* Franja "Sin conexión" (no bloquea) y error de una pantalla sin tumbar el marco. Sin rutas diferidas: no hace falta Suspense. */}
+          <SinConexionUso probar={getModo} />
+          <ErrorBoundary>
             <Outlet />
-          </Suspense>
+          </ErrorBoundary>
         </ReactLenis>
       </main>
     </div>

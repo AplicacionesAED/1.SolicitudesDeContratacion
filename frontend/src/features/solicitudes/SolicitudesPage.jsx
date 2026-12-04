@@ -7,7 +7,7 @@
 //  - Las que le tocan al usuario salen primero, las mas antiguas arriba. Exportar a CSV lo que se esta viendo.
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Download, FileText, Search, SlidersHorizontal } from 'lucide-react';
+import { Download, Search, SlidersHorizontal } from 'lucide-react';
 import { listSolicitudes } from '../../api/solicitudes.js';
 import { listProyectos } from '../../api/proyectos.js';
 import { listFrentes } from '../../api/frentes.js';
@@ -20,7 +20,8 @@ import { HistoricoBadge } from './HistoricoBadge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Field, TextInput, Select } from '../../components/ui/Field.jsx';
 import { Tabs } from '../../components/ui/Tabs.jsx';
-import { FilasEsqueleto, EstadoVacio } from '../../components/ui/Estados.jsx';
+import { FilasEsqueleto } from '../../components/ui/Estados.jsx';
+import { ErrorCarga, FilaEstado, VacioSinDatos, VacioSinResultados } from '../../components/estados/index.js';
 import { SortHeader } from '../../components/ui/SortHeader.jsx';
 import { useSortableTable, ariaSort } from '../../hooks/useSortableTable.js';
 import { usePersistentState } from '../../hooks/usePersistentState.js';
@@ -81,6 +82,8 @@ export function SolicitudesPage({ categoria }) {
   const [filtroValorMax, setFiltroValorMax] = useState('');
   const [masAbierto, setMasAbierto] = useState(false);
   const [page, setPage] = useState(1);
+  // Sube con "Reintentar" para volver a pedir la lista.
+  const [intento, setIntento] = useState(0);
 
   useEffect(() => {
     listProyectos().then((res) => setProyectos(res.data)).catch(() => setProyectos([]));
@@ -90,11 +93,16 @@ export function SolicitudesPage({ categoria }) {
   useEffect(() => {
     setCargando(true);
     setVista(null);
+    setError(null);
     listSolicitudes({ categoria, tipo: filtroTipo, proyectoId: filtroProyecto, frenteId: filtroFrente, fechaDesde: filtroFechaDesde, fechaHasta: filtroFechaHasta })
       .then((res) => setSolicitudes(res.data))
-      .catch((err) => setError(err.message))
+      .catch((err) => {
+        // La lista no se pudo cargar: se muestra el error con Reintentar en lugar de filas viejas.
+        setSolicitudes([]);
+        setError(err.message);
+      })
       .finally(() => setCargando(false));
-  }, [categoria, filtroTipo, filtroProyecto, filtroFrente, filtroFechaDesde, filtroFechaHasta]);
+  }, [categoria, filtroTipo, filtroProyecto, filtroFrente, filtroFechaDesde, filtroFechaHasta, intento]);
 
   const miId = Number(usuario?.id);
   const esMiaPorCorregir = (s) => ESTADOS_POR_CORREGIR.includes(s.estado) && s.solicitanteId === miId;
@@ -381,11 +389,6 @@ export function SolicitudesPage({ categoria }) {
           </div>
         )}
 
-        {error && (
-          <p className={p.error} role="alert">
-            {error}
-          </p>
-        )}
         <div className={p.tableWrap} data-lenis-prevent aria-busy={cargando}>
           <table className={p.table}>
             <thead>
@@ -400,27 +403,23 @@ export function SolicitudesPage({ categoria }) {
             </thead>
             <tbody>
               {cargando && <FilasEsqueleto columnas={COLUMNAS} />}
-              {!cargando && pagina.length === 0 && (
-                <tr>
-                  <td colSpan={COLUMNAS}>
-                    <EstadoVacio
-                      icono={FileText}
-                      titulo={hayFiltros ? 'Ninguna solicitud coincide con los filtros' : vistaActual.key === 'mias' ? 'Nada espera tu acción' : 'Sin solicitudes en esta vista'}
-                      texto={hayFiltros ? 'Prueba con otra búsqueda o quita algún filtro.' : 'Cuando haya solicitudes en esta vista aparecerán aquí.'}
-                      accion={
-                        hayFiltros ? (
-                          <Button variant="secondary" onClick={limpiar}>
-                            Limpiar filtros
-                          </Button>
-                        ) : conteos.todas > 0 && vistaActual.key !== 'todas' ? (
-                          <Button variant="secondary" onClick={() => setVista('todas')}>
-                            Ver todas
-                          </Button>
-                        ) : null
-                      }
-                    />
-                  </td>
-                </tr>
+              {!cargando && error && (
+                <FilaEstado columnas={COLUMNAS}>
+                  <ErrorCarga titulo="No se pudo cargar la lista de solicitudes." mensaje={error} onReintentar={() => setIntento((n) => n + 1)} />
+                </FilaEstado>
+              )}
+              {!cargando && !error && pagina.length === 0 && (
+                <FilaEstado columnas={COLUMNAS}>
+                  {solicitudes.length === 0 && !hayFiltros ? (
+                    <VacioSinDatos titulo="Todavía no hay solicitudes" texto="Cuando crees una, aparecerá aquí." accion={canCrear ? { texto: 'Nueva solicitud', to: `/solicitudes-${slug}/nueva` } : null} />
+                  ) : hayFiltros ? (
+                    <VacioSinResultados titulo="Ninguna solicitud coincide con estos filtros" onLimpiar={limpiar} />
+                  ) : vistaActual.key === 'mias' ? (
+                    <VacioSinDatos titulo="Nada espera tu acción" texto="Cuando una solicitud necesite tu acción, aparecerá aquí." />
+                  ) : (
+                    <VacioSinResultados titulo="Ninguna solicitud en esta vista" texto="Mira las demás pestañas o la de todas." />
+                  )}
+                </FilaEstado>
               )}
               {!cargando &&
                 pagina.map((s) => {

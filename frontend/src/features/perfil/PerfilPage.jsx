@@ -13,6 +13,7 @@ import { NAV_GROUPS } from '../../utils/navModulos.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { CabeceraFicha, Pildora, Tarjeta, textoPeligro } from '../../components/ui/Ficha.jsx';
 import { iniciales } from '../configuracion/usuarioUtils.js';
+import { useAvisos } from '../../components/estados/index.js';
 import pg from '../../components/ui/Pagina.module.css';
 import p from './PerfilPage.module.css';
 
@@ -23,6 +24,10 @@ export function PerfilPage() {
   const [searchParams] = useSearchParams();
   const msLinked = searchParams.get('ms_linked');
   const msError = searchParams.get('ms_error');
+  const avisos = useAvisos();
+  useEffect(() => {
+    if (msLinked) avisos.exito(`Cuenta de Microsoft vinculada: ${msLinked}`);
+  }, [msLinked, avisos]);
 
   const [frentes, setFrentes] = useState(null);
   const [errorMs, setErrorMs] = useState(null);
@@ -73,11 +78,6 @@ export function PerfilPage() {
         meta={[usuario.email, usuario.cargo, (usuario.roles ?? []).length > 1 ? (usuario.roles ?? []).map((r) => ROL_LABELS[r] ?? r).join(' · ') : null].filter(Boolean).join(' · ')}
       />
 
-      {msLinked && (
-        <p className={pg.success} role="status">
-          Cuenta de Microsoft vinculada: {msLinked}
-        </p>
-      )}
       {msError && (
         <p className={pg.error} role="alert">
           {msError}

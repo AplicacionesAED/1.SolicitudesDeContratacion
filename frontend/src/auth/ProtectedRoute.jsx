@@ -8,54 +8,58 @@
 // array de strings (chequeo OR -- ej. importar-historico ahora sirve tanto a
 // quien puede crear solicitudes directas como a quien puede crear indirectas,
 // sin un slug único que cubra ambas).
-import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext.jsx';
 import { usuarioTienePermiso } from '../utils/permisos.js';
+import { ArranqueCarga, ContrasenaPendiente, SesionTerminada, SinAccesoApp, SinConexionArranque, SinPermiso, SinUsuarioApp } from '../components/estados/index.js';
+import { detrasDelPortal, tipoBloqueo, urlLoginPortal, urlPortal } from '../components/estados/index.js';
 
+// Sin el permiso se muestra "No tienes permiso" dentro del marco (antes se redirigia en silencio al inicio).
 export function ProtectedRoute({ soloAdmin = false, permiso = null }) {
-  const { usuario, cargando, errorConexion, bloqueo, logout, refrescarPerfil } = useAuth();
+  const { usuario, cargando, errorConexion, bloqueo, modo, sesionTerminada, setSesionTerminada, logout, refrescarPerfil } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
+  const conPortal = modo !== 'off' && detrasDelPortal;
 
-  if (cargando) return null;
+  if (cargando) return <ArranqueCarga />;
 
   // No se pudo leer la sesion por un fallo de conexion (no por falta de sesion): se queda aqui y reintenta
   // solo, en vez de mandar al login.
-  if (!usuario && errorConexion) {
+  if (!usuario && errorConexion) return <SinConexionArranque onReintentar={refrescarPerfil} />;
+
+  // La sesion termino mientras se usaba la app: se avisa y "Entrar de nuevo" vuelve a esta misma pagina despues del login.
+  if (!usuario && sesionTerminada) {
     return (
-      <div role="alert" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24, textAlign: 'center' }}>
-        <div>
-          <h1 style={{ fontSize: 20, margin: '0 0 8px' }}>No se pudo conectar con el servidor</h1>
-          <p style={{ margin: '0 0 16px', color: 'var(--color-ink-secondary)' }}>Tu sesión sigue abierta. Estamos reintentando automáticamente.</p>
-          <button type="button" onClick={refrescarPerfil} style={{ padding: '8px 16px', cursor: 'pointer' }}>
-            Reintentar ahora
-          </button>
-        </div>
-      </div>
+      <SesionTerminada
+        onEntrar={() => {
+          if (conPortal) {
+            window.location.assign(urlLoginPortal());
+            return;
+          }
+          setSesionTerminada(false);
+          navigate('/login', { replace: true, state: { from: location } });
+        }}
+      />
     );
   }
-  // Entro por el portal, pero Solicitudes no lo deja pasar (sin acceso en el portal o sin usuario aqui): se explica y se ofrece salir.
+
+  // Entro por el portal, pero Contrataciones no lo deja pasar (cambio de contrasena pendiente en el portal, sin acceso en el portal o
+  // sin usuario aqui): se explica y se ofrece salir.
   if (!usuario && bloqueo) {
-    return (
-      <div role="alert" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24, textAlign: 'center' }}>
-        <div style={{ maxWidth: 440 }}>
-          <h1 style={{ fontSize: 20, margin: '0 0 8px' }}>No puedes entrar a Contrataciones</h1>
-          <p style={{ margin: '0 0 16px', color: 'var(--color-ink-secondary)' }}>{bloqueo}</p>
-          <a href="/" style={{ padding: '8px 16px', marginRight: 8 }}>
-            Volver al portal
-          </a>
-          <button type="button" onClick={logout} style={{ padding: '8px 16px', cursor: 'pointer' }}>
-            Cerrar sesión
-          </button>
-        </div>
-      </div>
-    );
+    const tipo = tipoBloqueo(bloqueo);
+    if (tipo === 'contrasena') return <ContrasenaPendiente />;
+    const cerrarSesion = async () => {
+      await logout();
+      if (detrasDelPortal) window.location.assign(urlPortal('/login'));
+    };
+    return tipo === 'sin-usuario' ? <SinUsuarioApp onCerrarSesion={cerrarSesion} /> : <SinAccesoApp onCerrarSesion={cerrarSesion} />;
   }
   if (!usuario) return <Navigate to="/login" state={{ from: location }} replace />;
-  if (soloAdmin && !usuario.esAdmin) return <Navigate to="/" replace />;
+  if (soloAdmin && !usuario.esAdmin) return <SinPermiso />;
   if (permiso) {
     const permisos = Array.isArray(permiso) ? permiso : [permiso];
     const tieneAlguno = permisos.some((p) => usuarioTienePermiso(usuario, p));
-    if (!tieneAlguno) return <Navigate to="/" replace />;
+    if (!tieneAlguno) return <SinPermiso />;
   }
 
   return <Outlet />;

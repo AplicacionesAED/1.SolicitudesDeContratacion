@@ -1,9 +1,10 @@
 // Detalle de una evaluacion: datos, calificacion por criterio, resultado, calificacion previa e historial; acciones segun estado y permisos.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { evaluacionesApi } from '../../api/evaluaciones.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { useCarga } from './comunes/hooks.js';
+import { CargaDetalle, ErrorCarga, RegistroNoEncontrado, useAvisos } from '../../components/estados/index.js';
 import { useParametros } from './comunes/hooks.js';
 import { Button } from '../../components/ui/Button.jsx';
 import { Modal } from '../../components/ui/Modal.jsx';
@@ -71,13 +72,28 @@ export default function EvaluacionDetallePage() {
   const { usuario } = useAuth();
   const prm = useParametros();
   const { data: e, cargando, error, recargar } = useCarga(() => evaluacionesApi.detalle(id), [id]);
+  // Lo que deja el formulario al guardar (location.state.aviso) se muestra como aviso de éxito.
+  const avisos = useAvisos();
+  useEffect(() => {
+    if (state?.aviso) avisos.exito(state.aviso);
+  }, [state?.aviso, avisos]);
   const [dialogo, setDialogo] = useState(null); // 'anular' | 'reabrir' | 'eliminar'
   const [motivo, setMotivo] = useState('');
   const [errorAccion, setErrorAccion] = useState(null);
   const [trabajando, setTrabajando] = useState(false);
 
-  if (cargando && !e) return <div className={p.loading}>Cargando…</div>;
-  if (error) return <div className={p.page}><div className={p.error}>{error.message}</div></div>;
+  if (cargando && !e) return <CargaDetalle />;
+  if (error && !e) {
+    if (error.status === 404 || error.status === 400) {
+      return (
+        <div className={p.page}>
+          <BackLink to="/evaluaciones">Evaluaciones</BackLink>
+          <RegistroNoEncontrado titulo="Esta evaluación no existe o fue eliminada" texto="Revisa el número o búscala en la lista." volverA="/evaluaciones" textoVolver="Volver a evaluaciones" />
+        </div>
+      );
+    }
+    return <div className={p.page}><ErrorCarga titulo="No se pudo cargar la evaluación." mensaje={error.message} onReintentar={recargar} /></div>;
+  }
   if (!e) return null;
 
   const puede = (permiso) => usuarioTienePermiso(usuario, permiso);
@@ -174,7 +190,6 @@ export default function EvaluacionDetallePage() {
         </div>
       </section>
 
-      {state?.aviso && <div className={p.success}>{state.aviso}</div>}
       {e.estado === 'ANULADA' && (
         <div className={`${p.alerta} ${s.alertaFila}`} role="alert">
           <strong>Anulada.</strong>

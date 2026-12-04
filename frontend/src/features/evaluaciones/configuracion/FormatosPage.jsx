@@ -10,6 +10,7 @@ import { TipoBadge } from '../comunes/dominio.jsx';
 import { ESCALAS } from '../comunes/puntaje.js';
 import { fechaHora, mensajeError, TIPOS } from '../comunes/formato.js';
 import { Tabs } from '../../../components/ui/Tabs.jsx';
+import { useAvisos, useConfirmar } from '../../../components/estados/index.js';
 import p from '../../../components/ui/Pagina.module.css';
 import s from './Configuracion.module.css';
 
@@ -20,7 +21,8 @@ export default function FormatosPage() {
   const [versiones, setVersiones] = useState([]);
   const [form, setForm] = useState(null);
   const [error, setError] = useState(null);
-  const [aviso, setAviso] = useState(null);
+  const avisos = useAvisos();
+  const confirmar = useConfirmar();
   const [guardando, setGuardando] = useState(false);
 
   async function cargar(t = tipo) {
@@ -32,7 +34,6 @@ export default function FormatosPage() {
 
   useEffect(() => {
     setError(null);
-    setAviso(null);
     cargar(tipo).catch((e) => setError(e.message));
   }, [tipo]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -49,7 +50,6 @@ export default function FormatosPage() {
 
   async function guardar() {
     setError(null);
-    setAviso(null);
     if (Math.abs(suma - 100) > 0.05) return setError(`Los pesos deben sumar 100 % (hoy suman ${suma} %)`);
     setGuardando(true);
     try {
@@ -61,7 +61,7 @@ export default function FormatosPage() {
         criterios: form.criterios.map(({ pesoPct, ...c }) => ({ ...c, peso: Number(pesoPct) / 100, niveles: c.niveles?.length ? c.niveles : undefined })),
       };
       const r = await formatosApi.nuevaVersion(tipo, datos);
-      setAviso(`Guardada la versión ${r.data.version}; queda vigente para las evaluaciones nuevas.`);
+      avisos.exito(`Guardada la versión ${r.data.version}; queda vigente para las evaluaciones nuevas.`);
       await cargar();
     } catch (e) {
       setError(mensajeError(e));
@@ -71,11 +71,12 @@ export default function FormatosPage() {
   }
 
   async function activar(v) {
-    if (!window.confirm(`¿Volver a la versión ${v.version} del formato ${tipo}? Las evaluaciones nuevas usarán sus criterios.`)) return;
+    const ok = await confirmar({ titulo: `¿Volver a la versión ${v.version} del formato ${tipo}?`, texto: 'Las evaluaciones nuevas usarán sus criterios.', boton: 'Volver a esta versión', tono: 'normal' });
+    if (!ok) return;
     try {
       await formatosApi.activar(v.id);
       await cargar();
-      setAviso(`La versión ${v.version} quedó vigente.`);
+      avisos.exito(`La versión ${v.version} quedó vigente.`);
     } catch (e) {
       setError(mensajeError(e));
     }
@@ -90,7 +91,6 @@ export default function FormatosPage() {
         </div>
       </div>
       <Tabs ariaLabel="Formato" tabs={['EI', 'ES', 'EF'].map((t) => ({ key: t, label: `${t} · ${TIPOS[t].nombre}` }))} value={tipo} onChange={setTipo} />
-      {aviso && <div className={p.success}>{aviso}</div>}
 
       <section className={p.card}>
         <div className={p.formRow}>

@@ -28,6 +28,8 @@ export function AuthProvider({ children }) {
   // Modo de acceso del servidor (off | optional | required) y, si el portal acepta a la persona pero Solicitudes no, el motivo (403).
   const [modo, setModo] = useState('off');
   const [bloqueo, setBloqueo] = useState(null);
+  // true = habia una sesion y el servidor la dio por terminada (refresh rechazado): ProtectedRoute muestra "Tu sesión terminó".
+  const [sesionTerminada, setSesionTerminada] = useState(false);
   const usuarioRef = useRef(null);
 
   // Sesion: el usuario SOLO se borra cuando el servidor dice de verdad que no hay sesion (401 al leer el
@@ -39,6 +41,7 @@ export function AuthProvider({ children }) {
       .getMe()
       .then((res) => {
         setUsuario(res.data);
+        setSesionTerminada(false);
         setBloqueo(null);
         setErrorConexion(false);
       })
@@ -86,15 +89,20 @@ export function AuthProvider({ children }) {
   // El refresh_token vencio de verdad (30 dias) -- client.js ya intento
   // renovar el access_token y fallo. Limpiar la sesion local; ProtectedRoute
   // redirige a /login apenas usuario pasa a null.
-  // Reintenta solo mientras haya un error de conexion.
+  // Reintenta solo mientras haya un error de conexion. Sin usuario, la pantalla "No se pudo conectar" (SinConexionArranque)
+  // lleva su propia cuenta regresiva y reintenta ella.
   useEffect(() => {
-    if (!errorConexion) return undefined;
+    if (!errorConexion || !usuario) return undefined;
     const id = setInterval(cargarPerfil, REINTENTO_MS);
     return () => clearInterval(id);
-  }, [errorConexion, cargarPerfil]);
+  }, [errorConexion, usuario, cargarPerfil]);
 
   useEffect(() => {
-    setSessionExpiredHandler(() => setUsuario(null));
+    setSessionExpiredHandler(() => {
+      // Sin usuario previo (alguien que aun no entro) no hay sesion que "termino": va al login sin aviso.
+      if (usuarioRef.current) setSesionTerminada(true);
+      setUsuario(null);
+    });
     return () => setSessionExpiredHandler(null);
   }, []);
 
@@ -103,13 +111,14 @@ export function AuthProvider({ children }) {
     if (modo !== 'off') await authApi.logoutPortal().catch(() => {});
     await authApi.logout().catch(() => {});
     setBloqueo(null);
+    setSesionTerminada(false);
     // Con el portal activo la pantalla se abandona navegando al login del portal (UserMenu): borrar `usuario` aqui haria que
     // ProtectedRoute redirigiera antes y con `next`, y la persona volveria a esta app en lugar de a la landing.
     if (modo === 'off') setUsuario(null);
   }
 
   return (
-    <AuthContext.Provider value={{ usuario, cargando, errorConexion, modo, bloqueo, logout, refrescarPerfil: cargarPerfil }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ usuario, cargando, errorConexion, modo, bloqueo, sesionTerminada, setSesionTerminada, logout, refrescarPerfil: cargarPerfil }}>{children}</AuthContext.Provider>
   );
 }
 

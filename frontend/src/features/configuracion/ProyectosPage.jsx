@@ -3,13 +3,14 @@
 // Rediseno 2026-12-02 (mockup "Configuración"): una sola tarjeta con titulo, ayuda y "Nuevo proyecto" (abre la fila para crear),
 // buscador y la tabla con el codigo, cuantos frentes tiene cada proyecto y las acciones de texto.
 import { useEffect, useMemo, useState } from 'react';
-import { FolderKanban, Plus, Search } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import { createProyecto, listProyectos, updateProyecto } from '../../api/proyectos.js';
 import { listFrentes } from '../../api/frentes.js';
 import { Button } from '../../components/ui/Button.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { SortHeader } from '../../components/ui/SortHeader.jsx';
-import { FilasEsqueleto, EstadoVacio } from '../../components/ui/Estados.jsx';
+import { FilasEsqueleto } from '../../components/ui/Estados.jsx';
+import { ErrorCarga, FilaEstado, VacioSinDatos, VacioSinResultados } from '../../components/estados/index.js';
 import { useSortableTable, ariaSort } from '../../hooks/useSortableTable.js';
 import { iniciales } from './usuarioUtils.js';
 import p from '../../components/ui/Pagina.module.css';
@@ -23,6 +24,7 @@ export function ProyectosPage() {
   const [frentesPorProyecto, setFrentesPorProyecto] = useState({});
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
+  const [errorCarga, setErrorCarga] = useState(null);
   const [busqueda, setBusqueda] = useState('');
   const [editandoId, setEditandoId] = useState(null);
   const [form, setForm] = useState({ nombre: '', codigo_consecutivo: '' });
@@ -31,9 +33,13 @@ export function ProyectosPage() {
 
   function cargar() {
     setCargando(true);
+    setErrorCarga(null);
     listProyectos()
       .then((res) => setProyectos(res.data))
-      .catch((err) => setError(err.message))
+      .catch((err) => {
+        setProyectos([]);
+        setErrorCarga(err.message);
+      })
       .finally(() => setCargando(false));
   }
 
@@ -162,12 +168,19 @@ export function ProyectosPage() {
           </thead>
           <tbody>
             {cargando && <FilasEsqueleto columnas={COLUMNAS} filas={3} />}
-            {!cargando && sortedRows.length === 0 && (
-              <tr>
-                <td colSpan={COLUMNAS}>
-                  <EstadoVacio icono={FolderKanban} titulo={q ? 'Ningún proyecto coincide' : 'Sin proyectos todavía'} texto={q ? 'Prueba con otro nombre.' : 'Crea el primero con "Nuevo proyecto".'} />
-                </td>
-              </tr>
+            {!cargando && errorCarga && (
+              <FilaEstado columnas={COLUMNAS}>
+                <ErrorCarga titulo="No se pudo cargar la lista de proyectos." mensaje={errorCarga} onReintentar={cargar} />
+              </FilaEstado>
+            )}
+            {!cargando && !errorCarga && sortedRows.length === 0 && (
+              <FilaEstado columnas={COLUMNAS}>
+                {q ? (
+                  <VacioSinResultados titulo="Ningún proyecto coincide con estos filtros" onLimpiar={() => setBusqueda('')} />
+                ) : (
+                  <VacioSinDatos titulo="Todavía no hay proyectos" texto="Cuando crees uno, aparecerá aquí." accion={creando ? null : { texto: 'Nuevo proyecto', onClick: () => setCreando(true) }} />
+                )}
+              </FilaEstado>
             )}
             {!cargando &&
               sortedRows.map((pr) =>

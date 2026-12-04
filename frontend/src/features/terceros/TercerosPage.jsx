@@ -4,14 +4,15 @@
 // faltan, sincronizacion manual con SharePoint y exportar a CSV.
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Building2, Download, Plus, RefreshCw, Search } from 'lucide-react';
+import { Download, Plus, RefreshCw, Search } from 'lucide-react';
 import { listTerceros, sincronizarSharePoint } from '../../api/terceros.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { usuarioTienePermiso } from '../../utils/permisos.js';
 import { Button } from '../../components/ui/Button.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Tabs } from '../../components/ui/Tabs.jsx';
-import { FilasEsqueleto, EstadoVacio } from '../../components/ui/Estados.jsx';
+import { FilasEsqueleto } from '../../components/ui/Estados.jsx';
+import { ErrorCarga, FilaEstado, VacioSinDatos, VacioSinResultados, useAvisos } from '../../components/estados/index.js';
 import { formatCurrency } from '../../utils/solicitudes.js';
 import { descargarCsv } from '../configuracion/usuarioUtils.js';
 import { SortHeader } from '../../components/ui/SortHeader.jsx';
@@ -70,7 +71,8 @@ export function TercerosPage() {
   const [terceros, setTerceros] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [sincronizando, setSincronizando] = useState(false);
-  const [mensaje, setMensaje] = useState(null);
+  const [error, setError] = useState(null);
+  const avisos = useAvisos();
   const [vista, setVista] = usePersistentState('terceros-list:vista', 'todos');
   const [busqueda, setBusqueda] = usePersistentState('terceros-list:busqueda', '');
   const [especialidad, setEspecialidad] = useState('');
@@ -78,8 +80,13 @@ export function TercerosPage() {
 
   function cargar() {
     setCargando(true);
+    setError(null);
     listTerceros()
       .then((res) => setTerceros(res.data))
+      .catch((err) => {
+        setTerceros([]);
+        setError(err.message);
+      })
       .finally(() => setCargando(false));
   }
 
@@ -88,13 +95,12 @@ export function TercerosPage() {
   // El backend responde con el contrato estandar: llegar aqui sin excepcion YA es exito.
   async function handleSync() {
     setSincronizando(true);
-    setMensaje(null);
     try {
       const res = await sincronizarSharePoint();
-      setMensaje({ tipo: 'success', texto: res.data.message });
+      avisos.exito(res.data.message);
       cargar();
     } catch (err) {
-      setMensaje({ tipo: 'error', texto: err.message });
+      avisos.error(err.message);
     } finally {
       setSincronizando(false);
     }
@@ -199,12 +205,6 @@ export function TercerosPage() {
         </div>
       </div>
 
-      {mensaje && (
-        <p className={mensaje.tipo === 'error' ? p.error : p.success} role={mensaje.tipo === 'error' ? 'alert' : 'status'}>
-          {mensaje.texto}
-        </p>
-      )}
-
       <section className={p.kpis} aria-label="Resumen">
         <div className={p.kpi}>
           <span className={p.kpiLabel}>Terceros</span>
@@ -295,17 +295,21 @@ export function TercerosPage() {
             </thead>
             <tbody>
               {cargando && <FilasEsqueleto columnas={COLUMNAS} />}
-              {!cargando && paginados.length === 0 && (
-                <tr>
-                  <td colSpan={COLUMNAS}>
-                    <EstadoVacio
-                      icono={Building2}
-                      titulo={hayFiltros ? 'Ningún tercero coincide con la búsqueda' : terceros.length === 0 ? 'Sin terceros registrados' : 'No hay terceros en esta vista'}
-                      texto={hayFiltros ? 'Prueba con otro nombre o NIT, o quita el filtro.' : 'Los terceros llegan de SharePoint o se crean aquí.'}
-                      accion={hayFiltros ? <Button variant="secondary" onClick={limpiar}>Limpiar filtros</Button> : null}
-                    />
-                  </td>
-                </tr>
+              {!cargando && error && (
+                <FilaEstado columnas={COLUMNAS}>
+                  <ErrorCarga titulo="No se pudo cargar la lista de terceros." mensaje={error} onReintentar={cargar} />
+                </FilaEstado>
+              )}
+              {!cargando && !error && paginados.length === 0 && (
+                <FilaEstado columnas={COLUMNAS}>
+                  {terceros.length === 0 ? (
+                    <VacioSinDatos titulo="Todavía no hay terceros" texto="Cuando crees uno, aparecerá aquí." accion={canCreate ? { texto: 'Nuevo tercero', to: '/terceros/nuevo' } : null} />
+                  ) : hayFiltros ? (
+                    <VacioSinResultados titulo="Ningún tercero coincide con estos filtros" onLimpiar={limpiar} />
+                  ) : (
+                    <VacioSinResultados titulo="Ningún tercero en esta vista" texto="Mira las demás pestañas o la de todos." />
+                  )}
+                </FilaEstado>
               )}
               {!cargando &&
                 paginados.map((t) => {

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { ClipboardCheck, FilePlus2, Handshake } from 'lucide-react';
 import { API_BASE_URL } from '../../api/client.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
+import { AbrirDesdePortal, ArranqueCarga, NoPudoValidar, urlLoginPortal } from '../../components/estados/index.js';
 import styles from './LoginPage.module.css';
 
 // Mismo diseno que el login del HRMS (migracion de diseno 2026-10-09): panel de
@@ -34,13 +35,15 @@ function IconoMicrosoft() {
   );
 }
 
-// Login del portal (ruta absoluta del gateway, fuera del prefijo de esta app) y vuelta a Solicitudes despues de entrar.
-const URL_LOGIN_PORTAL = `/login?next=${encodeURIComponent(import.meta.env.BASE_URL)}`;
-
 export function LoginPage() {
   const [searchParams] = useSearchParams();
   const [error, setError] = useState(null);
-  const { modo, cargando } = useAuth();
+  const { modo, cargando, usuario } = useAuth();
+  const location = useLocation();
+  // Login del portal (ruta absoluta del gateway, fuera del prefijo de esta app) y vuelta a la pagina de Contrataciones desde la que se
+  // llego al login (o al inicio de la app si se entro directo).
+  const desde = location.state?.from;
+  const URL_LOGIN_PORTAL = urlLoginPortal(desde ? `${import.meta.env.BASE_URL.replace(/\/$/, '')}${desde.pathname}${desde.search ?? ''}` : import.meta.env.BASE_URL);
 
   useEffect(() => {
     const codigo = searchParams.get('error');
@@ -67,30 +70,12 @@ export function LoginPage() {
     return () => {
       activo = false;
     };
-  }, [cargando, modo, detrasDelPortal]);
-  if (cargando || (modo === 'required' && detrasDelPortal && !sesionPortalValida)) return null;
-  if (sesionPortalValida) {
-    return (
-      <div role="alert" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24, textAlign: 'center' }}>
-        <div style={{ maxWidth: 440 }}>
-          <h1 style={{ fontSize: 20, margin: '0 0 8px' }}>Contrataciones no pudo validar tu sesión</h1>
-          <p style={{ margin: '0 0 16px', color: 'var(--color-ink-secondary)' }}>
-            Tu sesión del portal es válida, pero Contrataciones no pudo verificarla. Intenta de nuevo en unos minutos; si sigue igual, avisa a TI.
-          </p>
-          <a href="/">Volver al portal</a>
-        </div>
-      </div>
-    );
-  }
-  if (modo === 'required') {
-    return (
-      <div role="alert" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24, textAlign: 'center' }}>
-        <p>
-          Contrataciones se abre desde el portal: <a href="https://portal.aed-it.com">portal.aed-it.com</a>
-        </p>
-      </div>
-    );
-  }
+  }, [cargando, modo, detrasDelPortal, URL_LOGIN_PORTAL]);
+  // Con la sesion ya abierta (p. ej. "Reintentar" tras validar) el login no tiene nada que hacer: vuelve a donde iba.
+  if (!cargando && usuario) return <Navigate to={desde?.pathname ?? '/'} replace />;
+  if (cargando || (modo === 'required' && detrasDelPortal && !sesionPortalValida)) return <ArranqueCarga />;
+  if (sesionPortalValida) return <NoPudoValidar onReintentar={() => window.location.reload()} />;
+  if (modo === 'required') return <AbrirDesdePortal />;
 
   return (
     <div className={styles.splitWrap}>

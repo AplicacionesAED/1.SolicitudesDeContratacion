@@ -19,6 +19,7 @@ import { calcularPuntaje, bandaDe, ESCALAS } from './comunes/puntaje.js';
 import { fechaLarga, hoyISO, mensajeError, nit as fmtNit, nombrePropio, puntaje as fmtPuntaje, TIPOS, ESTADOS_OBRA } from './comunes/formato.js';
 import { usuarioTienePermiso } from '../../utils/permisos.js';
 import { CriterioCard, partirNivel } from './CriterioCard.jsx';
+import { CargaDetalle, ErrorCarga, RegistroNoEncontrado, useConfirmar } from '../../components/estados/index.js';
 import p from '../../components/ui/Pagina.module.css';
 import s from './EvaluacionForm.module.css';
 
@@ -163,6 +164,7 @@ export default function EvaluacionFormPage() {
   const navigate = useNavigate();
   const { usuario } = useAuth();
   const opciones = useOpciones();
+  const confirmar = useConfirmar();
   const [tipo, setTipo] = useState(['EI', 'ES', 'EF'].includes(params.get('tipo')) ? params.get('tipo') : 'ES');
   const [formatos, setFormatos] = useState(null);
   const [evaluacion, setEvaluacion] = useState(null);
@@ -171,6 +173,8 @@ export default function EvaluacionFormPage() {
   const [previa, setPrevia] = useState(null);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState(null);
+  // Fallo al cargar la evaluación que se edita: 404 = no existe; cualquier otro = error con Reintentar.
+  const [errorCarga, setErrorCarga] = useState(null);
   const [intentoFinalizar, setIntentoFinalizar] = useState(false);
   const [editandoDatos, setEditandoDatos] = useState(false);
 
@@ -182,14 +186,17 @@ export default function EvaluacionFormPage() {
   useEffect(() => {
     formatosApi.vigentes().then((r) => setFormatos(r.data));
     parametrosApi.ver().then((r) => setCortes(r.data.bandas));
-    if (id) {
-      evaluacionesApi.detalle(id).then((r) => {
-        setEvaluacion(r.data);
-        setTipo(r.data.tipo);
-        setForm(desdeEvaluacion(r.data));
-      }).catch((e) => setError(e.message));
-    }
+    if (id) cargarEvaluacion();
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function cargarEvaluacion() {
+    setErrorCarga(null);
+    evaluacionesApi.detalle(id).then((r) => {
+      setEvaluacion(r.data);
+      setTipo(r.data.tipo);
+      setForm(desdeEvaluacion(r.data));
+    }).catch((e) => setErrorCarga(e));
+  }
 
   // ?solicitudId= o ?terceroId= precargan la evaluación (desde el detalle de la solicitud o la ficha del tercero), cuando ya están las opciones.
   useEffect(() => {
@@ -290,7 +297,13 @@ export default function EvaluacionFormPage() {
     }
   }
 
-  if (id && !evaluacion && !error) return <div className={p.loading}>Cargando evaluación…</div>;
+  if (id && !evaluacion && errorCarga) {
+    if (errorCarga.status === 404 || errorCarga.status === 400) {
+      return <RegistroNoEncontrado titulo="Esta evaluación no existe o fue eliminada" texto="Revisa el número o búscala en la lista." volverA="/evaluaciones" textoVolver="Volver a evaluaciones" />;
+    }
+    return <div className={p.page}><ErrorCarga titulo="No se pudo cargar la evaluación." mensaje={errorCarga.message} onReintentar={cargarEvaluacion} /></div>;
+  }
+  if (id && !evaluacion) return <CargaDetalle />;
   if (evaluacion?.estado === 'ANULADA') return <div className={p.page}><div className={p.error}>La evaluación está anulada y no se puede editar.</div></div>;
   const soloLectura = finalizada; // campos protegidos
   if (finalizada && !usuarioTienePermiso(usuario, 'editar_evaluaciones')) {
@@ -340,9 +353,9 @@ export default function EvaluacionFormPage() {
                 aria-checked={tipo === t}
                 className={`${s.tipo} ${tipo === t ? s.tipoActivo : ''}`}
                 title={`${TIPOS[t].nombre}: ${DESCRIPCION_TIPO[t]}`}
-                onClick={() => {
+                onClick={async () => {
                   if (t === tipo) return;
-                  if (Object.keys(form.respuestas).length && !window.confirm('Cambiar el tipo borra las calificaciones que ya pusiste. ¿Continuar?')) return;
+                  if (Object.keys(form.respuestas).length && !(await confirmar({ titulo: '¿Cambiar el tipo de evaluación?', texto: 'Se borran las calificaciones que ya pusiste.', boton: 'Cambiar tipo' }))) return;
                   setTipo(t);
                   setForm((f) => ({ ...f, respuestas: {} }));
                 }}

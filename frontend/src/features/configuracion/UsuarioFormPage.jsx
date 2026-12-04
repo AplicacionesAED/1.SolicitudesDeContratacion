@@ -9,13 +9,13 @@ import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Field, TextInput } from '../../components/ui/Field.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
-import { Modal } from '../../components/ui/Modal.jsx';
 import { BarraAcciones, CabeceraFicha, ChipsSeleccion, Pildora, Tarjeta, campoFicha, gridCampos, textoPeligro } from '../../components/ui/Ficha.jsx';
 import { createUsuario, getUsuario, removeUsuarioDefinitivo, updateUsuario } from '../../api/usuarios.js';
 import { listRoles, listFuncionalidadesDisponibles } from '../../api/roles.js';
 import { ROL_LABELS } from '../../utils/permisos.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { iniciales, fmtFecha, fmtAcceso } from './usuarioUtils.js';
+import { CargaDetalle, ErrorCarga, RegistroNoEncontrado, useAvisos, useConfirmar } from '../../components/estados/index.js';
 import p from '../../components/ui/Pagina.module.css';
 import a from './AccesosLayout.module.css';
 
@@ -35,23 +35,32 @@ export function UsuarioFormPage() {
   const [loading, setLoading] = useState(!esNuevo);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState(null);
+  // Fallo al cargar el usuario que se edita: 404 = no existe; cualquier otro = error con Reintentar.
+  const [errorCarga, setErrorCarga] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
   const [requisitosFaltantes, setRequisitosFaltantes] = useState(null);
-  const [confirmarEliminar, setConfirmarEliminar] = useState(false);
+  const avisos = useAvisos();
+  const confirmar = useConfirmar();
   const [eliminando, setEliminando] = useState(false);
 
   useEffect(() => {
     listRoles().then((res) => setRoles(res.data)).catch(() => {});
     listFuncionalidadesDisponibles().then((res) => setFuncionalidades(res.data)).catch(() => {});
     if (esNuevo) return;
+    cargarUsuario();
+  }, [id, esNuevo]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function cargarUsuario() {
+    setLoading(true);
+    setErrorCarga(null);
     getUsuario(id)
       .then((res) => {
         setUsuarioEditado(res.data);
         setForm({ ...VACIO, ...res.data, cargo: res.data.cargo ?? '', telefono: res.data.telefono ?? '' });
       })
-      .catch((err) => setError(err.message))
+      .catch((err) => setErrorCarga(err))
       .finally(() => setLoading(false));
-  }, [id, esNuevo]);
+  }
 
   function setField(key, value) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -70,12 +79,18 @@ export function UsuarioFormPage() {
   const esMismaCuenta = Number(usuarioActual?.id) === Number(usuarioEditado?.id);
 
   async function handleEliminarDefinitivo() {
+    const ok = await confirmar({
+      titulo: `¿Eliminar la cuenta de ${usuarioEditado?.nombre}?`,
+      texto: 'Se elimina de forma definitiva y no se puede deshacer. Si ya tiene solicitudes o registros asociados no se podrá borrar y deberá quedar inactiva.',
+      boton: 'Eliminar',
+    });
+    if (!ok) return;
     setEliminando(true);
     try {
       await removeUsuarioDefinitivo(id);
+      avisos.exito('Usuario eliminado');
       navigate('/configuracion/usuarios');
     } catch (err) {
-      setConfirmarEliminar(false);
       setError(err.message);
       setEliminando(false);
     }
@@ -101,6 +116,7 @@ export function UsuarioFormPage() {
       };
       if (esNuevo) await createUsuario({ ...payload, email: form.email });
       else await updateUsuario(id, { ...payload, activo: form.activo });
+      avisos.exito(esNuevo ? 'Usuario creado' : 'Usuario guardado');
       navigate('/configuracion/usuarios');
     } catch (err) {
       setError(err.details?.formErrors?.join(', ') ?? err.message);
@@ -110,7 +126,18 @@ export function UsuarioFormPage() {
     }
   }
 
-  if (loading) return <p className={p.loading}>Cargando…</p>;
+  if (loading) return <CargaDetalle />;
+  if (errorCarga) {
+    if (errorCarga.status === 404 || errorCarga.status === 400) {
+      return <RegistroNoEncontrado titulo="Este usuario no existe o fue eliminado" texto="Revisa el enlace o búscalo en la lista." volverA="/configuracion/usuarios" textoVolver="Volver a usuarios" />;
+    }
+    return (
+      <div className={p.page}>
+        <BackLink to="/configuracion/usuarios">Usuarios</BackLink>
+        <ErrorCarga titulo="No se pudo cargar el usuario." mensaje={errorCarga.message} onReintentar={cargarUsuario} />
+      </div>
+    );
+  }
 
   const puedeEliminar = !esNuevo && usuarioEditado && !usuarioEditado.activo && !esMismaCuenta;
 
@@ -209,7 +236,7 @@ export function UsuarioFormPage() {
         <BarraAcciones
           izquierda={
             puedeEliminar ? (
-              <button type="button" className={textoPeligro} onClick={() => setConfirmarEliminar(true)} disabled={guardando || eliminando}>
+              <button type="button" className={textoPeligro} onClick={handleEliminarDefinitivo} disabled={guardando || eliminando}>
                 Eliminar definitivamente
               </button>
             ) : null
@@ -223,26 +250,6 @@ export function UsuarioFormPage() {
           </Button>
         </BarraAcciones>
       </form>
-
-      <Modal
-        open={confirmarEliminar}
-        onClose={() => setConfirmarEliminar(false)}
-        title="Eliminar usuario"
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setConfirmarEliminar(false)}>
-              Cancelar
-            </Button>
-            <Button variant="danger" onClick={handleEliminarDefinitivo} disabled={eliminando}>
-              {eliminando ? 'Eliminando...' : 'Eliminar'}
-            </Button>
-          </>
-        }
-      >
-        <p>
-          Se eliminará la cuenta de <strong>{usuarioEditado?.nombre}</strong> de forma definitiva. Si ya tiene solicitudes o registros asociados no se podrá borrar y deberá quedar inactiva.
-        </p>
-      </Modal>
     </div>
   );
 }

@@ -151,14 +151,6 @@
   padding: 28px;
 }
 
-.routeLoading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-2xl);
-  color: var(--color-ink-muted);
-}
-
 .backdrop {
   display: none;
 }
